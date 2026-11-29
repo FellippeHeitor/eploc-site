@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<!-- Sem a meta "eploc-script" de propósito: no manual, a funcionalidade (eproc-agrupar-eventos-relacionados)
+     é demonstrada pelo reel mudo reels/agrupar-eventos, que mostra também as intimações em lote. -->
+<title>Reel: Agrupar eventos (narrado)</title>
+<!--
+  Reel vertical (1080x1920) do "Agrupar eventos relacionados", narrado com um trecho da live de
+  24/11/2026 (audio.wav, não versionado; render.mjs o usa como trilha). A linha do tempo segue a fala:
+  FALA traz cada palavra com o instante em que começa, e as legendas e a cena saem daí.
+  Estilos e textos de eproc-agrupar-eventos-relacionados.ts, com a tabela de reels/agrupar-eventos.
+  Nos trechos "Antes", a tabela volta a mostrar as linhas separadas. Processo e nomes fictícios.
+  Os elementos 3D são three.js (CDN, versão fixa); sem rede, o resto da cena funciona igual.
+-->
+<link rel="stylesheet" href="../base/reel.css">
+<style>
+canvas#cena { position: absolute; inset: 0; width: 540px; height: 960px; z-index: 20; pointer-events: none; }
+/* Legenda que acompanha a fala, palavra a palavra */
+.fala { position: absolute; left: 33px; right: 96px; top: 150px; height: 140px; z-index: 30; }
+.kicker { display: inline-block; padding: 3px 10px; border-radius: 999px; background: var(--pink); color: #fff; font-weight: 600; font-size: 13px; letter-spacing: .3px; }
+.frase { position: absolute; left: 0; right: 0; top: 34px; font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 33px; line-height: 1.04; letter-spacing: -.3px; opacity: 0; }
+.frase span { white-space: nowrap; color: rgba(34, 24, 39, .24); }
+.frase span.dita { color: var(--ink); }
+.frase span.agora { color: var(--pink); }
+
+.janela { position: absolute; left: 28px; width: 420px; top: 296px; height: 328px; transform-origin: 50% 0; border-radius: 14px; overflow: hidden;
+  background: #fff; box-shadow: 0 2px 4px rgba(34,24,39,.06), 0 24px 60px -20px rgba(34,24,39,.45); }
+.conteudo { position: absolute; top: 56px; left: 0; right: 0; bottom: 0; padding: 8px 12px 0; }
+.titulo-eventos { display: flex; align-items: center; gap: 8px; height: 22px; }
+.titulo-eventos h1 { font-size: 15px; font-weight: 700; color: #2b2b2b; }
+.contador { font-size: 12px; font-weight: 700; padding: 1px 9px; border-radius: 999px; background: var(--pink-soft); color: #a8073f; }
+.recorte { position: absolute; left: 12px; right: 12px; top: 36px; bottom: 0; overflow: hidden; border-top: 1px solid #d7dce3; }
+.linha { display: grid; grid-template-columns: 66px 74px 1fr; font-size: 13px; color: #2f2f2f; border-bottom: 1px solid #e6e9ee; overflow: hidden; align-items: start; }
+.linha > div { padding: 5px 4px; }
+.linha--par { background: #f7f8fa; }
+.ev { font-weight: 700; text-align: center; }
+.data { color: #555; font-size: 10.5px; line-height: 1.35; }
+.desc { line-height: 1.32; }
+.mk { border-radius: 3px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+
+/* Linha-resumo do eploc */
+.resumo { background: #f0f6ff; }
+.resumo--confirmacao { background: #fff8ec; }
+.toggle { display: inline-flex; align-items: center; gap: 1px; white-space: nowrap; }
+.seta { display: inline-flex; color: #0056b3; }
+.seta svg { width: 16px; height: 16px; }
+.intervalo { font-weight: 700; color: #0056b3; }
+.resumo--confirmacao .intervalo, .resumo--confirmacao .seta { color: #b8860b; }
+.nota { color: #6c757d; font-size: .9em; font-style: italic; }
+.nota svg { width: 13px; height: 13px; color: #1e7e34; vertical-align: -2px; margin-right: 2px; }
+.destinatarios { margin: 2px 0 0; padding-left: 16px; font-size: .9em; }
+.destinatarios strong { color: #0056b3; }
+/* Linhas originais reveladas ao expandir */
+.filho { background: rgba(0, 86, 179, 0.045); }
+.filho > div:first-child { box-shadow: inset 3px 0 0 0 rgba(0, 86, 179, 0.45); }
+
+/* Popup do eploc (tema claro de src/styles/tokens.css) */
+.popup { position: absolute; left: 118px; width: 318px; top: 466px; border-radius: 10px; background: #fff; border: 1px solid #dcd8e2; overflow: hidden; z-index: 15;
+  box-shadow: 0 24px 50px -16px rgba(34,24,39,.55); transform-origin: 92% 0; opacity: 0; }
+.pop-cab { display: flex; align-items: center; gap: 9px; padding: 6px 12px; background: #f0eef3; border-bottom: 1px solid #dcd8e2; }
+.pop-cab img { width: 26px; height: 26px; }
+.pop-cab b { font-size: 15px; color: #1f5fd1; }
+.pop-corpo { padding: 8px 12px 8px; }
+.busca { height: 28px; border: 1px solid #dcd8e2; border-radius: 7px; background: #f6f5f8; display: flex; align-items: center; padding: 0 9px; font-size: 13px; color: #1d2433; }
+.grupo { font-size: 10px; font-weight: 700; letter-spacing: .4px; text-transform: uppercase; color: #646b7a; margin: 7px 0 3px; }
+.func { display: flex; align-items: center; gap: 10px; padding: 7px 0 2px; border-top: 1px solid #e6e3ea; font-size: 14px; font-weight: 600; line-height: 1.25; color: #1d2433; }
+.func span { flex: 1; }
+.func mark { background: #fff0a8; color: inherit; border-radius: 2px; }
+.chave { width: 38px; height: 21px; border-radius: 999px; position: relative; flex: none; }
+.chave::after { content: ""; position: absolute; top: 3px; left: calc(3px + 17px * var(--x, 0)); width: 15px; height: 15px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.2); }
+</style>
+</head>
+<body>
+<div class="blob blob--a"></div>
+<div class="blob blob--b"></div>
+
+<div class="legenda" id="legenda"></div>
+<div class="fala"><span class="kicker" id="kicker"></span><div id="frases"></div></div>
+
+<div class="janela" id="janela">
+  <div class="nav-browser"><i></i><i></i><i></i><span>eproc · Processo 5001234-56.2026.8.00.0001</span></div>
+  <div class="navbar"><div class="burger"></div><div class="dot"></div><div class="perfil">SECRETARIA · DIRETOR(A)</div><div class="sp"></div><div class="dot"></div><div class="dot"></div></div>
+  <div class="conteudo">
+    <div class="titulo-eventos"><h1>Eventos</h1><span class="contador" id="contador"></span></div>
+    <div class="recorte"><div id="rolagem"></div></div>
+  </div>
+</div>
+
+<div class="popup" id="popup">
+  <div class="pop-cab"><img src="../../icon32.png" alt=""><b>eploc</b></div>
+  <div class="pop-corpo">
+    <div class="busca" id="busca"></div>
+    <div class="grupo">Eventos</div>
+    <div class="func"><span><mark>Agrupar</mark> eventos relacionados</span><div class="chave" id="chave"></div></div>
+  </div>
+</div>
+
+<canvas id="cena"></canvas>
+
+<script src="../base/reel.js"></script>
+<script>
+// ── Fala: cada linha é uma legenda; palavra@instante ─────────
+const FALA = `
+Às@0.06 vezes@0.15 a@0.42 gente@0.48 tem@0.83 eventos@0.96
+que@1.45 são@1.66 sequenciais@1.92 e@2.88 se@3.02 referem@3.2 à@3.75 mesma@3.85 coisa.@4.25
+Numa@5.05 lista@5.2 de@5.55 eventos@5.7 muito@6.36 grande,@6.91
+quando@7.68 o@8.05 processo@8.15 é@8.5 muito@8.6 grande,@8.95
+esses@9.62 eventos@9.8 sequenciais,@10.35 mas@11.4 que@11.55 são@11.75 todos@12.1 relacionados,@12.5
+muitas@13.75 vezes@13.91 poderiam@14.21 ser@14.69 um@14.87 evento@14.99 só.@15.36
+Então,@16.14 deixa@16.22 eu@16.3 mostrar@16.36 para@16.69 vocês@16.95 o@17.16 que@17.21 acontece@17.4
+quando@17.86 eu@18.15 ativo@18.28 a@18.56 funcionalidade@18.66
+de@19.6 agrupar@19.97 eventos@20.5 relacionados.@21.05
+Automaticamente,@22.98 ali@23.5 atrás,@23.68 já@24.0 aconteceu@24.1 o@24.61 agrupamento.@24.7
+Os@25.91 eventos@26.11 44@26.75 e@27.25 45,@27.4 que@28.18 são@28.3 relacionados,@28.5
+viraram@29.85 um@30.4 só@30.62 quando@30.9 eu@31.1 ativei.@31.2
+No@32.02 evento@32.12 44@32.45 foi@32.75 expedida@33.0 uma@33.5 comunicação,@33.68
+e@34.87 no@34.92 evento@35.0 45@35.35 foi@35.85 confirmada@36.1 essa@36.85 mesma@37.15 intimação.@37.78
+Poderia@38.7 ser@38.9 um@39.08 evento@39.2 só,@39.5
+não@39.75 preciso@39.9 de@40.2 dois@40.32 itens@40.55 para@40.85 me@41.0 mostrar@41.15 isso.@41.5
+44@42.38 e@42.8 45@42.95 viram@43.4 um@43.62 item@43.75 só@43.98 na@44.15 minha@44.3 tabela.@44.6
+E@45.1 de@45.22 cara@45.5 eu@45.9 sei@46.04 que@46.78 foi@46.92 expedida@47.1 uma@47.55 comunicação@48.1
+e@49.04 que@49.12 ela@49.25 foi@49.55 confirmada.@50.21
+Quando@51.65 a@51.8 gente@51.88 pede@52.0 um@52.15 mandado,@52.25 por@52.75 exemplo,@52.9
+fica@53.4 mandado@53.86 expedido,@54.15 na@54.6 sequência,@54.75
+mandado@55.45 entregue@55.8 para@56.2 o@56.35 oficial@56.45 tal.@56.75
+Isso@57.14 vira@57.4 um@57.65 evento@57.75 só:@58.05
+mandado@58.35 expedido@58.75 e@59.25 entregue@59.4 para@60.18 o@60.3 oficial@60.45 tal.@60.85
+Então,@61.55 com@62.12 essa@62.37 funcionalidade,@62.51
+a@63.3 minha@63.4 lista@63.7 de@63.96 eventos@64.04
+fica@64.4 muito@64.6 mais@64.8 fácil@64.95 de@65.22 entender.@65.4
+Porque,@66.36 às@66.75 vezes,@66.88 um@67.25 evento@67.41 lá@67.75 em@67.88 cima@67.99
+faz@68.28 referência@68.47 ao@68.95 daqui@69.05 de@69.3 baixo,@69.4
+o@69.79 eploc@69.9 junta@70.28 para@70.61 que@70.84 eu@71.03 já@71.15 tenha@71.42
+essa@71.7 informação@71.91 de@72.4 uma@72.5 vez@72.65 só.@72.82
+`.trim().split('\n').map((l) => l.split(' ').map((p) => { const [w, t] = p.split('@'); return { w, t: +t }; }));
+$('frases').innerHTML = FALA.map((f) => `<div class="frase">${f.map((p) => `<span>${p.w}</span>`).join(' ')}</div>`).join('');
+const FRASES = [...document.querySelectorAll('.frase')].map((el, i) => ({
+  el, spans: [...el.children], palavras: FALA[i],
+  t0: i === 0 ? -1 : FALA[i][0].t - 0.08,
+  t1: i + 1 < FALA.length ? FALA[i + 1][0].t - 0.08 : 73.2,
+}));
+const KICKERS = [[-1, 'Lista de eventos do eproc'], [16.0, 'Com o eploc'], [25.8, 'Antes: duas linhas'], [29.8, 'Com o eploc: uma linha'], [31.9, 'Os originais continuam lá'], [42.2, 'Com o eploc: uma linha'], [51.5, 'Antes: duas linhas'], [57.1, 'Com o eploc: uma linha'], [61.5, 'De 20 para 16 linhas'], [66.25, 'Antes: duas linhas'], [69.75, 'Com o eploc: uma linha']];
+const T = { some3d: 4.65, funde: 13.65, junta: 15.3, someFunde: 15.95, popup: 16.6, clique: 22.35, fecha: 22.75, agrupa: 24.1, abre: 31.75, recolhe: 42.2, final: 73.2 };
+
+// ── Tabela ───────────────────────────────────────────────────
+const SETA = '<svg viewBox="0 -960 960 960" fill="currentColor"><path d="M504-480 348-636q-11-11-11-28t11-28q11-11 28-11t28 11l184 184q6 6 8.5 13t2.5 15q0 8-2.5 15t-8.5 13L404-268q-11 11-28 11t-28-11q-11-11-11-28t11-28l156-156Z"/></svg>';
+const CHECK = '<svg viewBox="0 -960 960 960" fill="currentColor"><path d="m382-354 339-339q12-12 28-12t28 12q12 12 12 28.5T777-636L410-268q-12 12-28 12t-28-12L182-440q-12-12-11.5-28.5T183-497q12-12 28.5-12t28.5 12l142 143Z"/></svg>';
+const EXP = 'EXPEDIDA/CERTIFICADA A INTIMAÇÃO ELETRÔNICA', REC = 'RECEBIDO O MANDADO PARA CUMPRIMENTO PELO OFICIAL DE JUSTIÇA';
+const mk = (id, s) => `<span class="mk" id="mk-${id}">${s}</span>`;
+// Eventos fictícios, do mais novo para o mais antigo. g = grupo do eploc.
+const EVENTOS = [
+  { n: 54, data: '21/10/2026<br>16:40:12', desc: 'CONCLUSOS PARA DECISÃO' },
+  { n: 53, data: '20/10/2026<br>14:02:11', desc: 'JUNTADA DE PETIÇÃO' },
+  { n: 52, data: '15/10/2026<br>10:22:31', desc: `${REC} - Refer. ao Evento 51<br>Oficial de Justiça: JOÃO SOUZA`, g: 'mand' },
+  { n: 51, data: '14/10/2026<br>17:08:45', desc: 'EXPEDIÇÃO DE MANDADO<br>Destinatário: CARLOS PEREIRA', g: 'mand' },
+  { n: 50, data: '13/10/2026<br>15:31:05', desc: 'DECISÃO INTERLOCUTÓRIA' },
+  { n: 49, data: '09/10/2026<br>11:10:02', desc: 'CONCLUSOS PARA DECISÃO' },
+  { n: 48, data: '08/10/2026<br>18:02:33', desc: 'RÉPLICA' },
+  { n: 47, data: '07/10/2026<br>09:31:05', desc: 'JUNTADA DE PETIÇÃO' },
+  { n: 46, data: '06/10/2026<br>00:00:01', desc: 'DECORRIDO PRAZO' },
+  { n: 45, data: '21/09/2026<br>14:02:11', desc: `CONFIRMADA A INTIMAÇÃO ELETRÔNICA - ${mk('ref', 'Refer. ao Evento 44')}`, g: 'conf' },
+  { n: 44, data: '18/09/2026<br>10:15:40', desc: `${EXP}<br>Refer. ao Evento 43<br>Prazo: 15 dias`, g: 'conf' },
+  { n: 43, data: '17/09/2026<br>13:20:09', desc: 'ATO ORDINATÓRIO PRATICADO' },
+  { n: 42, data: '11/09/2026<br>15:20:09', desc: `${EXP}<br>Refer. ao Evento 39<br><b>PERITO:</b> JOÃO SOUZA`, g: 'lote' },
+  { n: 41, data: '11/09/2026<br>15:20:07', desc: `${EXP}<br>Refer. ao Evento 39<br><b>RÉU:</b> BANCO EXEMPLO S.A.`, g: 'lote' },
+  { n: 40, data: '11/09/2026<br>15:20:05', desc: `${EXP}<br>Refer. ao Evento 39<br><b>AUTOR:</b> MARIA DA SILVA`, g: 'lote' },
+  { n: 39, data: '10/09/2026<br>18:02:33', desc: 'DECISÃO INTERLOCUTÓRIA' },
+  { n: 38, data: '08/09/2026<br>11:10:02', desc: 'CONCLUSOS PARA DECISÃO' },
+  { n: 37, data: '04/09/2026<br>09:05:47', desc: 'EMENDA À INICIAL' },
+  { n: 36, data: '02/09/2026<br>17:30:00', desc: 'DESPACHO' },
+  { n: 35, data: '01/09/2026<br>13:44:19', desc: 'CONCLUSOS PARA DESPACHO' },
+];
+// Linhas-resumo, inseridas antes do evento mais recente de cada grupo.
+const RESUMOS = {
+  mand: { antes: 52, cls: 'resumo resumo--confirmacao', intervalo: '51–52', data: '14/10/2026 17:08:45<br>–<br>15/10/2026 10:22:31',
+    desc: `${mk('mandA', 'EXPEDIÇÃO DE MANDADO')}<br>Destinatário: CARLOS PEREIRA<br><span class="nota">${mk('mandB', `${CHECK}${REC} em 15/10/2026 10:22:31 (Evento 52)`)}</span><br>Oficial de Justiça: JOÃO SOUZA` },
+  conf: { antes: 45, cls: 'resumo resumo--confirmacao', intervalo: '44–45', data: '18/09/2026 10:15:40<br>–<br>21/09/2026 14:02:11',
+    desc: `${mk('confA', EXP)}<br>Refer. ao Evento 43<br>Prazo: 15 dias<br><span class="nota">${mk('confB', `${CHECK}CONFIRMADA A INTIMAÇÃO ELETRÔNICA em 21/09/2026 14:02:11 (Evento 45)`)}</span>` },
+  lote: { antes: 42, cls: 'resumo', intervalo: '40–42', data: '11/09/2026<br>15:20:05 – 15:20:09',
+    desc: `${EXP}<br>Refer. ao Evento 39<br><span class="nota">3 registros agrupados:</span><ul class="destinatarios"><li><strong>AUTOR: </strong>MARIA DA SILVA</li><li><strong>RÉU: </strong>BANCO EXEMPLO S.A.</li><li><strong>PERITO: </strong>JOÃO SOUZA</li></ul>` },
+};
+$('rolagem').innerHTML = EVENTOS.map((e, i) => {
+  const r = Object.entries(RESUMOS).find(([, r]) => r.antes === e.n);
+  const resumo = r ? `<div class="linha ${r[1].cls}" id="res-${r[0]}"><div class="ev"><span class="toggle" id="tg-${r[0]}"><span class="seta">${SETA}</span><span class="intervalo">${r[1].intervalo}</span></span></div><div class="data">${r[1].data}</div><div class="desc">${r[1].desc}</div></div>` : '';
+  return resumo + `<div class="linha${i % 2 ? ' linha--par' : ''}" id="ev${e.n}" data-g="${e.g || ''}"><div class="ev">${e.n}</div><div class="data">${e.data}</div><div class="desc">${e.desc}</div></div>`;
+}).join('');
+// Altura natural de cada linha, medida quando as fontes carregam; a linha do tempo anima a partir dela.
+const LINHAS = [...$('rolagem').children];
+let ALTURA = null;
+
+const pulso = (t, t0, d = 0.4) => (t < t0 || t > t0 + d ? 0 : Math.sin(Math.pow((t - t0) / d, 0.6) * Math.PI));
+// Agrupamento de cada grupo (0 = linhas separadas, 1 = linha-resumo): [instante, valor]
+const AGRUPA = { conf: [[T.agrupa, 1], [25.6, 0], [29.85, 1], [66.3, 0], [70.2, 1]], mand: [[T.agrupa, 1], [51.2, 0], [57.45, 1]], lote: [[T.agrupa, 1]] };
+function agrupado(g, t) { let v = 0; for (const [a, para] of AGRUPA[g]) v = lerp(v, para, easeInOut(prog(t, a, a + 0.7))); return v; }
+const aberto = (t) => easeOut(prog(t, T.abre + 0.05, T.abre + 0.4)) * (1 - easeInOut(prog(t, T.recolhe + 0.05, T.recolhe + 0.5)));
+function fracao(l, t) {
+  if (l.id.startsWith('res-')) return agrupado(l.id.slice(4), t);
+  const g = l.dataset.g;
+  if (!g) return 1;
+  return g === 'conf' ? Math.max(1 - agrupado(g, t), aberto(t)) : 1 - agrupado(g, t);
+}
+function rolagem(t) {
+  const no = (id) => $(id).offsetTop - 8;
+  const fim = () => $('rolagem').offsetHeight - 236;
+  const tr = [[5.2, 8.9, fim], [9.1, 9.7, () => no('res-conf') + aberto(t) * 11], [51.0, 51.7, () => no('res-mand')], [61.2, 61.9, () => 0], [62.4, 65.9, fim], [66.2, 66.8, () => no('res-conf')]];
+  let y = 0;
+  for (const [a, b, f] of tr) if (t >= a) y = lerp(y, f(), easeInOut(prog(t, a, b)));
+  return y;
+}
+// Realces editoriais em rosa: [elemento, de, até]
+const REALCES = [['ev45', 9.7, 13.4], ['ev44', 9.7, 13.4], ['ev44', 26.75, 29.7], ['ev45', 27.4, 29.7], ['ev44', 32.1, 34.7], ['ev45', 35.0, 38.5], ['ev44', 40.2, 42.0], ['ev45', 40.2, 42.0],
+  ['mk-confA', 47.0, 49.0], ['mk-confB', 49.5, 51.0], ['ev51', 53.8, 55.1], ['ev52', 55.4, 57.2], ['mk-mandA', 58.4, 59.3], ['mk-mandB', 59.4, 61.1],
+  ['ev45', 67.25, 68.4], ['mk-ref', 68.4, 69.9], ['ev44', 69.05, 70.1], ['mk-confB', 71.7, 73.4]];
+const ALVOS = [...new Set(REALCES.map(([id]) => id))];
+
+function desenhar(t) {
+  if (!ALTURA) return;
+  // Legendas
+  let k = KICKERS[0][1];
+  KICKERS.forEach(([t0, s]) => { if (t >= t0) k = s; });
+  html($('kicker'), k);
+  FRASES.forEach((f) => {
+    const on = t >= f.t0 && t < f.t1;
+    set(f.el, 'opacity', on ? '1' : '0');
+    if (!on) return;
+    set(f.el, 'transform', `translateY(${(1 - easeOut(prog(t, f.t0, f.t0 + 0.18))) * 10}px)`);
+    f.palavras.forEach((p, i) => {
+      const prox = f.palavras[i + 1] ? f.palavras[i + 1].t : p.t + 0.7;
+      cls(f.spans[i], 'dita', t >= prox);
+      cls(f.spans[i], 'agora', t >= p.t && t < prox);
+    });
+  });
+
+  // Janela recua com os elementos 3D ou o popup
+  const pilha = 1 - easeInOut(prog(t, T.some3d, T.some3d + 0.35));
+  const funde = easeOut(prog(t, T.funde, T.funde + 0.35)) * (1 - easeInOut(prog(t, T.someFunde, T.someFunde + 0.35)));
+  const recuo = Math.max(pilha, funde);
+  const pop = prog(t, T.popup, T.popup + 0.25) * (1 - prog(t, T.fecha, T.fecha + 0.3));
+  set($('janela'), 'filter', recuo > 0.01 ? `blur(${(recuo * 4).toFixed(2)}px) brightness(${1 - recuo * 0.12})` : pop > 0.01 ? `brightness(${1 - pop * 0.06})` : 'none');
+  set($('janela'), 'opacity', String(1 - recuo * 0.5));
+
+  // Tabela
+  LINHAS.forEach((l) => {
+    const f = fracao(l, t);
+    set(l, 'height', `${ALTURA.get(l) * f}px`);
+    set(l, 'opacity', String(clamp(f * 1.4 - 0.2)));
+    set(l, 'border-bottom-width', f < 0.02 ? '0' : '');
+    cls(l, 'filho', l.dataset.g === 'conf' && t >= T.abre && t < T.recolhe + 0.6);
+  });
+  set($('rolagem'), 'transform', `translateY(${-rolagem(t)}px)`);
+  set($('tg-conf').querySelector('.seta'), 'transform', `rotate(${90 * aberto(t)}deg)`);
+  // Pulso do intervalo quando a linha nasce ou é citada
+  set($('tg-conf'), 'transform', `scale(${1 + 0.16 * Math.max(pulso(t, 24.7, 0.5), pulso(t, 30.5, 0.5), pulso(t, 43.8, 0.6), pulso(t, 70.8, 0.5))})`);
+  set($('tg-mand'), 'transform', `scale(${1 + 0.16 * pulso(t, 58.05, 0.5)})`);
+  const conta = LINHAS.filter((l) => fracao(l, t) > 0.5).length;
+  html($('contador'), `${conta} linhas`);
+  const cz = Math.max(pulso(t, T.agrupa + 0.35, 0.6), pulso(t, 63.7, 0.6), pulso(t, 6.36, 0.6));
+  set($('contador'), 'transform', `scale(${1 + cz * 0.2})`); set($('contador'), 'transform-origin', '0 50%');
+
+  ALVOS.forEach((id) => {
+    let m = 0;
+    REALCES.forEach(([r, a, b]) => { if (r === id) m = Math.max(m, easeOut(prog(t, a, a + 0.25)) * (1 - prog(t, b - 0.25, b))); });
+    set($(id), 'background', m > 0 ? `rgba(251, 205, 224, ${(m * (id[0] === 'm' ? 1 : 0.7)).toFixed(3)})` : '');
+  });
+
+  // Popup
+  const pp = easeOut(pop);
+  set($('popup'), 'opacity', String(pp)); set($('popup'), 'transform', `scale(${0.9 + 0.1 * pp})`);
+  const txt = 'agrupar', c = Math.round(prog(t, 18.6, 20.3) * txt.length);
+  html($('busca'), c ? txt.slice(0, c) : '<span style="color:#959baa">Buscar funcionalidades...</span>');
+  const x = easeOut(prog(t, T.clique, T.clique + 0.18));
+  $('chave').style.setProperty('--x', String(x));
+  set($('chave'), 'background', x > 0.5 ? '#18794e' : '#959baa');
+
+  if (window.desenhar3d) window.desenhar3d(t);
+}
+
+iniciarReel({
+  duracao: 77.1,
+  legendas: [],
+  cursor: {
+    caminho: [
+      { t: 20.8, p: [300, 605] }, { t: T.clique - 0.05, el: () => $('chave') }, { t: 22.9, el: () => $('chave') },
+      { t: 30.6, p: [180, 560] }, { t: T.abre - 0.05, el: () => $('tg-conf'), dx: -20 }, { t: T.abre + 0.06, el: () => $('tg-conf'), dx: -20 },
+      { t: 32.6, p: [60, 600] }, { t: 40.9, p: [60, 600] },
+      { t: T.recolhe - 0.05, get p() { return window.PONTO; } }, { t: 43.5, get p() { return window.PONTO; } },
+    ],
+    cliques: [T.clique, T.abre, T.recolhe],
+    visivel: [21.0, 43.1],
+  },
+  final: {
+    t: T.final,
+    nome: 'Agrupar eventos<br>relacionados',
+    itens: ['Intimação expedida e confirmada juntas', 'Mandado expedido e recebido juntos', 'Intimações em lote numa linha', 'Um clique mostra os originais'],
+  },
+  desenhar,
+});
+// Mede as linhas com as fontes prontas. O cursor da base fica visível num intervalo só: aqui ele some entre
+// as cenas e fica parado no ponto do clique que recolhe o grupo.
+window.PONTO = [60, 400];
+window.pronto = window.pronto.then(() => { ALTURA = new Map(LINHAS.map((l) => [l, l.offsetHeight])); desenhar(T.recolhe); const r = $('tg-conf').getBoundingClientRect(); window.PONTO = [r.left + r.width / 2 - 20, r.top + r.height / 2]; });
+{
+  const base = window.renderFrame;
+  const vis = (t, a, b) => clamp(prog(t, a, a + 0.3)) * (1 - prog(t, b, b + 0.3));
+  window.renderFrame = (t) => { base(t); set($('cursor'), 'opacity', String(Math.max(vis(t, 21.0, 22.9), vis(t, 30.7, 32.0), vis(t, 41.1, 43.0)))); };
+}
+</script>
+<script>
+// ── Placas 3D dos eventos (three.js): 1 unidade = 1 px no plano z = 0 ───
+const tresD = import('https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js').then(async (THREE) => {
+  await document.fonts.load('800 40px "Baloo 2"', '0123456789');
+  // Desenha fora da tela e copia para o canvas 2D: um canvas WebGL escondido antes do primeiro desenho
+  // perde o contexto no Chromium sem GPU do render.mjs.
+  const canvas = $('cena'), ctx = canvas.getContext('2d');
+  canvas.width = 540 * devicePixelRatio; canvas.height = 960 * devicePixelRatio;
+  const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+  r.setPixelRatio(devicePixelRatio); r.setSize(540, 960, false);
+  const cena = new THREE.Scene();
+  const cam = new THREE.PerspectiveCamera(30, 540 / 960, 100, 5000);
+  cam.position.z = 480 / Math.tan((15 * Math.PI) / 180);
+  cena.add(new THREE.AmbientLight(0xffffff, 1.5));
+  const luz = new THREE.DirectionalLight(0xffffff, 2.2);
+  luz.position.set(-260, 520, 800); cena.add(luz);
+  const std = (cor, rg = 0.45) => new THREE.MeshStandardMaterial({ color: cor, roughness: rg });
+  const px = (x, y) => [x - 270, 480 - y];
+  function placa(W, H2, P, raio, pinta) {
+    const s = new THREE.Shape(), a = -W / 2, b = -H2 / 2;
+    s.moveTo(a + raio, b); s.lineTo(a + W - raio, b); s.quadraticCurveTo(a + W, b, a + W, b + raio); s.lineTo(a + W, b + H2 - raio);
+    s.quadraticCurveTo(a + W, b + H2, a + W - raio, b + H2); s.lineTo(a + raio, b + H2); s.quadraticCurveTo(a, b + H2, a, b + H2 - raio); s.lineTo(a, b + raio); s.quadraticCurveTo(a, b, a + raio, b);
+    const g = new THREE.ExtrudeGeometry(s, { depth: P, bevelEnabled: true, bevelSize: 2, bevelThickness: 2, bevelSegments: 3, curveSegments: 12 });
+    g.translate(0, 0, -P / 2);
+    const m = new THREE.Mesh(g, [std(0xffffff), std(0xe8195f)]);
+    const c = document.createElement('canvas'); c.width = W * 4; c.height = H2 * 4;
+    const x = c.getContext('2d'); x.scale(4, 4); x.textAlign = 'center'; x.textBaseline = 'middle'; pinta(x, W, H2);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+    const f = new THREE.Mesh(new THREE.PlaneGeometry(W, H2), new THREE.MeshBasicMaterial({ map: t, transparent: true }));
+    f.position.z = P / 2 + 2.6; m.add(f); cena.add(m);
+    return m;
+  }
+  // Pilha do gancho: os eventos caem em pares da mesma cor
+  const texto = (n, s) => (x, W, H2) => {
+    x.textAlign = 'left'; x.font = '800 27px "Baloo 2"'; x.fillStyle = '#e8195f'; x.fillText(n, 18, H2 / 2 + 2);
+    x.font = '700 21px "Baloo 2"'; x.fillStyle = '#221827'; x.fillText(s, 62, H2 / 2 + 2);
+  };
+  const PILHA = [['44', 'Intimação expedida', 580, 0.1, 0], ['45', 'Intimação confirmada', 520, 0.75, 0], ['51', 'Mandado expedido', 440, 1.45, 1], ['52', 'Mandado entregue', 380, 2.1, 1]];
+  const CORES = [0xe8195f, 0x1f7ad1];
+  const pilha = PILHA.map(([n, s, , , c]) => { const m = placa(300, 50, 34, 12, texto(n, s)); m.material[1].color.setHex(CORES[c]); return m; });
+  // Fusão: 44 e 45 viram 44–45
+  const num = (s, f = 54) => (x, W, H2) => { x.font = `800 ${f}px "Baloo 2"`; x.fillStyle = '#221827'; x.fillText(s, W / 2, H2 / 2 + 4); };
+  const f44 = placa(120, 96, 40, 16, num('44')), f45 = placa(120, 96, 40, 16, num('45')), fj = placa(230, 104, 48, 18, num('44–45', 60));
+  fj.material[1].color.setHex(0xd9a21b);
+
+  window.desenhar3d = (t) => {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const a = t < T.some3d + 0.4, b = t > T.funde && t < T.someFunde + 0.4;
+    if (!a && !b) return;
+    const sai = easeInOut(prog(t, T.some3d, T.some3d + 0.35));
+    pilha.forEach((m, i) => {
+      const [, , yf, t0, c] = PILHA[i];
+      const q = prog(t, t0, t0 + 0.42);
+      m.visible = a && sai < 1 && q > 0;
+      if (!m.visible) return;
+      // Queda com um quique curto; em "mesma coisa", cada par se junta
+      const cai = q < 1 ? (1 - q * q) * -300 : -Math.abs(Math.sin(prog(t, t0 + 0.42, t0 + 0.75) * Math.PI)) * 10;
+      const par = easeInOut(prog(t, 3.75, 4.1)) * (i % 2 ? 4 : -4);
+      const [x, y] = px(238, yf + cai + par);
+      m.position.set(x, y, 0);
+      m.rotation.set(0.22 + (1 - q) * 0.8, 0.12 * Math.sin(t * 1.2 + c), 0.02 * Math.sin(t * 1.5 + i) * q);
+      m.scale.setScalar(Math.max(0.001, (1 - sai) * (1 + 0.05 * pulso(t, 3.85, 0.5))));
+    });
+    const en = backOut(prog(t, T.funde, T.funde + 0.45)), so = easeInOut(prog(t, T.someFunde, T.someFunde + 0.35)), j = Math.pow(prog(t, 14.69, T.junta), 2);
+    f44.visible = f45.visible = b && t < T.junta; fj.visible = b && t >= T.junta;
+    if (f44.visible) {
+      const bal = Math.sin(t * 2) * 0.08;
+      let [x, y] = px(lerp(150, 196, j), 460); f44.position.set(x, y, 0); f44.rotation.set(0.2, 0.3 * (1 - j), bal * (1 - j)); f44.scale.setScalar(Math.max(0.001, en));
+      [x, y] = px(lerp(326, 280, j), 460); f45.position.set(x, y, 0); f45.rotation.set(0.2, -0.3 * (1 - j), -bal * (1 - j)); f45.scale.setScalar(Math.max(0.001, en));
+    }
+    if (fj.visible) {
+      const [x, y] = px(238, 460); fj.position.set(x, y, 0); fj.rotation.set(0.2, 0.25 * Math.sin((t - T.junta) * 5) * (1 - prog(t, T.junta, 16)), 0);
+      fj.scale.setScalar(Math.max(0.001, (1 + 0.14 * pulso(t, T.junta, 0.35)) * (1 - so)));
+    }
+    r.render(cena, cam);
+    if (r.getContext().isContextLost()) throw new Error('Contexto WebGL perdido');
+    ctx.shadowColor = 'rgba(34, 24, 39, .32)'; ctx.shadowBlur = 22 * devicePixelRatio; ctx.shadowOffsetY = 12 * devicePixelRatio;
+    ctx.drawImage(r.domElement, 0, 0);
+  };
+}).catch((e) => console.warn('Sem three.js: elementos 3D omitidos.', e));
+window.pronto = Promise.all([window.pronto, tresD]);
+</script>
+</body>
+</html>
