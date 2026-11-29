@@ -19,7 +19,7 @@ A estrela ao lado de cada opção a favorita, fixando-a no topo daquela lista.
 ## Onde aparece
 
 **eproc**, em qualquer campo de seleção sem busca própria que tenha opções suficientes (8 ou mais,
-por padrão).
+por padrão), inclusive listas como a de cidades, no cadastro de pessoa.
 
 ## Passo a passo
 
