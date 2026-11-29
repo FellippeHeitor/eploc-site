@@ -159,7 +159,8 @@ a bola na hora.
   com título e tema de cada script, usados para rotular a galeria `#tutoriais` de `index.html`.
   A galeria é montada em `script.js` a partir de `videos.json`: aparece um card para cada id com
   URL preenchida (YouTube, incl. Shorts; outras URLs abrem em nova aba), na ordem deste arquivo
-  de metadados; sem nenhum vídeo, a seção e seus links de navegação ficam ocultos. Ao publicar um
+  de metadados; ids com o mesmo vídeo dividem um card só, com os títulos juntos. Sem nenhum vídeo, a
+  seção e seus links de navegação ficam ocultos. Ao publicar um
   vídeo basta preencher a URL em `videos.json`. Ao criar um script novo na extensão, adicione
   também a entrada aqui (sem ela o card usa o id como título e o tema "Outros").
 - `assets/thumbs/<id do YouTube>.jpg` — thumbnails da galeria, servidas localmente para não

@@ -430,9 +430,19 @@ document.addEventListener('DOMContentLoaded', () => {
         attachVideoLinks(items);
         if (!videoGrid) return;
 
-        const cards = items.map(buildVideoCard);
+        // Um vídeo que mostra mais de uma funcionalidade vira um card só, com os títulos juntos
+        const byVideo = new Map();
+        items.forEach(item => {
+            const key = item.yt ? item.yt.id + '@' + item.yt.start : item.url;
+            const first = byVideo.get(key);
+            if (first) first.title += ' · ' + item.title;
+            else byVideo.set(key, { ...item });
+        });
+        const unique = [...byVideo.values()];
+
+        const cards = unique.map(buildVideoCard);
         videoGrid.replaceChildren(...cards);
-        buildVideoFilters([...new Set(items.map(item => item.group))], cards);
+        buildVideoFilters([...new Set(unique.map(item => item.group))], cards);
         document.querySelectorAll('[data-needs-videos]').forEach(el => { el.hidden = false; });
     }
 
