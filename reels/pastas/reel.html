@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<!-- Funcionalidade demonstrada: o manual mostra este reel na página manual-src/funcionalidades/<id>.md -->
+<meta name="eploc-script" content="eproc-filtro-preferencias-processo">
+<title>Reel: Pastas de preferências</title>
+<!--
+  Reel vertical (1080x1920) do "Filtro nas listas de preferências do processo", narrado com um trecho
+  da live de 24/11/2026 (audio.wav, não versionado; render.mjs o usa como trilha). A linha do tempo
+  segue a fala: FALA traz cada palavra com o instante em que começa, e as legendas e a cena saem daí.
+  Segue eproc-filtro-preferencias-processo.ts: campo "Filtrar..." ao lado do título, trechos
+  encontrados em #ffd54a, botão de criar pasta, itens candidatos em #fff3cd, editor de nome, pasta
+  (#fff8e1) com contagem e caixa aberta (#fffcf0, barra #ffe9a8). Preferências fictícias.
+  Os elementos 3D são three.js (CDN, versão fixa); sem rede, o resto da cena funciona igual.
+-->
+<link rel="stylesheet" href="../base/reel.css">
+<style>
+canvas#cena { position: absolute; inset: 0; width: 540px; height: 960px; z-index: 20; pointer-events: none; }
+/* Legenda que acompanha a fala, palavra a palavra */
+.fala { position: absolute; left: 33px; right: 96px; top: 150px; height: 140px; z-index: 30; }
+.kicker { display: inline-block; padding: 3px 10px; border-radius: 999px; background: var(--pink); color: #fff; font-weight: 600; font-size: 13px; letter-spacing: .3px; }
+.frase { position: absolute; left: 0; right: 0; top: 34px; font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 33px; line-height: 1.04; letter-spacing: -.3px; opacity: 0; }
+.frase span { white-space: nowrap; color: rgba(34, 24, 39, .24); }
+.frase span.dita { color: var(--ink); }
+.frase span.agora { color: var(--pink); }
+
+.janela { position: absolute; left: 28px; width: 420px; top: 296px; height: 328px; transform-origin: 50% 0; border-radius: 14px; overflow: hidden;
+  background: #fff; box-shadow: 0 2px 4px rgba(34,24,39,.06), 0 24px 60px -20px rgba(34,24,39,.45); }
+.tela { position: absolute; top: 56px; left: 0; right: 0; bottom: 0; background: #fff; }
+.tela h1 { position: absolute; left: 12px; top: 6px; font-size: 14px; font-weight: 700; color: #0b6bbd; }
+.cab { position: absolute; left: 12px; right: 12px; top: 30px; height: 28px; display: flex; align-items: center; gap: 8px; }
+.cab h4 { font-size: 13px; color: #444; }
+.campo { position: relative; width: 150px; transform-origin: 0 50%; }
+.campo img { position: absolute; left: 6px; top: 5px; width: 15px; height: 15px; }
+.campo div { height: 25px; border: 1px solid #ccc; border-radius: 4px; background: #fff; padding: 0 6px 0 26px; font-size: 13px; line-height: 23px; color: #222; }
+.criar { width: 28px; height: 25px; border: 1px solid #e0b000; border-radius: 4px; background: #fff8e1; color: #e0a800; display: grid; place-items: center; flex: none; }
+.criar svg { width: 18px; height: 18px; }
+.editor { display: flex; align-items: center; gap: 4px; transform-origin: 0 50%; }
+.editor div { width: 108px; height: 25px; border: 1px solid #e0b000; border-radius: 4px; padding: 0 6px; font-size: 13px; line-height: 23px; background: #fff; color: #222; }
+.editor i { width: 22px; height: 22px; display: grid; place-items: center; color: #2e7d32; }
+.editor i:last-child { color: #9e9e9e; }
+.editor svg { width: 18px; height: 18px; }
+.item { position: absolute; left: 0; top: 0; height: 23px; padding: 0 5px; border-radius: 4px; font-size: 13px; line-height: 23px; color: #0b6bbd; white-space: nowrap; }
+.item mark { border-radius: 3px; padding: 0 1px; margin: 0 -1px; color: inherit; background: transparent; }
+.pasta { position: absolute; left: 0; top: 0; height: 28px; display: flex; align-items: center; gap: 5px; padding: 0 10px 0 8px; border: 1px solid #f0d78c; border-radius: 6px; background: #fff8e1; color: #5d4200; font-size: 13.5px; font-weight: 600; }
+.pasta svg, .barra svg { width: 18px; height: 18px; color: #e0a800; }
+.pasta em, .barra em { font-style: normal; padding: 0 6px; border-radius: 9px; background: #e0a800; color: #fff; font-size: 11.5px; line-height: 17px; }
+.caixa { position: absolute; left: 12px; right: 12px; border: 1px solid #e0b000; border-radius: 6px; background: #fffcf0; overflow: hidden; opacity: 0; }
+.barra { display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 8px; border-bottom: 1px solid #e0b000; background: #ffe9a8; color: #5d4200; font-size: 13.5px; font-weight: 600; }
+.barra svg:last-child { margin-left: auto; width: 16px; height: 16px; color: #5d4200; }
+.logo-filtro { width: 15px; }
+</style>
+</head>
+<body>
+<div class="blob blob--a"></div>
+<div class="blob blob--b"></div>
+
+<div class="legenda" id="legenda"></div>
+<div class="fala"><span class="kicker" id="kicker"></span><div id="frases"></div></div>
+
+<div class="janela" id="janela">
+  <div class="nav-browser"><i></i><i></i><i></i><span>eproc · Processo 5001234-56.2026.8.00.0001</span></div>
+  <div class="navbar"><div class="burger"></div><div class="dot"></div><div class="perfil">SECRETARIA · DIRETOR(A)</div><div class="sp"></div><div class="dot"></div><div class="dot"></div></div>
+  <div class="tela">
+    <h1>Minutas</h1>
+    <div class="cab"><h4>Individuais</h4><div class="campo" id="campo"><img src="../../icon32.png" alt=""><div id="filtro"></div></div><div class="criar" id="criar"></div><div class="editor" id="editor"><div id="nome"></div><i id="confirma"></i><i id="cancela"></i></div></div>
+    <div class="caixa" id="caixa"><div class="barra" id="barra"></div></div>
+    <div id="itens"></div><div id="pastas"></div>
+  </div>
+</div>
+
+<canvas id="cena"></canvas>
+
+<script src="../base/reel.js"></script>
+<script>
+// Material Symbols (os mesmos de src/lib/icones.ts da extensão)
+const svg = (d) => `<svg viewBox="0 -960 960 960" fill="currentColor"><path d="${d}"/></svg>`;
+const IC = {
+  criar: svg('M140-160q-24 0-42-18.5T80-220v-520q0-23 18-41.5t42-18.5h256q12.44 0 23.72 5t19.37 13.09L481-740h339q23 0 41.5 18.5T880-680v460q0 23-18.5 41.5T820-160H140Zm0-60h680v-460H456l-60-60H140v520Zm0 0v-520 520Zm410-190v60q0 12.75 8.68 21.37 8.67 8.63 21.5 8.63 12.82 0 21.32-8.63 8.5-8.62 8.5-21.37v-60h60q12.75 0 21.38-8.68 8.62-8.67 8.62-21.5 0-12.82-8.62-21.32-8.63-8.5-21.38-8.5h-60v-60q0-12.75-8.68-21.38-8.67-8.62-21.5-8.62-12.82 0-21.32 8.62-8.5 8.63-8.5 21.38v60h-60q-12.75 0-21.37 8.68-8.63 8.67-8.63 21.5 0 12.82 8.63 21.32 8.62 8.5 21.37 8.5h60Z'),
+  pasta: svg('M140-160q-24 0-42-18.5T80-220v-520q0-23 18-41.5t42-18.5h256q12 0 23.5 5t19.5 13l42 42h339q23 0 41.5 18.5T880-680v460q0 23-18.5 41.5T820-160H140Z'),
+  aberta: svg('M140-160q-23 0-41.5-18.5T80-220v-520q0-23 18.5-41.5T140-800h256q12.44 0 23.72 5t19.37 13.09L481-740h369q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H455l-60-60H140v520l90-355q5-20 21.83-32.500Q268.650-620 289-620h574q29 0 47.500 23t10.500 52l-88 339q-6 24-22 35t-41 11H140Z'),
+  check: svg('m378-332 363-363q9-9 21.5-9t21.5 9q9 9 9 21.5t-9 21.5L399-267q-9 9-21 9t-21-9L175-449q-9-9-8.5-21.5T176-492q9-9 21.5-9t21.5 9l159 160Z'),
+  close: svg('M480-438 270-228q-9 9-21 9t-21-9q-9-9-9-21t9-21l210-210-210-210q-9-9-9-21t9-21q9-9 21-9t21 9l210 210 210-210q9-9 21-9t21 9q9 9 9 21t-9 21L522-480l210 210q9 9 9 21t-9 21q-9 9-21 9t-21-9L480-438Z'),
+};
+$('criar').innerHTML = IC.criar; $('confirma').innerHTML = IC.check; $('cancela').innerHTML = IC.close;
+
+// ── Fala: cada linha é uma legenda; palavra@instante ─────────
+const FALA = `
+Às@0.05 vezes@0.12 a@0.4 gente@0.45 tem@0.72 muitas@0.9 minutas,@1.24
+muitas@2.03 preferências@2.4 de@3.6 minutas,@3.78
+de@4.55 movimentação,@4.7 de@5.7 intimação.@5.84
+Com@6.89 o@6.95 tempo,@7.0 isso@7.26 ainda@7.52 pode@7.98 gerar@8.1 uma@8.48 bagunça.@8.6
+Então@9.8 eu@9.86 vou@9.92 mostrar@10.06 para@10.58 vocês@10.8 aqui@11.1
+a@11.52 funcionalidade@11.6 de@12.6 pastas.@12.83
+Filtro@13.97 nas@14.5 listas@14.8 de@15.22 preferências@15.3 do@16.17 processo.@16.34
+Quando@18.02 essa@18.1 funcionalidade@18.3 está@19.13 ativa,@19.3
+surge@19.78 aqui@20.36 do@20.58 lado@20.7 de@21.0 todas@21.14 as@21.5 preferências@21.84
+uma@22.6 caixa@22.8 para@23.25 filtrar@23.44 essas@23.92 preferências.@24.45
+E@25.94 aqui@26.04 eu@26.36 posso@26.54 agora@26.92 tanto@27.56 filtrar@28.0 em@28.58 tempo@28.62 real,@28.98
+por@29.4 exemplo,@29.5 eu@29.94 quero@30.02 achar@30.26 todas@30.56 as@30.88 minhas@31.0 minutas@31.36
+que@31.96 têm@32.05 a@32.25 palavra@32.3 triagem.@32.72
+Pronto,@33.7 digitei,@34.13 ele@34.3 já@34.44 limitou@34.55 a@35.2 minha@35.25 lista,@35.6
+me@36.24 mostrou@36.36 só@36.55 o@36.66 que@36.7 tem@36.88 em@37.04 triagem@37.16
+e@37.83 destacou@37.9 a@38.51 palavra@38.55 triagem@39.08 em@39.65 cada@39.78 um@40.0 desses@40.1 itens.@40.44
+A@41.53 partir@41.56 do@41.7 momento@41.78 que@42.0 eu@42.12 crio@42.2 um@42.45 filtro,@42.58
+eu@43.1 posso@43.2 vir@43.56 aqui@43.64 no@43.86 botão@43.96 de@44.3 pasta@44.36
+e@44.89 criar@44.95 uma@45.14 pasta@45.38 com@46.18 esses@46.25 itens.@46.45
+Cliquei,@47.61 eu@48.37 vou@48.42 dar@48.5 o@48.6 nome,@48.66 triagem@49.27 mesmo.@49.66
+Quando@50.5 eu@50.58 salvo,@50.64 eu@51.49 passo@51.52 a@51.6 ter@51.66 agora@51.75
+uma@52.06 pastinha@52.18 aqui@52.66 nas@52.9 minhas@53.08 preferências,@53.4
+olha@54.3 só:@54.55 só@55.14 com@55.24 os@55.46 itens@55.7 da@56.33 triagem.@56.56
+E@57.44 aí,@57.5 quando@57.58 eu@57.8 abro,@57.96 todos@58.59 os@58.75 itens@58.9
+que@59.25 eu@59.48 separei@59.54 estão@60.11 aqui.@60.28
+E@61.04 pronto,@61.1 muito@61.7 mais@61.8 organizado.@61.98
+`.trim().split('\n').map((l) => l.split(' ').map((p) => { const [w, t] = p.split('@'); return { w, t: +t }; }));
+$('frases').innerHTML = FALA.map((f) => `<div class="frase">${f.map((p) => `<span>${p.w}</span>`).join(' ')}</div>`).join('');
+const FRASES = [...document.querySelectorAll('.frase')].map((el, i) => ({
+  el, spans: [...el.children], palavras: FALA[i],
+  t0: i === 0 ? -1 : FALA[i][0].t - 0.08,
+  t1: i + 1 < FALA.length ? FALA[i + 1][0].t - 0.08 : 63.2,
+}));
+const KICKERS = [[-1, 'Preferências do processo no eproc'], [9.7, 'Com o eploc'], [17.9, 'Filtro e pastas']];
+const T = { junta: 12.5, fecha: 13.75, some3d: 17.5, campo: 22.6, foco: 28.3, digita: 32.4, filtra: 33.75, candidatos: 44.0, clique: 47.65, nome: 48.7, salva: 50.75, abre: 58.1, fim: 61.1, final: 63.2 };
+
+// ── Preferências fictícias ───────────────────────────────────
+const ITENS = ['Triagem, intimar partes', 'Mandado de Citação', 'Certidão de decurso', 'Triagem, conclusão', 'Ato ordinatório', 'Mandado de Intimação', 'Triagem, custas', 'Certidão de alvará', 'Carta Precatória', 'Mandado de Averbação', 'Triagem, sem retificação', 'Edital de Citação', 'Certidão de devolução', 'Vista ao MP'];
+const de = (re) => ITENS.map((s, i) => (re.test(s) ? i : -1)).filter((i) => i >= 0);
+const G = { Triagem: de(/^Triagem/), Mandados: de(/^Mandado/), 'Certidões': de(/^Certid/) };
+$('itens').innerHTML = ITENS.map((s) => `<div class="item">${s.replace(/^Triagem/, '<mark>Triagem</mark>')}</div>`).join('');
+$('pastas').innerHTML = Object.keys(G).map((n) => `<div class="pasta">${IC.pasta}${n} <em>${G[n].length}</em></div>`).join('');
+const EL = [...document.querySelectorAll('.item')], PA = [...document.querySelectorAll('.pasta')], LP = PA.map((p) => p.offsetWidth);
+$('barra').innerHTML = `${IC.aberta}Triagem <em>${G.Triagem.length}</em>${IC.close}`;
+
+// Estados da lista: só com o filtro, pastas criadas e pasta aberta
+const ESTADOS = [
+  { t: -1, filtro: false, pastas: 0, aberta: false },
+  { t: T.filtra, filtro: true, pastas: 0, aberta: false },
+  { t: T.salva, filtro: false, pastas: 1, aberta: false },
+  { t: T.abre, filtro: false, pastas: 1, aberta: true },
+  { t: T.fim, filtro: false, pastas: 1, aberta: false },
+  { t: T.fim + 0.55, filtro: false, pastas: 2, aberta: false },
+  { t: T.fim + 0.95, filtro: false, pastas: 3, aberta: false },
+];
+const nomes = Object.keys(G);
+ESTADOS.forEach((s) => {
+  s.pos = ITENS.map(() => null); s.pa = PA.map(() => null); s.caixa = null;
+  const naPasta = nomes.slice(0, s.pastas).flatMap((n) => G[n]);
+  let y = 64, x = 12;
+  if (s.pastas) {
+    nomes.slice(0, s.pastas).forEach((n, i) => { s.pa[i] = { x, y: s.aberta ? y : y, a: s.aberta && !i ? 0 : 1 }; x += LP[i] + 8; });
+    if (s.aberta) {
+      s.caixa = { y, h: 28 + 10 + Math.ceil(G.Triagem.length / 2) * 25 + 4 };
+      G.Triagem.forEach((i, k) => { s.pos[i] = { x: 20 + (k % 2) * 194, y: y + 34 + Math.floor(k / 2) * 25, a: 1, e: 1 }; });
+      y += s.caixa.h + 8;
+    } else y += 36;
+  }
+  let k = 0;
+  ITENS.forEach((_, i) => {
+    if (s.filtro ? G.Triagem.includes(i) : !naPasta.includes(i)) { s.pos[i] = { x: 12 + (k % 2) * 200, y: y + Math.floor(k / 2) * 27, a: 1, e: 1 }; k++; }
+  });
+  // Dentro de uma pasta fechada: recolhido no botão dela
+  nomes.slice(0, s.pastas).forEach((n, j) => G[n].forEach((i) => { if (!s.pos[i]) s.pos[i] = { x: s.pa[j].x + 10, y: s.pa[j].y + 2, a: 0, e: 0.3 }; }));
+});
+// Fora do filtro: some onde estava
+ESTADOS.forEach((s, n) => s.pos.forEach((p, i) => { if (!p) s.pos[i] = { ...ESTADOS[0].pos[i], a: 0, e: 0.9 }; }));
+
+const pulso = (t, t0, d = 0.4) => (t < t0 || t > t0 + d ? 0 : Math.sin(Math.pow((t - t0) / d, 0.6) * Math.PI));
+
+function desenhar(t) {
+  // Legendas
+  let k = KICKERS[0][1];
+  KICKERS.forEach(([t0, s]) => { if (t >= t0) k = s; });
+  html($('kicker'), k);
+  FRASES.forEach((f) => {
+    const on = t >= f.t0 && t < f.t1;
+    set(f.el, 'opacity', on ? '1' : '0');
+    if (!on) return;
+    set(f.el, 'transform', `translateY(${(1 - easeOut(prog(t, f.t0, f.t0 + 0.18))) * 10}px)`);
+    f.palavras.forEach((p, i) => {
+      const prox = f.palavras[i + 1] ? f.palavras[i + 1].t : p.t + 0.7;
+      cls(f.spans[i], 'dita', t >= prox);
+      cls(f.spans[i], 'agora', t >= p.t && t < prox);
+    });
+  });
+
+  // Janela recua com os elementos 3D
+  const recuo = 1 - easeInOut(prog(t, T.some3d, T.some3d + 0.4));
+  set($('janela'), 'filter', recuo > 0.01 ? `blur(${(recuo * 4).toFixed(2)}px) brightness(${1 - recuo * 0.12})` : 'none');
+  set($('janela'), 'opacity', String(1 - recuo * 0.5));
+
+  // Campo de filtro
+  const c = backOut(prog(t, T.campo, T.campo + 0.4));
+  set($('campo'), 'opacity', t >= T.campo ? '1' : '0');
+  set($('campo'), 'transform', `scale(${c * (1 + Math.max(pulso(t, 23.4, 0.5), pulso(t, 24.4, 0.5)) * 0.06)})`);
+  const txt = 'triagem', n = t < T.salva ? Math.round(prog(t, T.digita, T.digita + 1.2) * txt.length) : 0;
+  const foco = t >= T.foco && t < T.clique;
+  set($('filtro'), 'border-color', foco ? '#1f7aff' : '#ccc');
+  html($('filtro'), n ? txt.slice(0, n) : foco ? (Math.floor(t * 2) % 2 ? '|' : '&nbsp;') : '<span style="color:#999">Filtrar...</span>');
+  const bc = prog(t, T.filtra, T.filtra + 0.3);
+  set($('criar'), 'display', t >= T.filtra && t < T.clique ? 'grid' : 'none');
+  set($('criar'), 'transform', `scale(${backOut(bc) * (1 + pulso(t, 44.36, 0.6) * 0.35)})`);
+  set($('editor'), 'display', t >= T.clique && t < T.salva ? 'flex' : 'none');
+  set($('editor'), 'transform', `scale(${backOut(prog(t, T.clique, T.clique + 0.3))})`);
+  const nm = 'Triagem', m = Math.round(prog(t, T.nome, T.nome + 1.1) * nm.length);
+  html($('nome'), m ? nm.slice(0, m) : '<span style="color:#999">Nome da pasta</span>');
+
+  // Itens: do estado anterior para o atual
+  let i0 = 0;
+  ESTADOS.forEach((s, i) => { if (t >= s.t) i0 = i; });
+  const cur = ESTADOS[i0], ant = ESTADOS[Math.max(0, i0 - 1)];
+  const e = easeInOut(prog(t, cur.t + 0.05, cur.t + (i0 === 2 ? 0.85 : 0.5)));
+  const cand = t >= T.candidatos && t < T.salva;
+  EL.forEach((el, i) => {
+    const p = ant.pos[i], q = cur.pos[i], tri = G.Triagem.indexOf(i);
+    // Ao salvar, os itens voam para a pasta um a um
+    const ei = i0 === 2 && tri >= 0 ? easeInOut(prog(t, cur.t + 0.05 + tri * 0.12, cur.t + 0.6 + tri * 0.12)) : e;
+    set(el, 'transform', `translate(${lerp(p.x, q.x, ei)}px, ${lerp(p.y, q.y, ei)}px) scale(${lerp(p.e, q.e, ei)})`);
+    set(el, 'opacity', String(lerp(p.a, q.a, ei)));
+    set(el, 'z-index', tri >= 0 ? '2' : '1');
+    set(el, 'background', cand && tri >= 0 ? '#fff3cd' : 'transparent');
+    set(el, 'box-shadow', cand && tri >= 0 ? '0 0 0 1px #e0b000' : 'none');
+    if (tri >= 0) {
+      const mk = el.firstChild, on = t >= T.filtra && t < T.salva;
+      set(mk, 'background', on ? '#ffd54a' : 'transparent'); set(mk, 'color', on ? '#1f1f1f' : 'inherit'); set(mk, 'font-weight', on ? '600' : '400');
+      set(mk, 'display', 'inline-block'); set(mk, 'line-height', '19px');
+      set(mk, 'transform', `scale(${1 + Math.max(pulso(t, 38.0 + tri * 0.12, 0.5), pulso(t, 39.08 + tri * 0.12, 0.5)) * 0.14})`);
+    }
+  });
+  PA.forEach((el, i) => {
+    const p = ant.pa[i], q = cur.pa[i];
+    const a = (q ? q.a : 0) * e + (p ? p.a : 0) * (1 - e), o = q || p || { x: 12, y: 64 };
+    const z = i ? 0 : Math.max(pulso(t, 52.2, 0.5), pulso(t, 55.7, 0.6), ...[0, 1, 2, 3].map((k) => pulso(t, T.salva + 0.55 + k * 0.12, 0.2) * 0.6));
+    set(el, 'opacity', String(a));
+    set(el, 'transform', `translate(${o.x}px, ${o.y}px) scale(${(p ? 1 : q ? backOut(e) : 1) * (1 + z * 0.1)})`);
+    set(el, 'transform-origin', '0 50%');
+  });
+  const cx = cur.caixa || ant.caixa;
+  const ca = cur.caixa ? e : ant.caixa ? 1 - e : 0;
+  set($('caixa'), 'opacity', String(ca));
+  if (cx) { set($('caixa'), 'top', `${cx.y}px`); set($('caixa'), 'height', `${lerp(28, cx.h, ca)}px`); }
+
+  if (window.desenhar3d) window.desenhar3d(t);
+}
+
+iniciarReel({
+  duracao: 67.1,
+  legendas: [],
+  cursor: {
+    caminho: [
+      { t: 26.4, p: [390, 590] },
+      { t: T.foco - 0.1, el: () => $('filtro'), dx: 30 },
+      { t: 29.6, el: () => $('filtro'), dx: 30 }, { t: 30.4, p: [400, 590] },
+      { t: 42.6, p: [400, 590] }, { t: 43.95, el: () => $('criar') }, { t: T.clique + 0.02, el: () => $('criar') },
+      { t: T.clique + 0.05, p: [315, 396] }, { t: 49.9, p: [315, 396] },
+      { t: T.salva - 0.1, p: [398, 396] }, { t: T.salva + 0.05, p: [398, 396] }, { t: 52.0, p: [400, 590] },
+      { t: 56.9, p: [400, 590] }, { t: T.abre - 0.1, p: [100, 432] }, { t: 59.4, p: [100, 432] }, { t: 60.1, p: [330, 560] },
+      { t: T.fim - 0.1, p: [424, 430] },
+    ],
+    cliques: [T.foco, T.clique, T.salva, T.abre, T.fim],
+    visivel: [26.5, 62.6],
+  },
+  final: {
+    t: T.final,
+    nome: 'Filtro e pastas<br>nas preferências',
+    itens: ['Filtre enquanto digita', 'Crie pastas a partir do filtro', 'Itens novos entram sozinhos', 'Vale para todos os processos'],
+  },
+  desenhar,
+});
+// O cursor da base fica visível num intervalo só; aqui ele some entre as cenas em que aparece.
+{
+  const base = window.renderFrame;
+  const fora = (t) => (t > 30.4 && t < 42.6) || (t > 52 && t < 56.9) || t > 61.6;
+  window.renderFrame = (t) => { base(t); if (fora(t)) set($('cursor'), 'opacity', '0'); };
+}
+</script>
+<script>
+// ── Papéis e pasta 3D (three.js): 1 unidade = 1 px no plano z = 0 ───
+const tresD = import('https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js').then(async (THREE) => {
+  await Promise.all(['700 40px "IBM Plex Sans"', '800 40px "Baloo 2"'].map((f) => document.fonts.load(f, 'Triagem')));
+  // Desenha fora da tela e copia para o canvas 2D: um canvas WebGL escondido antes do primeiro desenho
+  // perde o contexto no Chromium sem GPU do render.mjs.
+  const canvas = $('cena'), ctx = canvas.getContext('2d');
+  canvas.width = 540 * devicePixelRatio; canvas.height = 960 * devicePixelRatio;
+  const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+  r.setPixelRatio(devicePixelRatio); r.setSize(540, 960, false);
+  const cena = new THREE.Scene();
+  const cam = new THREE.PerspectiveCamera(30, 540 / 960, 100, 5000);
+  cam.position.z = 480 / Math.tan((15 * Math.PI) / 180);
+  cena.add(new THREE.AmbientLight(0xffffff, 1.5));
+  const luz = new THREE.DirectionalLight(0xffffff, 2.2);
+  luz.position.set(-260, 520, 800); cena.add(luz);
+  const std = (cor) => new THREE.MeshStandardMaterial({ color: cor, roughness: 0.45 });
+  const px = (x, y) => [x - 270, 480 - y];
+  function forma(W, H, raio) {
+    const s = new THREE.Shape(), a = -W / 2, b = -H / 2;
+    s.moveTo(a + raio, b); s.lineTo(a + W - raio, b); s.quadraticCurveTo(a + W, b, a + W, b + raio); s.lineTo(a + W, b + H - raio);
+    s.quadraticCurveTo(a + W, b + H, a + W - raio, b + H); s.lineTo(a + raio, b + H); s.quadraticCurveTo(a, b + H, a, b + H - raio); s.lineTo(a, b + raio); s.quadraticCurveTo(a, b, a + raio, b);
+    return s;
+  }
+  function chapa(W, H, P, raio, frente, lado) {
+    const g = new THREE.ExtrudeGeometry(forma(W, H, raio), { depth: P, bevelEnabled: true, bevelSize: 1.5, bevelThickness: 1.5, bevelSegments: 3, curveSegments: 10 });
+    g.translate(0, 0, -P / 2);
+    return new THREE.Mesh(g, [std(frente), std(lado)]);
+  }
+  function rotulo(m, W, H, z, pinta) {
+    const c = document.createElement('canvas'); c.width = W * 4; c.height = H * 4;
+    const x = c.getContext('2d'); x.scale(4, 4); x.textAlign = 'center'; x.textBaseline = 'middle'; pinta(x);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+    const f = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({ map: t, transparent: true }));
+    f.position.z = z; m.add(f);
+  }
+  // Papéis: cada um é uma preferência
+  const DEF = [['Triagem', 150, 400, -0.16], ['Mandado', 310, 388, 0.12], ['Certidão', 210, 452, 0.05], ['Triagem', 330, 470, -0.1], ['Edital', 140, 506, 0.2], ['Carta', 262, 524, -0.14], ['Mandado', 345, 548, 0.16], ['Triagem', 170, 566, -0.06], ['Certidão', 258, 410, 0.18], ['Ofício', 238, 486, -0.22]];
+  const papeis = DEF.map(([s]) => {
+    const m = chapa(132, 84, 5, 8, 0xffffff, 0xe8195f);
+    rotulo(m, 132, 84, 4.4, (x) => {
+      x.font = '700 21px "IBM Plex Sans"'; x.fillStyle = s === 'Triagem' ? '#a8073f' : '#0b6bbd'; x.fillText(s, 66, 26);
+      x.fillStyle = '#d5dae2'; [46, 58, 70].forEach((y, i) => x.fillRect(16, y, i === 2 ? 62 : 100, 5));
+    });
+    cena.add(m);
+    return m;
+  });
+  // Pasta: fundo com aba, e frente com dobradiça embaixo
+  const pasta = new THREE.Group(); cena.add(pasta);
+  const fundo = chapa(270, 176, 8, 14, 0xe0a800, 0xb88700); pasta.add(fundo);
+  const aba = chapa(104, 44, 8, 12, 0xe0a800, 0xb88700); aba.position.set(-76, 94, 0); pasta.add(aba);
+  const dobra = new THREE.Group(); dobra.position.set(0, -88, 16); pasta.add(dobra);
+  const frente = chapa(280, 152, 8, 14, 0xffd54a, 0xe0a800); frente.position.y = 76; dobra.add(frente);
+  rotulo(frente, 280, 152, 6.2, (x) => { x.font = '800 44px "Baloo 2"'; x.fillStyle = '#5d4200'; x.fillText('Pastas', 140, 80); });
+
+  window.desenhar3d = (t) => {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (t > T.some3d + 0.5) return;
+    const sai = easeInOut(prog(t, T.some3d, T.some3d + 0.4));
+    // Pasta surge em "pastas", abre, engole os papéis e fecha
+    const en = backOut(prog(t, T.junta, T.junta + 0.5)), abre = easeOut(prog(t, T.junta + 0.15, T.junta + 0.5)) * (1 - easeInOut(prog(t, T.fecha, T.fecha + 0.35)));
+    const [cx, cy] = px(238, 492);
+    pasta.visible = t >= T.junta;
+    pasta.position.set(cx, cy, 0);
+    const zb = Math.max(pulso(t, T.fecha + 0.3, 0.35), pulso(t, 15.3, 0.4));
+    pasta.scale.setScalar(Math.max(0.001, en * (1 - sai) * (1 + zb * 0.06)));
+    pasta.rotation.set(-0.06, 0.22 * Math.sin(t * 1.3), 0.02 * Math.sin(t * 1.9));
+    dobra.rotation.x = abre * 0.75;
+    papeis.forEach((m, i) => {
+      // Os dois primeiros já estão na tela; os demais caem ao longo do gancho
+      const b = i < 3 ? -1 : 0.5 + (i - 3) * 1.15, v = easeOut(prog(t, b, b + 0.5));
+      const j = easeInOut(prog(t, T.junta + 0.25 + i * 0.06, T.junta + 0.8 + i * 0.06));
+      const [x, y] = px(DEF[i][1], DEF[i][2]), lado = i % 2 ? 1 : -1;
+      m.visible = t >= b && j < 1;
+      if (!m.visible) return;
+      const agita = pulso(t, 8.6, 0.8) * 10, ang = t * 1.2 + i * 1.7;
+      m.position.set(lerp(x + lado * (1 - v) * 420 + Math.sin(ang) * 7 + Math.sin(t * 50 + i) * agita, cx, j), lerp(y + (1 - v) * 40 + Math.cos(ang) * 6, cy + 30, j) + Math.sin(j * Math.PI) * 150, lerp(i * 9 + (1 - v) * 260, 7 + (i % 3), easeOut(prog(j, 0, 0.6))));
+      m.rotation.set(0.12 * Math.sin(ang) + (1 - v) * 0.8, 0.18 * Math.cos(ang) + (1 - v) * lado, lerp(DEF[i][3] + 0.05 * Math.sin(ang) + (1 - v) * lado, 0, j));
+      m.scale.setScalar(lerp(1, 0.75, j));
+    });
+    r.render(cena, cam);
+    if (r.getContext().isContextLost()) throw new Error('Contexto WebGL perdido');
+    ctx.shadowColor = 'rgba(34, 24, 39, .32)'; ctx.shadowBlur = 22 * devicePixelRatio; ctx.shadowOffsetY = 12 * devicePixelRatio;
+    ctx.drawImage(r.domElement, 0, 0);
+  };
+}).catch((e) => console.warn('Sem three.js: elementos 3D omitidos.', e));
+window.pronto = Promise.all([window.pronto, tresD]);
+</script>
+</body>
+</html>

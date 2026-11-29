@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<!-- Funcionalidade demonstrada: o manual mostra este reel na página manual-src/funcionalidades/<id>.md -->
+<meta name="eploc-script" content="eproc-acoes-favoritas">
+<title>Reel: Ações favoritas do processo</title>
+<!--
+  Reel vertical (1080x1920) das "Ações favoritas do processo", narrado com um trecho da live de
+  24/11/2026 (audio.wav, não versionado; render.mjs o usa como trilha). A linha do tempo segue a fala:
+  FALA traz cada palavra com o instante em que começa, e as legendas e a cena saem daí.
+  Segue eproc-acoes-favoritas.ts: ao passar o mouse, a estrela aparece na borda esquerda do botão e o
+  olho riscado na direita; favoritas em dourado (#fff6e5, #f0c46d, #8a5a00) numa seção no alto, com
+  divisória tracejada; ocultas numa pasta "Ocultas (n)". A tela de configurações é a nativa do eproc
+  ("Ações Mais Utilizadas"). Os botões estão sem ícones, para caber com letra legível.
+  Os elementos 3D são three.js (CDN, versão fixa); sem rede, o resto da cena funciona igual.
+-->
+<link rel="stylesheet" href="../base/reel.css">
+<style>
+canvas#cena { position: absolute; inset: 0; width: 540px; height: 960px; z-index: 20; pointer-events: none; }
+/* Legenda que acompanha a fala, palavra a palavra */
+.fala { position: absolute; left: 33px; right: 96px; top: 150px; height: 140px; z-index: 30; }
+.kicker { display: inline-block; padding: 3px 10px; border-radius: 999px; background: var(--pink); color: #fff; font-weight: 600; font-size: 13px; letter-spacing: .3px; }
+.frase { position: absolute; left: 0; right: 0; top: 34px; font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 33px; line-height: 1.04; letter-spacing: -.3px; opacity: 0; }
+.frase span { white-space: nowrap; color: rgba(34, 24, 39, .24); }
+.frase span.dita { color: var(--ink); }
+.frase span.agora { color: var(--pink); }
+
+.janela { position: absolute; left: 28px; width: 420px; top: 296px; height: 328px; transform-origin: 50% 0; border-radius: 14px; overflow: hidden;
+  background: #fff; box-shadow: 0 2px 4px rgba(34,24,39,.06), 0 24px 60px -20px rgba(34,24,39,.45); }
+.tela { position: absolute; top: 56px; left: 0; right: 0; bottom: 0; background: #fff; padding: 8px 12px 0; }
+.tela h1 { font-size: 15px; font-weight: 700; color: #2b2b2b; }
+.bt { position: absolute; left: 0; top: 0; height: 26px; padding: 0 9px; border: 1px solid #cfe0f2; border-radius: 4px; background: #fff; color: #0b6bbd; font-size: 12px; line-height: 24px; white-space: nowrap;
+  box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+.bt .fundo { position: absolute; inset: 0; background: #fff6e5; transform-origin: 0 50%; border-radius: 3px; }
+.bt .tx { position: relative; }
+.bt.fav { border-color: #f0c46d; color: #8a5a00; }
+.bt.oculta { color: #607d8b; border-style: dashed; }
+.sel { position: absolute; top: 3px; width: 18px; height: 18px; border-radius: 50%; border: 1px solid #f2cf7a; background: #fff; color: #e09b00; display: grid; place-items: center; z-index: 3; }
+.sel svg { width: 14px; height: 14px; }
+.sel.e { left: -10px; }
+.sel.o { right: -10px; border-color: #b0bec5; color: #607d8b; }
+.divisa { position: absolute; left: 12px; right: 12px; top: 0; border-top: 1px dashed rgba(0,0,0,.25); }
+.pasta { display: flex; align-items: center; gap: 5px; color: #607d8b; border-style: dashed; border-color: #b0bec5; }
+.pasta svg { width: 15px; height: 15px; }
+
+/* Configurações personalizadas do eproc (nativas) */
+.cfg { display: flex; gap: 12px; align-items: flex-start; padding: 10px 8px; margin-top: 8px; background: #f3f3f3; font-size: 12px; color: #444; }
+.cfg div:first-child { flex: 1; }
+.cfg b { color: #222; display: block; font-size: 13px; }
+.cfg i { font-size: 11.5px; line-height: 1.3; display: block; margin-top: 2px; }
+.marcado { display: flex; align-items: center; gap: 6px; font-size: 12px; white-space: nowrap; }
+.marcado s, .opc s { width: 14px; height: 14px; border: 1px solid #8a8f98; border-radius: 3px; background: #fff; display: inline-grid; place-items: center; text-decoration: none; flex: none; }
+.marcado s.on, .opc s.on { background: #1f7aff; border-color: #1f7aff; }
+.marcado s.on::after, .opc s.on::after { content: ""; width: 7px; height: 4px; border-left: 2px solid #fff; border-bottom: 2px solid #fff; transform: translateY(-1px) rotate(-45deg); }
+.opcs { margin: 0 8px; border: 1px solid #c9ccd3; border-top: 0; background: #fff; transform-origin: 50% 0; }
+.opc { display: flex; align-items: center; gap: 8px; height: 26px; padding: 0 12px; font-size: 13px; color: #333; }
+.ok { position: absolute; left: 50%; top: 130px; width: 84px; height: 84px; margin-left: -42px; border-radius: 50%; background: #18794e; display: grid; place-items: center; opacity: 0; }
+.ok::after { content: ""; width: 36px; height: 18px; border-left: 8px solid #fff; border-bottom: 8px solid #fff; transform: translateY(-5px) rotate(-45deg); }
+
+/* Popup do eploc (tema claro de src/styles/tokens.css) */
+.popup { position: absolute; left: 118px; width: 318px; top: 342px; border-radius: 10px; background: #fff; border: 1px solid #dcd8e2; overflow: hidden; z-index: 15;
+  box-shadow: 0 24px 50px -16px rgba(34,24,39,.55); transform-origin: 92% 0; opacity: 0; }
+.pop-cab { display: flex; align-items: center; gap: 9px; padding: 8px 12px; background: #f0eef3; border-bottom: 1px solid #dcd8e2; }
+.pop-cab img { width: 28px; height: 28px; }
+.pop-cab b { font-size: 15px; color: #1f5fd1; }
+.pop-corpo { padding: 9px 12px 11px; }
+.busca { height: 28px; border: 1px solid #dcd8e2; border-radius: 7px; background: #f6f5f8; display: flex; align-items: center; padding: 0 9px; font-size: 13px; color: #1d2433; }
+.grupo { font-size: 10px; font-weight: 700; letter-spacing: .4px; text-transform: uppercase; color: #646b7a; margin: 9px 0 4px; }
+.func { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid #e6e3ea; font-size: 14px; font-weight: 600; line-height: 1.25; color: #1d2433; }
+.func span { flex: 1; }
+.func mark { background: #fff0a8; color: inherit; border-radius: 2px; }
+.chave { width: 38px; height: 21px; border-radius: 999px; position: relative; flex: none; }
+.chave::after { content: ""; position: absolute; top: 3px; left: calc(3px + 17px * var(--x, 0)); width: 15px; height: 15px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.2); }
+</style>
+</head>
+<body>
+<div class="blob blob--a"></div>
+<div class="blob blob--b"></div>
+
+<div class="legenda" id="legenda"></div>
+<div class="fala"><span class="kicker" id="kicker"></span><div id="frases"></div></div>
+
+<div class="janela" id="janela">
+  <div class="nav-browser"><i></i><i></i><i></i><span>eproc · Processo 5001234-56.2026.8.00.0001</span></div>
+  <div class="navbar"><div class="burger"></div><div class="dot"></div><div class="perfil">SECRETARIA · DIRETOR(A)</div><div class="sp"></div><div class="dot"></div><div class="dot"></div></div>
+  <div class="tela" id="telaAcoes"><h1>Ações</h1><div class="divisa" id="divisa"></div><div id="botoes"></div></div>
+  <div class="tela" id="telaCfg"><h1>Configurações personalizadas</h1>
+    <div class="cfg"><div><b>Ações Mais Utilizadas</b><i>Permite definir as ações mais utilizadas que serão exibidas no menu "Ações".</i></div><div class="marcado"><s id="cfgOn"></s><span id="cfgTx"></span></div></div>
+    <div class="opcs" id="opcs"></div>
+  </div>
+  <div class="tela" id="telaRed"><h1>Ações</h1><div id="reduzida"></div><div class="ok" id="ok"></div></div>
+</div>
+
+<div class="popup" id="popup">
+  <div class="pop-cab"><img src="../../icon32.png" alt=""><b>eploc</b></div>
+  <div class="pop-corpo">
+    <div class="busca" id="busca"></div>
+    <div class="grupo">Painel do processo</div>
+    <div class="func"><span>Ações <mark>favorita</mark>s do processo</span><div class="chave" id="chave"></div></div>
+  </div>
+</div>
+
+<canvas id="cena"></canvas>
+
+<script src="../base/reel.js"></script>
+<script>
+// Material Symbols (os mesmos de src/lib/icones.ts da extensão)
+const ESTRELA = 'M480-269 294-157q-8 5-17 4.5t-16-5.5q-7-5-10.5-13t-1.5-18l49-212-164-143q-8-7-9.5-15.5t.5-16.5q2-8 9-13.5t17-6.5l217-19 84-200q4-9 12-13.5t16-4.5q8 0 16 4.5t12 13.5l84 200 217 19q10 1 17 6.5t9 13.5q2 8 .5 16.5T826-544L662-401l49 212q2 10-1.5 18T699-158q-7 5-16 5.5t-17-4.5L480-269Z';
+const OLHO = 'M600-620q29 29 42.5 71.5T647-464q0 13-8.5 21.5T617-434q-13 0-21.5-8.5T587-464q11-34 2.5-64.5T559-580q-21-22-52-30t-64 3q-13 0-21.5-8.5T413-637q0-13 8.5-21.5T443-667q42-9 85 4.5t72 42.5ZM490-740q-32 0-64 3t-63 13q-12 4-24-1t-17-16q-5-11 0-22.5t16-15.5q35-11 72-16t75-5q137 0 249.5 75.5T907-526q3 6 5 12.5t2 13.5q0 7-1.5 13.5T908-474q-23 49-55 90.5T779-307q-9 8-20 5.5T741-313q-7-9-5.5-20t10.5-19q36-30 65-66.5t46-81.5q-49-109-148-174.5T490-740Zm-10 540q-136 0-247.5-76T55-472q-4-7-5.5-13.5T48-500q0-8 2-14.5t5-13.5q24-48 55.5-90.5T182-696L77-801q-9-9-8.5-21t8.5-21q9-9 21.5-9t21.500 9l716 716q8 8 8 19.500T836-87q-8 10-20.500 10T794-86L648-229q-41 15-83 22t-85 7ZM223-654q-41 29-72 68t-49 86q52 112 156.500 176T488-260q29 0 58-1.500t55-14.500l-64-64q-14 6-28.500 8t-28.500 2q-71 0-120.500-49.500T310-500q0-14 2.500-28.500T320-557l-97-97Zm305 142Zm-116 58Z';
+const PASTA = 'M140-160q-24 0-42-18.5T80-220v-520q0-23 18-41.5t42-18.5h256q12.44 0 23.72 5t19.37 13.09L481-740h339q23 0 41.5 18.5T880-680v460q0 23-18.5 41.5T820-160H140Zm0-60h680v-460H456l-60-60H140v520Zm0 0v-520 520Z';
+const svg = (d) => `<svg viewBox="0 -960 960 960" fill="currentColor"><path d="${d}"/></svg>`;
+
+// ── Fala: cada linha é uma legenda; palavra@instante ─────────
+const FALA = `
+As@0.08 ações@0.2 do@0.66 processo@0.84 são@1.6 demais,@1.92 são@2.7 coisas@3.0 demais@3.32 que@3.75 eu@3.85 tenho@3.95 aqui.@4.14
+Nativamente,@5.03 se@5.6 eu@5.72 for@5.9 nas@6.15 configurações@6.45 do@7.74 próprio@7.82 eproc,@8.62
+eu@9.23 tenho@9.3 como@9.5 selecionar@9.8 quais@10.56 são@10.93 as@11.16
+minhas@11.32 ações@11.78 mais@12.14 utilizadas.@12.44 Funciona.@13.88
+Mas@15.07 todas@15.2 as@15.6 vezes@15.68 que@15.86 eu@16.14 quiser@16.32 renovar@16.86 essa@17.52 lista,@17.9
+eu@18.58 tenho@18.64 que@18.76 vir@18.9 aqui@19.04 nas@19.24 configurações,@19.48 selecionar@20.08 de@20.55 novo.@20.65
+Então,@21.62 o@21.75 que@21.82 eu@21.92 fiz@22.08 para@22.3 vocês@22.56 terem@22.94 um@23.3 pouquinho@23.45 mais@24.12
+de@24.42 agilidade@24.62 com@25.3 essa@25.54 tela@25.74 de@25.98 ações,@26.1
+foi@26.95 fazer@27.0 um@27.1 jeito@27.2 de@27.57 favoritar@27.74 isso@28.4 mais@28.7 fácil,@29.0
+e@29.87 ocultar@29.92 as@30.15 que@30.26 eu@30.45 não@30.57 gosto@30.8 também@31.08 mais@31.52 fácil.@31.78
+A@32.6 funcionalidade@32.7 chama@33.4 ações@34.02 favoritas@34.35 do@35.1 processo.@35.28
+Quando@36.86 eu@36.92 passo@37.0 o@37.14 mouse,@37.22 ele@37.7 me@37.95 dá@38.07 duas@38.22 opções@38.58 novas,@39.0
+ao@39.43 lado@39.6 de@39.92 cada@40.08 uma.@40.42
+Eu@41.46 posso@41.5 favoritar@41.7 uma@42.65 ação@42.98 e@43.6 eu@43.66 posso@43.74 ocultar@44.4 direto@45.2 aqui.@45.65
+As@46.7 ações@46.74 que@46.85 eu@46.95 uso@47.1 com@47.32 mais@47.58 frequência,@47.88 eu@48.8 vou@48.95 favoritar.@49.2
+E@50.58 aí@50.64 elas@50.7 automaticamente@50.8 vão@51.57 para@51.75 uma@52.02 seção@52.18 nova,@52.54
+já@53.15 ficam@53.26 destacadas@53.42 em@54.07 amarelo.@54.2
+E@55.2 as@55.26 que@55.3 eu@55.36 uso@55.54 com@55.85 raridade,@56.18 eu@57.23 posso@57.44 ocultar.@57.96
+As@59.3 que@59.4 eu@59.62 ocultar,@60.12 automaticamente@61.1 são@62.24 movidas@62.62
+para@63.2 essa@63.5 pastinha@63.82 aqui@64.5 chamada@64.68 Ocultas.@65.18
+Se@65.98 eu@66.02 quiser@66.06 ver@66.32 de@66.48 novo,@66.6 é@67.06 só@67.1 clicar@67.18 e@67.87 elas@67.92 aparecem@68.0 novamente.@68.64
+Então,@69.68 as@69.74 minhas@69.8 favoritas@70.02 ficam@70.64 lá@70.95 em@71.12 cima.@71.3
+`.trim().split('\n').map((l) => l.split(' ').map((p) => { const [w, t] = p.split('@'); return { w, t: +t }; }));
+$('frases').innerHTML = FALA.map((f) => `<div class="frase">${f.map((p) => `<span>${p.w}</span>`).join(' ')}</div>`).join('');
+const FRASES = [...document.querySelectorAll('.frase')].map((el, i) => ({
+  el, spans: [...el.children], palavras: FALA[i],
+  t0: i === 0 ? -1 : FALA[i][0].t - 0.08,
+  t1: i + 1 < FALA.length ? FALA[i + 1][0].t - 0.08 : 72.0,
+}));
+const KICKERS = [[-1, 'Ações do processo no eproc'], [4.95, 'Configuração nativa do eproc'], [21.5, 'Com o eploc'], [32.5, 'Ações favoritas do processo']];
+const T = { tomba: 3.3, some3d: 4.4, cfg: 5.1, abre: 10.0, volta: 13.7, cfg2: 18.5, acoes: 21.3, estrela: 27.7, olho: 29.95, fim3d: 32.2, popup: 32.7, clique: 35.5, fecha: 36.3, final: 72.0 };
+
+// ── Botões e estados ─────────────────────────────────────────
+const NOMES = ['Árvore', 'Associar Procurador', 'Audiência', 'Baixa Definitiva', 'Certidão Narratória', 'Citar', 'Criar Mandado', 'Custas', 'Enviar Email', 'Expedir Carta', 'Intimar', 'Movimentar Processo', 'Nomear Peritos', 'RENAJUD', 'Redistribuição', 'Temas Repetitivos', 'Traslado'];
+$('botoes').innerHTML = NOMES.map((n) => `<div class="bt"><div class="fundo"></div><span class="tx">${n}</span><div class="sel e">${svg(ESTRELA)}</div><div class="sel o">${svg(OLHO)}</div></div>`).join('') + `<div class="bt pasta" id="pasta">${svg(PASTA)}<span id="pastaTx">Ocultas (5)</span></div>`;
+const BTS = [...document.querySelectorAll('#botoes .bt:not(.pasta)')].map((el) => ({ el, fundo: el.querySelector('.fundo'), e: el.querySelector('.sel.e'), o: el.querySelector('.sel.o') }));
+const I = (n) => NOMES.indexOf(n);
+const LARG = BTS.map((b) => b.el.offsetWidth), LP = $('pasta').offsetWidth;
+// [instante, favoritar | ocultar, botão]; abrir/fechar a pasta à parte
+const ACOES = [[43.1, 'f', 'Intimar'], [45.3, 'o', 'RENAJUD'], [48.5, 'f', 'Enviar Email'], [49.7, 'f', 'Movimentar Processo'], [58.1, 'o', 'Temas Repetitivos'], [58.6, 'o', 'Redistribuição'], [59.0, 'o', 'Nomear Peritos'], [59.4, 'o', 'Traslado']];
+const ABRE = 67.35, FECHA = 69.5;
+const ESTADOS = [{ t: -1, fav: [], oc: [], aberta: false }];
+[...ACOES, [ABRE, 'abre'], [FECHA, 'fecha']].sort((a, b) => a[0] - b[0]).forEach(([t, k, n]) => {
+  const u = ESTADOS[ESTADOS.length - 1];
+  ESTADOS.push({ t, fav: k === 'f' ? [...u.fav, I(n)] : u.fav, oc: k === 'o' ? [...u.oc, I(n)] : u.oc, aberta: k === 'abre' ? true : k === 'fecha' ? false : u.aberta });
+});
+// Disposição centralizada em linhas, como o fieldset do eproc
+function dispor(s) {
+  const pos = BTS.map(() => ({ x: 198, y: 0, a: 0 }));
+  let y = 36, pasta = { x: 200, y: 200, a: 0 };
+  const linhas = (itens) => {
+    let lin = [], w = 0;
+    const solta = () => {
+      let x = (420 - (w - 14)) / 2;
+      lin.forEach(([i, l]) => { if (i === 'p') pasta = { x, y, a: 1 }; else pos[i] = { x, y, a: 1 }; x += l + 14; });
+      if (lin.length) y += 33;
+      lin = []; w = 0;
+    };
+    itens.forEach(([i, l]) => { if (w + l > 396) solta(); lin.push([i, l]); w += l + 14; });
+    solta();
+  };
+  const fav = [...s.fav].sort((a, b) => a - b);
+  linhas(fav.map((i) => [i, LARG[i]]));
+  const divisa = fav.length ? y + 1 : 0;
+  if (fav.length) y += 9;
+  const resto = NOMES.map((_, i) => i).filter((i) => !s.fav.includes(i) && !s.oc.includes(i)).map((i) => [i, LARG[i]]);
+  if (s.oc.length) resto.push(['p', LP]);
+  if (s.aberta) s.oc.forEach((i) => resto.push([i, LARG[i]]));
+  linhas(resto);
+  // Ocultas com a pasta fechada ficam recolhidas nela
+  if (!s.aberta) s.oc.forEach((i) => { pos[i] = { x: pasta.x + LP / 2 - LARG[i] / 2, y: pasta.y, a: 0 }; });
+  return { pos, pasta, divisa };
+}
+ESTADOS.forEach((s) => Object.assign(s, dispor(s)));
+// Configuração nativa: opções da lista
+const OPC = ['Árvore', 'Citar', 'Criar Mandado', 'Enviar Email', 'Intimar', 'Movimentar Processo'];
+$('opcs').innerHTML = OPC.map((n) => `<div class="opc"><s></s>${n}</div>`).join('');
+const MARCA = { 'Árvore': [11.32, 99], 'Enviar Email': [12.0, 20.3], 'Intimar': [12.5, 99], 'Criar Mandado': [20.8, 99] };
+{
+  const r = ['Árvore', 'Enviar Email', 'Intimar', 'Demais ações ▾'];
+  $('reduzida').innerHTML = r.map((n) => `<div class="bt">${n}</div>`).join('');
+  const els = [...$('reduzida').children], larg = els.map((e) => e.offsetWidth);
+  let x = (420 - larg.reduce((a, b) => a + b + 14, -14)) / 2;
+  els.forEach((e, i) => { e.style.transform = `translate(${x}px, 40px)`; x += larg[i] + 14; });
+}
+// Hover: [botão, de, até]
+const HOVER = [['Audiência', 37.3, 40.9], ['Intimar', 42.0, 43.1], ['RENAJUD', 44.4, 45.3], ['Enviar Email', 47.6, 48.5], ['Movimentar Processo', 49.0, 49.7], ['Temas Repetitivos', 57.2, 58.1]];
+
+const pulso = (t, t0, d = 0.4) => (t < t0 || t > t0 + d ? 0 : Math.sin(Math.pow((t - t0) / d, 0.6) * Math.PI));
+
+function desenhar(t) {
+  // Legendas
+  let k = KICKERS[0][1];
+  KICKERS.forEach(([t0, s]) => { if (t >= t0) k = s; });
+  html($('kicker'), k);
+  FRASES.forEach((f) => {
+    const on = t >= f.t0 && t < f.t1;
+    set(f.el, 'opacity', on ? '1' : '0');
+    if (!on) return;
+    set(f.el, 'transform', `translateY(${(1 - easeOut(prog(t, f.t0, f.t0 + 0.18))) * 10}px)`);
+    f.palavras.forEach((p, i) => {
+      const prox = f.palavras[i + 1] ? f.palavras[i + 1].t : p.t + 0.7;
+      cls(f.spans[i], 'dita', t >= prox);
+      cls(f.spans[i], 'agora', t >= p.t && t < prox);
+    });
+  });
+
+  // Janela recua com os elementos 3D ou o popup
+  const torre = 1 - easeInOut(prog(t, T.some3d, T.some3d + 0.4));
+  const icones = easeOut(prog(t, T.estrela - 0.6, T.estrela - 0.2)) * (1 - easeInOut(prog(t, T.fim3d, T.fim3d + 0.4)));
+  const pop = prog(t, T.popup, T.popup + 0.25) * (1 - prog(t, T.fecha, T.fecha + 0.3));
+  const recuo = Math.max(torre, icones);
+  set($('janela'), 'filter', recuo > 0.01 ? `blur(${(recuo * 4).toFixed(2)}px) brightness(${1 - recuo * 0.12})` : pop > 0.01 ? `brightness(${1 - pop * 0.12})` : 'none');
+  set($('janela'), 'opacity', String(1 - recuo * 0.5));
+
+  // Telas
+  const cfg = (t >= T.cfg && t < T.volta) || (t >= T.cfg2 && t < T.acoes), red = t >= T.volta && t < T.cfg2;
+  set($('telaCfg'), 'visibility', cfg ? 'visible' : 'hidden');
+  set($('telaRed'), 'visibility', red ? 'visible' : 'hidden');
+  set($('telaAcoes'), 'visibility', cfg || red ? 'hidden' : 'visible');
+  const ini = t < T.volta ? T.cfg : T.cfg2;
+  set($('telaCfg'), 'opacity', String(easeOut(prog(t, ini, ini + 0.3))));
+  const ligado = t >= 9.4;
+  cls($('cfgOn'), 'on', ligado); html($('cfgTx'), ligado ? 'Ativado' : 'Desativado');
+  const ab = easeOut(prog(t, T.abre, T.abre + 0.25));
+  set($('opcs'), 'opacity', String(ab)); set($('opcs'), 'transform', `scaleY(${0.6 + 0.4 * ab})`);
+  [...$('opcs').children].forEach((el, i) => { const m = MARCA[OPC[i]]; cls(el.firstChild, 'on', !!m && t >= m[0] && t < m[1]); });
+  set($('ok'), 'opacity', t >= 13.88 && t < 15.2 ? String(1 - prog(t, 14.9, 15.2)) : '0');
+  set($('ok'), 'transform', `scale(${backOut(prog(t, 13.88, 14.2))})`);
+
+  // Botões: do estado anterior para o atual
+  let n = 0;
+  ESTADOS.forEach((s, i) => { if (t >= s.t) n = i; });
+  const cur = ESTADOS[n], ant = ESTADOS[Math.max(0, n - 1)], e = easeInOut(prog(t, cur.t + 0.15, cur.t + 0.6));
+  const h = HOVER.find(([, a, b]) => t >= a && t < b + 0.05);
+  BTS.forEach((b, i) => {
+    const p = ant.pos[i], q = cur.pos[i], fav = cur.fav.includes(i), sob = h && h[0] === NOMES[i];
+    let z = 0;
+    if (fav) z = Math.max(pulso(t, 52.2, 0.6), pulso(t, 54.2, 0.6), pulso(t, 70.05, 0.6), pulso(t, 71.3, 0.5));
+    set(b.el, 'transform', `translate(${lerp(p.x, q.x, e)}px, ${lerp(p.y, q.y, e)}px) scale(${lerp(0.4 + 0.6 * p.a, 0.4 + 0.6 * q.a, e) * (1 + z * 0.1)})`);
+    set(b.el, 'opacity', String(lerp(p.a, q.a, e)));
+    set(b.el, 'z-index', sob ? '4' : fav ? '3' : '1');
+    cls(b.el, 'fav', fav); cls(b.el, 'oculta', cur.oc.includes(i));
+    // Na estrela, a cor enche o botão da esquerda para a direita
+    const a = ACOES.find(([, k2, nome]) => k2 === 'f' && nome === NOMES[i]);
+    set(b.fundo, 'transform', `scaleX(${a ? easeOut(prog(t, a[0] - 0.5, a[0])) : 0})`);
+    const demo = sob && h[0] === 'Audiência';
+    const s = sob ? backOut(prog(t, h[1], h[1] + 0.25)) : 0;
+    set(b.e, 'transform', `scale(${fav ? 1 : s * (1 + (demo ? pulso(t, 38.6, 0.6) * 0.5 : 0))})`);
+    set(b.o, 'transform', `scale(${fav ? 0 : s * (1 + (demo ? pulso(t, 39.0, 0.6) * 0.5 : 0))})`);
+  });
+  set($('divisa'), 'opacity', String(cur.divisa ? (ant.divisa ? 1 : e) : 0));
+  set($('divisa'), 'transform', `translateY(${cur.divisa}px)`);
+  const pp0 = ant.pasta.a ? ant.pasta : cur.pasta;
+  set($('pasta'), 'opacity', String(lerp(ant.pasta.a, cur.pasta.a, e)));
+  const zp = Math.max(pulso(t, 63.85, 0.6), pulso(t, 65.2, 0.6));
+  set($('pasta'), 'transform', `translate(${lerp(pp0.x, cur.pasta.x, e)}px, ${lerp(pp0.y, cur.pasta.y, e)}px) scale(${1 + zp * 0.18})`);
+  set($('pasta'), 'background', (t >= 63.8 && t < 65.9) || t >= ABRE && t < FECHA ? '#eceff1' : '#fff');
+  html($('pastaTx'), `Ocultas (${cur.oc.length || 1})`);
+
+  // Popup
+  const pp = easeOut(pop);
+  set($('popup'), 'opacity', String(pp)); set($('popup'), 'transform', `scale(${0.9 + 0.1 * pp})`);
+  const txt = 'favorita', c = Math.round(prog(t, 33.6, 34.6) * txt.length);
+  html($('busca'), c ? txt.slice(0, c) : '<span style="color:#959baa">Buscar funcionalidades...</span>');
+  const x = easeOut(prog(t, T.clique, T.clique + 0.18));
+  $('chave').style.setProperty('--x', String(x));
+  set($('chave'), 'background', x > 0.5 ? '#18794e' : '#959baa');
+
+  if (window.desenhar3d) window.desenhar3d(t);
+}
+
+const est = (n) => ({ el: () => BTS[I(n)].e }), olho = (n) => ({ el: () => BTS[I(n)].o });
+iniciarReel({
+  duracao: 75.9,
+  legendas: [],
+  cursor: {
+    caminho: [
+      { t: 5.4, p: [380, 590] },
+      { t: 9.35, el: () => $('cfgOn') }, { t: 10.4, el: () => $('cfgOn') },
+      { t: 11.28, el: () => $('opcs').children[0].firstChild }, { t: 11.98, el: () => $('opcs').children[3].firstChild }, { t: 12.48, el: () => $('opcs').children[4].firstChild },
+      { t: 19.3, p: [380, 560] }, { t: 20.28, el: () => $('opcs').children[3].firstChild }, { t: 20.78, el: () => $('opcs').children[2].firstChild },
+      { t: 34.3, p: [300, 600] }, { t: T.clique - 0.05, el: () => $('chave') },
+      { t: 37.2, el: () => BTS[I('Audiência')].el }, { t: 40.8, el: () => BTS[I('Audiência')].el },
+      { t: 42.9, ...est('Intimar') }, { t: 43.12, p: [76, 500] }, { t: 43.9, p: [76, 500] },
+      { t: 45.15, ...olho('RENAJUD') }, { t: 45.32, p: [406, 542] }, { t: 46.8, p: [406, 542] },
+      { t: 48.35, ...est('Enviar Email') }, { t: 48.52, p: [233, 509] },
+      { t: 49.55, ...est('Movimentar Processo') }, { t: 49.72, p: [57, 542] }, { t: 50.4, p: [380, 590] }, { t: 56.6, p: [380, 590] },
+      { t: 57.95, ...olho('Temas Repetitivos') }, { t: 58.12, p: [313, 542] },
+      { t: 66.4, p: [330, 590] }, { t: 67.25, el: () => $('pasta') }, { t: 68.9, el: () => $('pasta') }, { t: 69.5, p: [400, 600] },
+    ],
+    cliques: [9.4, 11.32, 12.0, 12.5, 20.3, 20.8, T.clique, 43.05, 45.25, 48.45, 49.65, 58.05, ABRE - 0.05],
+    visivel: [5.5, 71.0],
+  },
+  final: {
+    t: T.final,
+    nome: 'Ações favoritas<br>do processo',
+    itens: ['Estrela: favorita e destaca', 'Olho: oculta numa pasta', 'Direto na tela do processo', 'Vale para todos os processos'],
+  },
+  desenhar,
+});
+// O cursor da base fica visível num intervalo só; aqui ele some entre as cenas em que aparece.
+{
+  const base = window.renderFrame;
+  const fora = (t) => (t > 13.4 && t < 18.8) || (t > 21.2 && t < 34.4) || (t > 50.5 && t < 56.5) || (t > 59.6 && t < 66.4);
+  window.renderFrame = (t) => { base(t); if (fora(t)) set($('cursor'), 'opacity', '0'); };
+}
+</script>
+<script>
+// ── Torre de ações, estrela e olho 3D (three.js): 1 unidade = 1 px no plano z = 0 ───
+const tresD = import('https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js').then(async (THREE) => {
+  await document.fonts.load('700 40px "IBM Plex Sans"', 'Ações');
+  // Desenha fora da tela e copia para o canvas 2D: um canvas WebGL escondido antes do primeiro desenho
+  // perde o contexto no Chromium sem GPU do render.mjs.
+  const canvas = $('cena'), ctx = canvas.getContext('2d');
+  canvas.width = 540 * devicePixelRatio; canvas.height = 960 * devicePixelRatio;
+  const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+  r.setPixelRatio(devicePixelRatio); r.setSize(540, 960, false);
+  const cena = new THREE.Scene();
+  const cam = new THREE.PerspectiveCamera(30, 540 / 960, 100, 5000);
+  cam.position.z = 480 / Math.tan((15 * Math.PI) / 180);
+  cena.add(new THREE.AmbientLight(0xffffff, 1.5));
+  const luz = new THREE.DirectionalLight(0xffffff, 2.2);
+  luz.position.set(-260, 520, 800); cena.add(luz);
+  const std = (cor, rg = 0.45) => new THREE.MeshStandardMaterial({ color: cor, roughness: rg });
+  const px = (x, y) => [x - 270, 480 - y];
+  function placa(W, H, P, raio, pinta) {
+    const s = new THREE.Shape(), a = -W / 2, b = -H / 2;
+    s.moveTo(a + raio, b); s.lineTo(a + W - raio, b); s.quadraticCurveTo(a + W, b, a + W, b + raio); s.lineTo(a + W, b + H - raio);
+    s.quadraticCurveTo(a + W, b + H, a + W - raio, b + H); s.lineTo(a + raio, b + H); s.quadraticCurveTo(a, b + H, a, b + H - raio); s.lineTo(a, b + raio); s.quadraticCurveTo(a, b, a + raio, b);
+    const g = new THREE.ExtrudeGeometry(s, { depth: P, bevelEnabled: true, bevelSize: 2, bevelThickness: 2, bevelSegments: 3, curveSegments: 12 });
+    g.translate(0, 0, -P / 2);
+    const m = new THREE.Mesh(g, [std(0xffffff), std(0xe8195f)]);
+    const c = document.createElement('canvas'); c.width = W * 4; c.height = H * 4;
+    const x = c.getContext('2d'); x.scale(4, 4); x.textAlign = 'center'; x.textBaseline = 'middle'; pinta(x, W, H);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+    const f = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({ map: t, transparent: true }));
+    f.position.z = P / 2 + 2.6; m.add(f); cena.add(m);
+    return m;
+  }
+  const N = 8, AND = 38;
+  const torre = ['Intimar', 'Citar', 'Custas', 'Audiência', 'RENAJUD', 'Criar Mandado', 'Enviar Email', 'Redistribuição'].map((s) =>
+    placa(236, 32, 60, 8, (x, W, H) => { x.font = '700 18px "IBM Plex Sans"'; x.fillStyle = '#0b6bbd'; x.fillText(s, W / 2, H / 2 + 1); }));
+  // Estrela dourada
+  const se = new THREE.Shape();
+  for (let i = 0; i < 10; i++) { const a = Math.PI / 2 + (i * Math.PI) / 5, R = i % 2 ? 40 : 88; se[i ? 'lineTo' : 'moveTo'](Math.cos(a) * R, Math.sin(a) * R); }
+  se.closePath();
+  const ge = new THREE.ExtrudeGeometry(se, { depth: 26, bevelEnabled: true, bevelSize: 9, bevelThickness: 9, bevelSegments: 6 }); ge.translate(0, 0, -13);
+  const estrela = new THREE.Mesh(ge, std(0xf2b01e, 0.3)); cena.add(estrela);
+  const olho3 = placa(176, 176, 30, 60, (x, W) => { x.translate(W / 2 - 62, W / 2 + 62); x.scale(0.129, 0.129); x.fillStyle = '#607d8b'; x.fill(new Path2D(OLHO)); });
+
+  window.desenhar3d = (t) => {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const noTorre = t < T.some3d + 0.6, noIc = t > T.estrela - 0.4 && t < T.fim3d + 0.5;
+    if (!noTorre && !noIc) return;
+    torre.forEach((m, i) => {
+      const b = i < 2 ? -1 : 0.25 + (i - 2) * 0.42, v = prog(t, b - 0.3, b), q = v * v;
+      const cai = prog(t, T.tomba + (N - 1 - i) * 0.05, T.tomba + 1.35 + (N - 1 - i) * 0.05), c2 = cai * cai, lado = i % 2 ? 1 : -1;
+      m.visible = noTorre && v > 0 && cai < 1;
+      if (!m.visible) return;
+      // Quanto mais alta, mais a torre balança
+      const alt = clamp(t / 3, 0, 1), bal = Math.sin(t * 3.2) * 0.9 * alt * i * i * 0.28;
+      const [x, y] = px(238 + (i % 3 - 1) * 5, 592 - i * AND);
+      m.position.set(x + bal + lado * c2 * (260 + i * 45), y + (1 - q) * 100 * (v < 1 ? 1 : 0) - c2 * 420 + cai * 40, c2 * 320 + (v < 1 ? (1 - q) * 120 : 0));
+      m.rotation.set(0.12 + c2 * 3, (i % 2 ? 0.1 : -0.08) + c2 * lado * 2, -bal * 0.004 + (v < 1 ? (1 - q) * 0.4 * lado : 0) + c2 * lado * 2.4);
+      const z = pulso(t, b, 0.22); m.scale.set(1 + z * 0.06, 1 - z * 0.12, 1);
+    });
+    estrela.visible = olho3.visible = noIc;
+    if (noIc) {
+      const sai = easeInOut(prog(t, T.fim3d, T.fim3d + 0.4)), d = easeInOut(prog(t, T.olho - 0.2, T.olho + 0.3));
+      const a = backOut(prog(t, T.estrela, T.estrela + 0.5)), o = backOut(prog(t, T.olho, T.olho + 0.5));
+      let [x, y] = px(lerp(238, 146, d), 458);
+      estrela.position.set(x, y, 0); estrela.rotation.set(0, (1 - clamp(a)) * 4 + 0.35 * Math.sin(t * 2), 0.08 * Math.sin(t * 1.4));
+      estrela.scale.setScalar(Math.max(0.001, a * (1 - sai) * lerp(1.2, 0.95, d)));
+      [x, y] = px(332, 458);
+      olho3.position.set(x, y, 0); olho3.rotation.set(0, (1 - clamp(o)) * -4 + 0.3 * Math.sin(t * 1.8 + 1), 0);
+      olho3.scale.setScalar(Math.max(0.001, o * (1 - sai)));
+    }
+    r.render(cena, cam);
+    if (r.getContext().isContextLost()) throw new Error('Contexto WebGL perdido');
+    ctx.shadowColor = 'rgba(34, 24, 39, .32)'; ctx.shadowBlur = 22 * devicePixelRatio; ctx.shadowOffsetY = 12 * devicePixelRatio;
+    ctx.drawImage(r.domElement, 0, 0);
+  };
+}).catch((e) => console.warn('Sem three.js: elementos 3D omitidos.', e));
+window.pronto = Promise.all([window.pronto, tresD]);
+</script>
+</body>
+</html>
