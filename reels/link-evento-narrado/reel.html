@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<!-- Sem a meta "eploc-script" de propósito: no manual, a funcionalidade (eproc-link-referencia-evento)
+     é demonstrada pelo reel mudo reels/link-evento, que mostra também os documentos e os PDFs. -->
+<title>Reel: Link para evento (narrado)</title>
+<!--
+  Reel vertical (1080x1920) do "Link para referência de evento", narrado com um trecho da live de
+  24/11/2026 (audio.wav, não versionado; render.mjs o usa como trilha). A linha do tempo segue a fala:
+  FALA traz cada palavra com o instante em que começa, e as legendas e a cena saem daí.
+  Estilos de eproc-link-referencia-evento.ts: link #0056b3 sublinhado em negrito, linha de destino com
+  fundo #fff3cd e contorno #ffc107 por 2 s. Processo e eventos fictícios.
+  Os elementos 3D são three.js (CDN, versão fixa); sem rede, o resto da cena funciona igual.
+-->
+<link rel="stylesheet" href="../base/reel.css">
+<style>
+canvas#cena { position: absolute; inset: 0; width: 540px; height: 960px; z-index: 20; pointer-events: none; }
+/* Legenda que acompanha a fala, palavra a palavra */
+.fala { position: absolute; left: 33px; right: 96px; top: 150px; height: 140px; z-index: 30; }
+.kicker { display: inline-block; padding: 3px 10px; border-radius: 999px; background: var(--pink); color: #fff; font-weight: 600; font-size: 13px; letter-spacing: .3px; }
+.frase { position: absolute; left: 0; right: 0; top: 34px; font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 33px; line-height: 1.04; letter-spacing: -.3px; opacity: 0; }
+.frase span { white-space: nowrap; color: rgba(34, 24, 39, .24); }
+.frase span.dita { color: var(--ink); }
+.frase span.agora { color: var(--pink); }
+
+.janela { position: absolute; left: 28px; width: 420px; top: 296px; height: 328px; transform-origin: 50% 0; border-radius: 14px; overflow: hidden;
+  background: #fff; box-shadow: 0 2px 4px rgba(34,24,39,.06), 0 24px 60px -20px rgba(34,24,39,.45); }
+.nav-browser b { width: 18px; height: 18px; display: grid; place-items: center; color: #6b6875; border-radius: 5px; }
+.nav-browser b svg { width: 14px; height: 14px; }
+.conteudo { position: absolute; top: 56px; left: 0; right: 0; bottom: 0; padding: 8px 12px 0; }
+.conteudo h1 { font-size: 15px; font-weight: 700; color: #2b2b2b; }
+.recorte { position: absolute; left: 12px; right: 12px; top: 34px; bottom: 0; overflow: hidden; border-top: 1px solid #d7dce3; }
+.linha { display: grid; grid-template-columns: 34px 74px 1fr; align-items: center; height: 42px; border-bottom: 1px solid #e6e9ee; outline-offset: -2px; }
+.linha:nth-child(even) { background: #f7f8fa; }
+.ev { font-weight: 700; text-align: center; font-size: 13px; color: #2f2f2f; }
+.data { color: #555; font-size: 10px; line-height: 1.3; }
+.desc { font-size: 13px; line-height: 1.25; color: #2f2f2f; }
+.ref { display: inline-block; border-radius: 3px; padding: 0 2px; margin: 0 -2px; }
+.ref.lig { color: #0056b3; text-decoration: underline; font-weight: 700; }
+
+/* Popup do eploc (tema claro de src/styles/tokens.css) */
+.popup { position: absolute; left: 118px; width: 318px; top: 466px; border-radius: 10px; background: #fff; border: 1px solid #dcd8e2; overflow: hidden; z-index: 15;
+  box-shadow: 0 24px 50px -16px rgba(34,24,39,.55); transform-origin: 92% 0; opacity: 0; }
+.pop-cab { display: flex; align-items: center; gap: 9px; padding: 6px 12px; background: #f0eef3; border-bottom: 1px solid #dcd8e2; }
+.pop-cab img { width: 26px; height: 26px; }
+.pop-cab b { font-size: 15px; color: #1f5fd1; }
+.pop-corpo { padding: 8px 12px 8px; }
+.busca { height: 28px; border: 1px solid #dcd8e2; border-radius: 7px; background: #f6f5f8; display: flex; align-items: center; padding: 0 9px; font-size: 13px; color: #1d2433; }
+.grupo { font-size: 10px; font-weight: 700; letter-spacing: .4px; text-transform: uppercase; color: #646b7a; margin: 7px 0 3px; }
+.func { display: flex; align-items: center; gap: 10px; padding: 7px 0 2px; border-top: 1px solid #e6e3ea; font-size: 14px; font-weight: 600; line-height: 1.25; color: #1d2433; }
+.func span { flex: 1; }
+.func mark { background: #fff0a8; color: inherit; border-radius: 2px; }
+.chave { width: 38px; height: 21px; border-radius: 999px; position: relative; flex: none; }
+.chave::after { content: ""; position: absolute; top: 3px; left: calc(3px + 17px * var(--x, 0)); width: 15px; height: 15px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.2); }
+</style>
+</head>
+<body>
+<div class="blob blob--a"></div>
+<div class="blob blob--b"></div>
+
+<div class="legenda" id="legenda"></div>
+<div class="fala"><span class="kicker" id="kicker"></span><div id="frases"></div></div>
+
+<div class="janela" id="janela">
+  <div class="nav-browser">
+    <b id="btVoltar"><svg viewBox="0 -960 960 960" fill="currentColor"><path d="m313-440 196 196q12 12 11.5 28T508-188q-12 11-28 11.5T452-188L188-452q-6-6-8.5-13t-2.5-15q0-8 2.5-15t8.5-13l264-264q11-11 27.5-11t28.5 11q12 12 12 28.5T508-715L313-520h447q17 0 28.5 11.5T800-480q0 17-11.5 28.5T760-440H313Z"/></svg></b>
+    <b><svg viewBox="0 -960 960 960" fill="currentColor" style="transform:scaleX(-1);opacity:.5"><path d="m313-440 196 196q12 12 11.5 28T508-188q-12 11-28 11.5T452-188L188-452q-6-6-8.5-13t-2.5-15q0-8 2.5-15t8.5-13l264-264q11-11 27.5-11t28.5 11q12 12 12 28.5T508-715L313-520h447q17 0 28.5 11.5T800-480q0 17-11.5 28.5T760-440H313Z"/></svg></b>
+    <span>eproc · Processo 5001234-56.2026.8.00.0001</span>
+  </div>
+  <div class="navbar"><div class="burger"></div><div class="dot"></div><div class="perfil">SECRETARIA · DIRETOR(A)</div><div class="sp"></div><div class="dot"></div><div class="dot"></div></div>
+  <div class="conteudo"><h1>Eventos</h1><div class="recorte"><div id="rolagem"></div></div></div>
+</div>
+
+<div class="popup" id="popup">
+  <div class="pop-cab"><img src="../../icon32.png" alt=""><b>eploc</b></div>
+  <div class="pop-corpo">
+    <div class="busca" id="busca"></div>
+    <div class="grupo">Eventos</div>
+    <div class="func"><span><mark>Link</mark> para referência de evento</span><div class="chave" id="chave"></div></div>
+  </div>
+</div>
+
+<canvas id="cena"></canvas>
+
+<script src="../base/reel.js"></script>
+<script>
+// ── Fala: cada linha é uma legenda; palavra@instante ─────────
+const FALA = `
+Muitas@0.08 das@0.58 vezes@0.86 acontece@1.32 da@2.08 gente@2.22
+ter@2.58 que@2.7 ficar@2.8 pulando@3.2 na@3.95 lista@4.16 de@4.46 eventos@4.58
+para@4.95 entender@5.12 o@5.46 que@5.52 está@5.64 acontecendo.@5.82
+Aí@6.8 eu@6.84 tenho@6.9 que@7.0 rolar@7.08 a@7.34 minha@7.4 tabela@7.66
+para@7.95 chegar@8.15 no@8.5 evento@8.56 20.@8.9
+Se@9.92 uma@9.98 coisa@10.06 faz@10.25 referência@10.48 a@11.24 outra,@11.4
+se@11.94 uma@12.08 página@12.51 faz@12.62 referência@12.8 a@13.36 outra,@13.45
+tem@14.12 um@14.2 link@14.26 sublinhado@14.46 que@15.02 eu@15.2 posso@15.32 clicar@15.62 e@15.97 abrir.@16.04
+Por@16.98 que@17.04 isso@17.1 também@17.2 não@17.54 acontece@17.74 na@18.24 lista@18.36 de@18.72 eventos@18.8 do@19.22 eproc?@19.36
+Então,@20.31 com@20.42 a@20.64 extensão,@20.74 passa@21.59 a@21.9 acontecer.@22.26
+Vou@22.98 digitar@23.08 aqui@23.6 link,@24.2
+e@24.3 aí@24.36 eu@24.52 tenho@24.72 a@25.06 opção@25.16 de@25.56
+link@25.88 para@26.18 referência@26.36 de@27.17 evento.@27.34
+Repara@28.59 ali@28.8 atrás,@29.0 onde@29.77 está@29.86 aqui@30.1
+petição@30.42 referente@30.82 ao@31.37 evento@31.56 44.@31.8
+Na@32.34 hora@32.42 que@32.5 eu@32.64 ativo@32.76 a@33.03 funcionalidade,@33.1
+ela@34.29 fica@34.4 azulzinha,@34.58 porque@35.47 ela@35.68 vira@35.86 um@36.2 link.@36.3
+Evento@37.12 44,@37.5 quando@37.66 eu@38.02 clico,@38.16 ele@38.98 me@39.04 joga@39.1 no@39.24 evento@39.38 44.@39.8
+Mas@40.95 e@41.0 se@41.06 eu@41.12 clicar@41.18 aqui@41.34 no@41.5 evento@41.62 39?@41.95
+Eu@42.5 vou@42.66 direto@42.83 para@43.38 o@43.55 evento@43.62 39.@44.12
+A@45.48 partir@45.54 do@45.62 momento@45.7 que@45.98 eu@46.16 fiz@46.3 isso,@46.52
+eu@47.27 posso@47.32 voltar@47.48 também@47.9 clicando@48.5
+no@48.9 botão@49.0 de@49.38 voltar@49.44 do@49.74 meu@49.9 navegador.@50.04
+Lá@51.15 em@51.2 cima,@51.26 clicando@51.36 em@51.72 voltar,@51.84
+eu@52.24 volto@52.35 para@52.66 exatamente@52.82 onde@53.34 eu@53.55 estava@53.66
+antes@54.3 de@54.36 clicar@54.42 naquele@54.7 link.@55.1
+Toda@55.91 vez@56.0 que@56.1 eu@56.28 clico,@56.42 ele@57.04 rola@57.22
+para@57.58 eu@57.85 chegar@58.0 exatamente@58.46 onde@58.86 eu@59.06 preciso@59.16 chegar.@59.54
+`.trim().split('\n').map((l) => l.split(' ').map((p) => { const [w, t] = p.split('@'); return { w, t: +t }; }));
+$('frases').innerHTML = FALA.map((f) => `<div class="frase">${f.map((p) => `<span>${p.w}</span>`).join(' ')}</div>`).join('');
+const FRASES = [...document.querySelectorAll('.frase')].map((el, i) => ({
+  el, spans: [...el.children], palavras: FALA[i],
+  t0: i === 0 ? -1 : FALA[i][0].t - 0.08,
+  t1: i + 1 < FALA.length ? FALA[i + 1][0].t - 0.08 : 60.0,
+}));
+const KICKERS = [[-1, 'Lista de eventos do eproc'], [20.2, 'Com o eploc'], [32.25, 'A referência vira link'], [47.1, 'E o Voltar funciona']];
+const T = { some3d: 6.5, elos: 9.8, junta: 14.2, someElos: 16.6, popup: 22.5, clique: 33.1, fecha: 36.7, c44: 38.25, c39: 41.85, volta: 51.85, c20: 56.45, final: 60.0 };
+
+// ── Eventos fictícios ────────────────────────────────────────
+const REF = { 47: 20, 46: 44, 45: 44, 44: 39 };
+const DESC = { 47: 'PETIÇÃO', 46: 'PETIÇÃO', 45: 'CONFIRMADA A INTIMAÇÃO', 44: 'EXPEDIDA INTIMAÇÃO', 43: 'REMESSA À CONTADORIA', 42: 'ATO ORDINATÓRIO PRATICADO', 41: 'DECORRIDO PRAZO', 40: 'JUNTADA DE DOCUMENTO', 39: 'DECISÃO INTERLOCUTÓRIA', 38: 'CONCLUSOS PARA DECISÃO', 37: 'PETIÇÃO', 36: 'DESPACHO', 35: 'CONCLUSOS PARA DESPACHO', 34: 'JUNTADA DE PETIÇÃO', 33: 'MANDADO DEVOLVIDO', 32: 'EXPEDIÇÃO DE MANDADO', 31: 'DESPACHO', 30: 'CONCLUSOS PARA DESPACHO', 29: 'PETIÇÃO', 28: 'DECORRIDO PRAZO', 27: 'ATO ORDINATÓRIO PRATICADO', 26: 'RÉPLICA', 25: 'INTIMAÇÃO ELETRÔNICA', 24: 'DESPACHO', 23: 'CONCLUSOS PARA DESPACHO', 22: 'JUNTADA DE AR', 21: 'AUDIÊNCIA REALIZADA', 20: 'CONTESTAÇÃO', 19: 'JUNTADA DE PROCURAÇÃO', 18: 'CITAÇÃO ELETRÔNICA', 17: 'DESPACHO', 16: 'CONCLUSOS PARA DESPACHO', 15: 'DISTRIBUIÇÃO', 14: 'PETIÇÃO INICIAL' };
+const NUM = Object.keys(DESC).map(Number).sort((a, b) => b - a), H = 42;
+$('rolagem').innerHTML = NUM.map((n, i) => `<div class="linha" id="ev${n}"><div class="ev">${n}</div><div class="data">${String(28 - (i % 27)).padStart(2, '0')}/${i < 14 ? 10 : '09'}/2026<br>1${n % 8}:${String((n * 7) % 60).padStart(2, '0')}</div><div class="desc">${DESC[n]}${REF[n] ? ` - <span class="ref" id="ref${n}">Refer. ao Evento ${REF[n]}</span>` : ''}</div></div>`).join('');
+const Y = (n) => NUM.indexOf(n) * H - 8;
+
+const pulso = (t, t0, d = 0.4) => (t < t0 || t > t0 + d ? 0 : Math.sin(Math.pow((t - t0) / d, 0.6) * Math.PI));
+function rolagem(t) {
+  // [de, até, destino]: a posição de partida é a do trecho anterior
+  const tr = [[7.0, 9.1, Y(20)], [9.9, 10.0, 0], [T.c44 + 0.15, T.c44 + 0.8, Y(44) - 20], [T.c39 + 0.15, T.c39 + 1.0, Y(39)], [T.volta + 0.15, T.volta + 0.9, Y(44) - 20], [55.2, 55.8, 0], [T.c20 + 0.15, T.c20 + 1.1, Y(20)]];
+  let y = 0;
+  for (const [a, b, para] of tr) if (t >= a) y = lerp(y, para, easeInOut(prog(t, a, b)));
+  return y;
+}
+// Destaque amarelo do script: 2 s, depois some em 0,4 s
+const DESTINOS = [[44, T.c44 + 0.8], [39, T.c39 + 1.0], [20, T.c20 + 1.1]];
+
+function desenhar(t) {
+  // Legendas
+  let k = KICKERS[0][1];
+  KICKERS.forEach(([t0, s]) => { if (t >= t0) k = s; });
+  html($('kicker'), k);
+  FRASES.forEach((f) => {
+    const on = t >= f.t0 && t < f.t1;
+    set(f.el, 'opacity', on ? '1' : '0');
+    if (!on) return;
+    set(f.el, 'transform', `translateY(${(1 - easeOut(prog(t, f.t0, f.t0 + 0.18))) * 10}px)`);
+    f.palavras.forEach((p, i) => {
+      const prox = f.palavras[i + 1] ? f.palavras[i + 1].t : p.t + 0.7;
+      cls(f.spans[i], 'dita', t >= prox);
+      cls(f.spans[i], 'agora', t >= p.t && t < prox);
+    });
+  });
+
+  // Janela recua com os elementos 3D ou o popup
+  const salto = 1 - easeInOut(prog(t, T.some3d, T.some3d + 0.35));
+  const elos = easeOut(prog(t, T.elos - 0.1, T.elos + 0.3)) * (1 - easeInOut(prog(t, T.someElos, T.someElos + 0.35)));
+  const recuo = Math.max(salto, elos);
+  const pop = prog(t, T.popup, T.popup + 0.25) * (1 - prog(t, T.fecha, T.fecha + 0.3));
+  set($('janela'), 'filter', recuo > 0.01 ? `blur(${(recuo * 4).toFixed(2)}px) brightness(${1 - recuo * 0.12})` : pop > 0.01 ? `brightness(${1 - pop * 0.06})` : 'none');
+  set($('janela'), 'opacity', String(1 - recuo * 0.5));
+  set($('rolagem'), 'transform', `translateY(${-rolagem(t)}px)`);
+
+  // Referências: marca-texto editorial antes; link azul depois de ligar
+  const lig = t >= T.clique + 0.1;
+  Object.keys(REF).forEach((n) => {
+    const r = $('ref' + n);
+    cls(r, 'lig', lig);
+    let z = pulso(t, T.clique + 0.1, 0.5), m = 0;
+    if (n === '46') { z = Math.max(z, pulso(t, 31.8, 0.5), pulso(t, 34.6, 0.5), pulso(t, 36.3, 0.5), pulso(t, 53.3, 0.01)); m = easeOut(prog(t, 30.42, 30.8)) * (1 - prog(t, 33.0, 33.3)); }
+    if (n === '47') m = Math.max(m, easeOut(prog(t, 6.9, 7.1)) * (1 - prog(t, 7.6, 7.9)));
+    if (n === '44') z = Math.max(z, pulso(t, 41.2, 0.5), pulso(t, 53.35, 0.6), pulso(t, 54.8, 0.6));
+    set(r, 'background', m > 0 ? `rgba(251, 205, 224, ${m})` : 'transparent');
+    set(r, 'transform', `scale(${1 + z * 0.06})`); set(r, 'transform-origin', n === '44' ? '100% 50%' : '0 50%');
+  });
+  // Linha de destino
+  NUM.forEach((n) => {
+    const d = DESTINOS.find(([a, ini]) => a === n && t >= ini && t < ini + 2.4);
+    const achou = n === 20 && t >= 8.9 && t < 9.8;
+    const sai = d ? prog(t, d[1] + 2.0, d[1] + 2.4) : 0;
+    set($('ev' + n), 'background', d ? `rgba(255, 243, 205, ${1 - sai})` : achou ? 'rgba(251, 205, 224, .6)' : '');
+    set($('ev' + n), 'outline', d ? `2px solid rgba(255, 193, 7, ${1 - sai})` : '');
+  });
+  // Voltar do navegador
+  const v = (t >= 49.44 && t < 50.9) || (t >= T.volta && t < T.volta + 0.35);
+  set($('btVoltar'), 'background', v ? '#fbd9e6' : 'transparent');
+  set($('btVoltar'), 'color', v ? '#c4104f' : '#6b6875');
+  set($('btVoltar'), 'transform', `scale(${1 + Math.max(pulso(t, 49.44, 0.6), pulso(t, T.volta, 0.4)) * 0.45})`);
+
+  // Popup
+  const pp = easeOut(pop);
+  set($('popup'), 'opacity', String(pp)); set($('popup'), 'transform', `scale(${0.9 + 0.1 * pp})`);
+  const txt = 'link', c = Math.round(prog(t, 23.1, 24.1) * txt.length);
+  html($('busca'), c ? txt.slice(0, c) : '<span style="color:#959baa">Buscar funcionalidades...</span>');
+  const x = easeOut(prog(t, T.clique, T.clique + 0.18));
+  $('chave').style.setProperty('--x', String(x));
+  set($('chave'), 'background', x > 0.5 ? '#18794e' : '#959baa');
+
+  if (window.desenhar3d) window.desenhar3d(t);
+}
+
+const fixo = (n) => ({ el: () => $('ref' + n), dx: 24, dy: 4 });
+iniciarReel({
+  duracao: 63.9,
+  legendas: [],
+  cursor: {
+    caminho: [
+      { t: 31.6, p: [300, 605] },
+      { t: T.clique - 0.05, el: () => $('chave') }, { t: 36.7, el: () => $('chave') },
+      { t: T.c44 - 0.1, ...fixo(46) }, { t: T.c44 + 0.02, ...fixo(46) }, { t: T.c44 + 0.05, p: 'P46' }, { t: 40.6, p: 'P46' },
+      { t: T.c39 - 0.1, ...fixo(44) }, { t: T.c39 + 0.02, ...fixo(44) }, { t: T.c39 + 0.05, p: 'P44' }, { t: 47.2, p: 'P44' },
+      { t: 49.3, el: () => $('btVoltar') }, { t: 52.8, el: () => $('btVoltar') }, { t: 54.6, p: [390, 590] }, { t: 55.3, p: [390, 590] },
+      { t: T.c20 - 0.1, ...fixo(47) }, { t: T.c20 + 0.02, ...fixo(47) }, { t: T.c20 + 0.05, p: 'P47' }, { t: 58.4, p: 'P47' },
+    ].map((c) => (typeof c.p === 'string' ? { t: c.t, get p() { return window.PONTOS[c.p]; } } : c)),
+    cliques: [T.clique, T.c44, T.c39, T.volta, T.c20],
+    visivel: [31.7, 59.6],
+  },
+  final: {
+    t: T.final,
+    nome: 'Link para<br>referência de evento',
+    itens: ['"Refer. ao Evento" vira link', 'Vai direto e destaca a linha', 'O Voltar retorna ao ponto', 'Também nos documentos e PDFs'],
+  },
+  desenhar,
+});
+// Pontos da tela em que cada link está na hora do clique (o cursor fica parado enquanto a tabela rola).
+{
+  const base = window.renderFrame;
+  window.PONTOS = { P46: [0, 0], P44: [0, 0], P47: [0, 0] };
+  window.renderFrame = (t) => {
+    if (!window.PONTOS.ok) {
+      [['P46', 46, T.c44], ['P44', 44, T.c39], ['P47', 47, T.c20]].forEach(([p, n, tc]) => {
+        desenhar(tc); const r = $('ref' + n).getBoundingClientRect();
+        window.PONTOS[p] = [r.left + r.width / 2 + 24, r.top + r.height / 2 + 4];
+      });
+      window.PONTOS.ok = true;
+    }
+    base(t);
+  };
+}
+</script>
+<script>
+// ── Bola saltando pelos eventos e elos 3D (three.js): 1 unidade = 1 px no plano z = 0 ───
+const tresD = import('https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js').then(async (THREE) => {
+  await document.fonts.load('800 40px "Baloo 2"', '0123456789');
+  // Desenha fora da tela e copia para o canvas 2D: um canvas WebGL escondido antes do primeiro desenho
+  // perde o contexto no Chromium sem GPU do render.mjs.
+  const canvas = $('cena'), ctx = canvas.getContext('2d');
+  canvas.width = 540 * devicePixelRatio; canvas.height = 960 * devicePixelRatio;
+  const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+  r.setPixelRatio(devicePixelRatio); r.setSize(540, 960, false);
+  const cena = new THREE.Scene();
+  const cam = new THREE.PerspectiveCamera(30, 540 / 960, 100, 5000);
+  cam.position.z = 480 / Math.tan((15 * Math.PI) / 180);
+  cena.add(new THREE.AmbientLight(0xffffff, 1.5));
+  const luz = new THREE.DirectionalLight(0xffffff, 2.2);
+  luz.position.set(-260, 520, 800); cena.add(luz);
+  const std = (cor, rg = 0.45) => new THREE.MeshStandardMaterial({ color: cor, roughness: rg });
+  const px = (x, y) => [x - 270, 480 - y];
+  function placa(W, H2, P, raio, pinta) {
+    const s = new THREE.Shape(), a = -W / 2, b = -H2 / 2;
+    s.moveTo(a + raio, b); s.lineTo(a + W - raio, b); s.quadraticCurveTo(a + W, b, a + W, b + raio); s.lineTo(a + W, b + H2 - raio);
+    s.quadraticCurveTo(a + W, b + H2, a + W - raio, b + H2); s.lineTo(a + raio, b + H2); s.quadraticCurveTo(a, b + H2, a, b + H2 - raio); s.lineTo(a, b + raio); s.quadraticCurveTo(a, b, a + raio, b);
+    const g = new THREE.ExtrudeGeometry(s, { depth: P, bevelEnabled: true, bevelSize: 2, bevelThickness: 2, bevelSegments: 3, curveSegments: 12 });
+    g.translate(0, 0, -P / 2);
+    const m = new THREE.Mesh(g, [std(0xffffff), std(0xe8195f)]);
+    const c = document.createElement('canvas'); c.width = W * 4; c.height = H2 * 4;
+    const x = c.getContext('2d'); x.scale(4, 4); x.textAlign = 'center'; x.textBaseline = 'middle'; pinta(x, W, H2);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+    const f = new THREE.Mesh(new THREE.PlaneGeometry(W, H2), new THREE.MeshBasicMaterial({ map: t, transparent: true }));
+    f.position.z = P / 2 + 2.6; m.add(f); cena.add(m);
+    return m;
+  }
+  // Eventos em zigue-zague
+  const LAJES = [['46', 128, 408], ['44', 300, 428], ['39', 150, 500], ['31', 336, 518], ['20', 222, 588]];
+  const lajes = LAJES.map(([n]) => placa(122, 52, 40, 12, (x, W, H2) => { x.font = '800 30px "Baloo 2"'; x.fillStyle = '#221827'; x.fillText('Ev. ' + n, W / 2, H2 / 2 + 2); }));
+  const bola = new THREE.Mesh(new THREE.SphereGeometry(30, 48, 32), new THREE.MeshPhysicalMaterial({ color: 0xf4639d, roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.1 })); cena.add(bola);
+  // Saltos: vai e volta pela lista
+  const ROTA = [0, 1, 0, 2, 1, 3, 2, 4, 0, 3, 4], PASSO = 0.6;
+  // Elos de corrente
+  function elo(cor) {
+    const c = new THREE.CurvePath(), R = 46, L = 52;
+    const pts = [];
+    for (let i = 0; i < 64; i++) { const a = (i / 64) * Math.PI * 2; pts.push(new THREE.Vector3(Math.cos(a) * R + Math.sign(Math.cos(a)) * L * Math.min(1, Math.abs(Math.cos(a)) * 3) * 0.6, Math.sin(a) * R, 0)); }
+    const g = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 160, 15, 20, true);
+    const m = new THREE.Mesh(g, std(cor, 0.3)); cena.add(m);
+    return m;
+  }
+  const eloA = elo(0xe8195f), eloB = elo(0x1f7ad1);
+
+  window.desenhar3d = (t) => {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const noSalto = t < T.some3d + 0.5, noElo = t > T.elos && t < T.someElos + 0.5;
+    if (!noSalto && !noElo) return;
+    const sai = easeInOut(prog(t, T.some3d, T.some3d + 0.35));
+    lajes.forEach((m, i) => {
+      m.visible = noSalto && sai < 1;
+      if (!m.visible) return;
+      const [x, y] = px(LAJES[i][1], LAJES[i][2]);
+      // Afunda quando a bola cai em cima
+      const queda = ROTA.reduce((s, alvo, k) => (alvo === i ? Math.max(s, pulso(t, k * PASSO, 0.28)) : s), 0);
+      m.position.set(x, y - queda * 10, 0);
+      m.rotation.set(0.28, 0.1 * Math.sin(t * 1.1 + i), 0.03 * Math.sin(t * 1.3 + i * 2));
+      m.scale.setScalar(Math.max(0.001, 1 - sai));
+    });
+    bola.visible = noSalto && sai < 1;
+    if (bola.visible) {
+      const k = Math.min(Math.floor(t / PASSO), ROTA.length - 2), f = clamp(t / PASSO - k);
+      const A = LAJES[ROTA[k]], B = LAJES[ROTA[k + 1]];
+      const [x, y] = px(lerp(A[1], B[1], f), lerp(A[2], B[2], f) - 50 - Math.sin(f * Math.PI) * 42);
+      bola.position.set(x, y, 46);
+      const am = Math.max(0, 1 - Math.min(f, 1 - f) * 8) * 0.22;
+      bola.scale.set((1 + am) * (1 - sai) + 0.001, (1 - am) * (1 - sai) + 0.001, (1 + am) * (1 - sai) + 0.001);
+    }
+    eloA.visible = eloB.visible = noElo;
+    if (noElo) {
+      const en = backOut(prog(t, T.elos, T.elos + 0.5)), enB = backOut(prog(t, 11.9, 12.4)), j = easeInOut(prog(t, T.junta - 0.5, T.junta + 0.15)), so = easeInOut(prog(t, T.someElos, T.someElos + 0.35));
+      const z = Math.max(pulso(t, T.junta + 0.1, 0.4), pulso(t, 15.62, 0.4)), bal = Math.sin(t * 1.8) * 0.12;
+      let [x, y] = px(lerp(150, 188, j), 458);
+      eloA.position.set(x, y, 0); eloA.rotation.set(0.35 + bal, 0.25, 0.1 + bal); eloA.scale.setScalar(Math.max(0.001, en * (1 - so) * (1 + z * 0.1)));
+      [x, y] = px(lerp(328, 290, j), 458);
+      eloB.position.set(x, y, 0); eloB.rotation.set(0.35 + bal + 1.25 * j, 0.25, 0.1 + bal); eloB.scale.setScalar(Math.max(0.001, enB * (1 - so) * (1 + z * 0.1)));
+    }
+    r.render(cena, cam);
+    if (r.getContext().isContextLost()) throw new Error('Contexto WebGL perdido');
+    ctx.shadowColor = 'rgba(34, 24, 39, .32)'; ctx.shadowBlur = 22 * devicePixelRatio; ctx.shadowOffsetY = 12 * devicePixelRatio;
+    ctx.drawImage(r.domElement, 0, 0);
+  };
+}).catch((e) => console.warn('Sem three.js: elementos 3D omitidos.', e));
+window.pronto = Promise.all([window.pronto, tresD]);
+</script>
+</body>
+</html>

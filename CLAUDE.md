@@ -97,7 +97,9 @@ Se a pasta tiver `audio.wav` (narração, não versionada), `render.mjs` a usa c
 silêncio até o cartão final; sem ela, a trilha é silenciosa. `reels/eventos-migrados/` é o primeiro
 narrado, com um trecho da live: as legendas acompanham a fala palavra a palavra (`FALA`, com o
 instante de cada uma) e a cena bate junto (`BATIDAS`), no lugar das legendas da base. Trocou o corte
-do áudio, refaça os tempos. O three.js dele desenha fora da tela e copia para um canvas 2D.
+do áudio, refaça os tempos. Quando já há um reel mudo mais completo da mesma funcionalidade, o
+narrado fica em pasta própria, sem a `<meta name="eploc-script">` (ex.: `reels/link-evento-narrado/`),
+para o manual continuar com o mudo. O three.js dele desenha fora da tela e copia para um canvas 2D.
 O manual também mostra o reel, como animação HTML (não o MP4), na página da funcionalidade: o
 `reel.html` declara `<meta name="eploc-script" content="<id do script>">` e o marcador
 `<!-- DEMO: <id> -->` da página `manual-src/funcionalidades/<id>.md` vira um `<iframe>` do reel. Reel
