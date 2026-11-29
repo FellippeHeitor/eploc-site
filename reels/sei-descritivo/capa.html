@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Capa: SEI mais descritivo</title>
+<!--
+  Capa do reel (1080x1920), com o conteúdo centrado no recorte 4:5 do perfil do Instagram.
+  Gerada por: node reels/render.mjs sei-descritivo capa.png --capa
+-->
+<link rel="stylesheet" href="../base/reel.css">
+<style>
+.blob--a { width: 420px; height: 420px; left: -160px; top: 60px; opacity: .6; }
+.blob--b { width: 380px; height: 380px; right: -160px; top: 520px; bottom: auto; opacity: .6; }
+.conteudo { position: absolute; left: 40px; right: 40px; top: 236px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.kicker { padding: 4px 12px; border-radius: 999px; background: var(--pink); color: #fff; font-weight: 600; font-size: 14px; }
+h1 { margin-top: 14px; font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 48px; line-height: .98; letter-spacing: -.5px; }
+h1 em { font-style: normal; color: var(--pink); }
+.sub { margin-top: 12px; font-size: 17px; color: var(--ink-muted); }
+.antes-depois { margin-top: 24px; display: flex; align-items: center; gap: 10px; }
+.cartao { width: 196px; border-radius: 12px; background: #fff; overflow: hidden; text-align: left; font-size: 11.5px; color: #2f2f2f;
+  box-shadow: 0 1px 2px rgba(34,24,39,.05), 0 18px 40px -18px rgba(34,24,39,.35); }
+.cartao b.t { display: block; padding: 6px 8px; font-size: 12px; background: #e8edf4; }
+.l { display: flex; gap: 6px; padding: 5px 8px; border-bottom: 1px solid #e6e9ee; line-height: 1.3; }
+.l span:last-child { color: #4b8a1d; font-weight: 700; }
+.l span:first-child { width: 22px; flex: none; font-weight: 700; text-align: center; white-space: nowrap; }
+.seta { font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 30px; color: var(--pink); }
+.marca { margin-top: 28px; display: flex; align-items: center; gap: 12px; }
+.marca img { width: 64px; height: 64px; }
+.marca div { text-align: left; font-weight: 600; font-size: 16px; line-height: 1.3; }
+.marca span { display: block; font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: 20px; color: var(--pink); }
+.folha { width: 400px; margin-top: 24px; font-size: 15px; padding-bottom: 8px; }
+.folha b.t { display: flex; align-items: center; gap: 8px; font-size: 15px; padding: 8px 14px; background: #f6f5f8; color: #1d2433; }
+.folha b.t img { width: 18px; }
+.folha p { padding: 7px 14px 0; font-family: Georgia, serif; line-height: 1.35; }
+.ordem { background: rgba(255,213,79,.3); border-bottom: 2px solid #b26a00; }
+.feita { color: #18794e; text-decoration: line-through; border-bottom: 2px solid #18794e; }
+h1 { font-size: 44px; }
+.sei { min-height: 206px; }
+.sei p { padding: 9px 8px; border-bottom: 1px solid #e6e9ee; font-size: 12px; white-space: nowrap; }
+.sei i { display: block; margin-top: 2px; color: #777; line-height: 1.3; font-size: 11.5px; }
+.sei .v { color: #d0203a; }
+.sei .u { background: #a5e491; }
+.sei .u i { color: #3d5a33; }
+</style>
+</head>
+<body>
+<div class="blob blob--a"></div>
+<div class="blob blob--b"></div>
+<div class="conteudo">
+  <span class="kicker">Controle de Processos do SEI</span>
+  <h1>Chega de passar<br>o mouse <em>em um por um</em></h1>
+  <p class="sub">Descrição e marcadores à vista em cada processo.</p>
+  <div class="antes-depois">
+    <div class="cartao sei"><b class="t">Antes</b>
+      <p class="n">0000101-12.2026.8.13.0001</p>
+      <p class="n v">0000102-97.2026.8.13.0001</p>
+      <p class="n">0000103-82.2026.8.13.0001</p>
+      <p class="n">0000104-67.2026.8.13.0001</p>
+    </div>
+    <span class="seta">→</span>
+    <div class="cartao sei"><b class="t">Com o eploc</b>
+      <p class="n">0000101-12.2026.8.13.0001<i><b>OFÍCIO</b><br>Cessão de salas</i></p>
+      <p class="n v">0000102-97.2026.8.13.0001<i><b>COMUNICAÇÃO GERAL</b><br>Edital 02 - Projetos</i></p>
+      <p class="n u">0000103-82.2026.8.13.0001<i><b>MANUTENÇÃO · URGENTE</b><br>Ar-condicionado da sala 2</i></p>
+    </div>
+  </div>
+  <div class="marca">
+    <img src="../../assets/eploc-logo-sem-texto-1000.png" alt="">
+    <div>eploc · grátis para Chrome e Edge<span>eploc.com.br</span></div>
+  </div>
+</div>
+<script>window.pronto = document.fonts.ready.then(() => Promise.all([...document.images].map((i) => i.decode().catch(() => {}))));</script>
+</body>
+</html>

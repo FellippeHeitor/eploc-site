@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<!-- Funcionalidade demonstrada: o manual mostra este reel na página manual-src/funcionalidades/<id>.md -->
+<meta name="eploc-script" content="sei-mais-descritivo-horizontal">
+<title>Reel: SEI mais descritivo</title>
+<!--
+  Reel vertical (1080x1920) do "SEI mais descritivo e horizontal", narrado com um trecho da live de
+  24/11/2026 (audio.wav, não versionado; render.mjs o usa como trilha). A linha do tempo segue a fala:
+  FALA traz cada palavra com o instante em que começa, e as legendas e a cena saem daí.
+  Estilos de sei-mais-descritivo-horizontal.ts: a descrição (primeira parte em negrito) fica sob o
+  número, em cinza itálico; os marcadores vão para a direita, com o texto ao lado; linhas alternadas
+  (#ebebeb) e linha com termo de destaque ("urgente") em #a5e491. Processos e nomes fictícios; a
+  letra das descrições está maior que a real (10px), para ler no celular.
+  Os cartões 3D são three.js (CDN, versão fixa); sem rede, o resto da cena funciona igual.
+-->
+<link rel="stylesheet" href="../base/reel.css">
+<style>
+canvas#cena { position: absolute; inset: 0; width: 540px; height: 960px; z-index: 20; pointer-events: none; }
+/* Legenda que acompanha a fala, palavra a palavra */
+.fala { position: absolute; left: 33px; right: 96px; top: 150px; height: 140px; z-index: 30; }
+.kicker { display: inline-block; padding: 3px 10px; border-radius: 999px; background: var(--pink); color: #fff; font-weight: 600; font-size: 13px; letter-spacing: .3px; }
+.frase { position: absolute; left: 0; right: 0; top: 34px; font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 33px; line-height: 1.04; letter-spacing: -.3px; opacity: 0; }
+.frase span { white-space: nowrap; color: rgba(34, 24, 39, .24); }
+.frase span.dita { color: var(--ink); }
+.frase span.agora { color: var(--pink); }
+
+.janela { position: absolute; left: 28px; width: 420px; top: 296px; height: 328px; transform-origin: 50% 0; border-radius: 14px; overflow: hidden;
+  background: #fff; box-shadow: 0 2px 4px rgba(34,24,39,.06), 0 24px 60px -20px rgba(34,24,39,.45); }
+.seibar { height: 32px; background: #1b98bf; display: flex; align-items: center; gap: 10px; padding: 0 12px; color: #fff; font-weight: 700; font-size: 15px; }
+.seibar .burger { width: 14px; height: 10px; border-top: 2px solid #fff; border-bottom: 2px solid #fff; position: relative; }
+.seibar .burger::after { content: ""; position: absolute; left: 0; right: 0; top: 2px; border-top: 2px solid #fff; }
+.tela { position: absolute; top: 56px; left: 0; right: 0; bottom: 0; padding: 8px 12px 0; }
+.tela h1 { font-size: 15px; font-weight: 700; color: #2b2b2b; }
+.cab { margin-top: 6px; height: 24px; background: #1d5f99; color: #fff; font-size: 12px; font-weight: 700; display: grid; place-items: center; }
+.recorte { position: absolute; left: 12px; right: 12px; top: 58px; bottom: 0; overflow: hidden; }
+.linha { position: relative; overflow: hidden; }
+.caixa { position: absolute; left: 8px; top: 10px; width: 14px; height: 14px; border: 1px solid #b7b7b7; border-radius: 3px; background: #fff; }
+.num { position: absolute; top: 8px; font-size: 13.5px; color: #222; white-space: nowrap; border-radius: 3px; }
+.num.novo { color: #d0203a; }
+.desc { position: absolute; left: 32px; top: 27px; width: 222px; font-size: 11.5px; line-height: 1.3; color: #777; font-style: italic; }
+.desc strong { color: #666; }
+.desc span, .tag span { border-radius: 3px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.tags { position: absolute; top: 8px; }
+.tag { display: flex; align-items: center; gap: 6px; height: 20px; font-size: 11.5px; font-style: italic; color: #777; white-space: nowrap; }
+.tag svg { width: 18px; height: 18px; flex: none; }
+.dica { position: absolute; width: 226px; background: #fff; border: 1px solid #c5c5c5; box-shadow: 0 8px 20px -6px rgba(0,0,0,.35); font-size: 12px; color: #333; opacity: 0; z-index: 12; }
+.dica b { display: block; background: #1d5f99; color: #fff; padding: 4px 8px; font-size: 11.5px; }
+.dica span { display: block; padding: 5px 8px; }
+.varre { position: absolute; left: 0; right: 0; height: 60px; background: linear-gradient(rgba(232,25,95,0), rgba(232,25,95,.16) 45%, rgba(232,25,95,.16) 55%, rgba(232,25,95,0)); opacity: 0; }
+.relogio { position: absolute; left: 178px; top: 400px; width: 120px; height: 120px; border-radius: 50%; background: #fff; border: 9px solid var(--pink); z-index: 16; opacity: 0; box-shadow: 0 24px 50px -16px rgba(34,24,39,.55); }
+.relogio i { position: absolute; left: 50%; bottom: 50%; width: 6px; margin-left: -3px; border-radius: 3px; background: var(--ink); transform-origin: 50% 100%; }
+
+/* Popup do eploc (tema claro de src/styles/tokens.css) */
+.popup { position: absolute; left: 118px; width: 318px; top: 342px; border-radius: 10px; background: #fff; border: 1px solid #dcd8e2; overflow: hidden; z-index: 15;
+  box-shadow: 0 24px 50px -16px rgba(34,24,39,.55); transform-origin: 92% 0; opacity: 0; }
+.pop-cab { display: flex; align-items: center; gap: 9px; padding: 8px 12px; background: #f0eef3; border-bottom: 1px solid #dcd8e2; }
+.pop-cab img { width: 28px; height: 28px; }
+.pop-cab b { font-size: 15px; color: #1f5fd1; }
+.pop-corpo { padding: 9px 12px 11px; }
+.grupo { font-size: 10px; font-weight: 700; letter-spacing: .4px; text-transform: uppercase; color: #646b7a; margin: 2px 0 4px; }
+.func { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid #e6e3ea; font-size: 14px; font-weight: 600; line-height: 1.25; color: #1d2433; }
+.func span { flex: 1; }
+.chave { width: 38px; height: 21px; border-radius: 999px; position: relative; flex: none; }
+.chave::after { content: ""; position: absolute; top: 3px; left: calc(3px + 17px * var(--x, 0)); width: 15px; height: 15px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.2); }
+</style>
+</head>
+<body>
+<div class="blob blob--a"></div>
+<div class="blob blob--b"></div>
+
+<div class="legenda" id="legenda"></div>
+<div class="fala"><span class="kicker" id="kicker"></span><div id="frases"></div></div>
+
+<div class="janela" id="janela">
+  <div class="nav-browser"><i></i><i></i><i></i><span>SEI · Controle de Processos</span></div>
+  <div class="seibar"><div class="burger"></div>SEI</div>
+  <div class="tela">
+    <h1>Controle de Processos</h1>
+    <div class="cab">Recebidos</div>
+    <div class="recorte"><div id="rolagem"></div><div class="varre" id="varre"></div></div>
+  </div>
+</div>
+<div class="dica" id="dica"><b></b><span></span></div>
+<div class="relogio" id="relogio"><i style="height:26px" id="ph"></i><i style="height:40px" id="pm"></i></div>
+
+<div class="popup" id="popup">
+  <div class="pop-cab"><img src="../../icon32.png" alt=""><b>eploc</b></div>
+  <div class="pop-corpo">
+    <div class="grupo">Funcionalidades nesta página</div>
+    <div class="func"><span>SEI mais descritivo e horizontal</span><div class="chave" id="chave"></div></div>
+  </div>
+</div>
+
+<canvas id="cena"></canvas>
+
+<script src="../base/reel.js"></script>
+<script>
+// ── Fala: cada linha é uma legenda; palavra@instante ─────────
+const FALA = `
+É@0.06 uma@0.12 bagunça@0.28 essa@0.74 tela@1.0 do@1.25 SEI,@1.38
+porque@1.8 são@2.02 só@2.3 os@2.4 números@2.48 do@2.82 processo.@2.95
+Se@3.7 eu@3.8 passar@3.88 o@4.25 mouse,@4.38 aí@4.98 eu@5.18
+fico@5.3 sabendo@5.66 o@6.28 que@6.36 tem@6.62 naquele@7.2 processo.@7.6
+Mas@9.12 numa@9.2 tela@9.35 cheia@9.6 de@10.08 processo@10.22 SEI,@11.12
+para@11.78 eu@11.9 poder@12.02 ter@12.48 esse@12.62 trabalho@13.2 de@13.5 passar@13.62
+o@14.06 mouse@14.14 em@14.46 um@14.6 por@14.76 um@14.96
+e@15.16 descobrir@15.26 qual@15.65 é@15.94 o@15.98 processo@16.04 que@16.32 eu@16.46 estou@16.55 precisando,@16.95
+eu@17.62 já@17.7 perdi@17.8 muito@17.95 tempo@18.16 do@18.42 meu@18.52 dia.@18.7
+Quando@19.56 eu@19.68 ativo@19.8 essa@20.0 funcionalidade,@20.25
+imediatamente@21.68 o@22.36 eploc@22.44 modifica@22.98 a@23.54 minha@23.66 tela@24.04 do@24.3 SEI.@24.4
+Reparem:@24.88 tudo@25.62 que@25.82 antes@26.0 estava@26.36
+escondido,@26.82 ocultado@27.62 sob@28.66 o@28.95 número@29.02 de@29.4 cada@29.52 processo,@29.78
+que@30.4 eu@30.48 precisava@30.56 passar@30.96 o@31.3 mouse@31.42
+para@31.92 poder@32.1 descobrir@32.32 o@32.74 que@32.8 era,@32.94
+o@33.2 eploc@33.5 desdobra.@33.95
+Ele@35.4 bota@35.48 aqui@35.6 de@35.92 cara@36.1 na@36.5 minha@36.75 tela,@37.22
+para@37.58 que@37.76 eu@37.9 possa@38.0 já@38.25 saber@38.42 batendo@38.82 o@39.32 olho,@39.4
+aqui@39.82 sim,@40.02 tanto@40.6 o@40.82 que@40.88 é@41.06 o@41.14 conteúdo@41.22 de@41.82 cada@42.0 etiqueta,@42.26
+e@43.42 aqui@43.48 você@43.58 já@43.7 tem@43.82 um@44.1 resumão@44.22
+de@44.78 tudo@44.94 o@45.26 que@45.4 tem@45.48 nos@45.74 dados@45.95 daquele@46.6 processo.@47.18
+E@48.06 aí@48.1 você@48.18 bate@48.32 o@48.52 olho@48.6 e@48.8 você@48.88 já@49.08 sabe@49.18
+em@49.4 qual@49.54 processo@50.04 você@50.2 quer@50.4 trabalhar.@50.64
+`.trim().split('\n').map((l) => l.split(' ').map((p) => { const [w, t] = p.split('@'); return { w, t: +t }; }));
+$('frases').innerHTML = FALA.map((f) => `<div class="frase">${f.map((p) => `<span>${p.w}</span>`).join(' ')}</div>`).join('');
+const FRASES = [...document.querySelectorAll('.frase')].map((el, i) => ({
+  el, spans: [...el.children], palavras: FALA[i],
+  t0: i === 0 ? -1 : FALA[i][0].t - 0.08,
+  t1: i + 1 < FALA.length ? FALA[i + 1][0].t - 0.08 : 51.6,
+}));
+const KICKERS = [[-1, 'Controle de Processos do SEI'], [19.5, 'Com o eploc']];
+const T = { some3d: 3.4, hover: 4.45, tempo: 17.65, popup: 19.45, clique: 20.5, muda: 21.7, dobra: 26.7, desdobra: 33.5, fim3d: 35.0, final: 51.6 };
+
+// ── Dados fictícios: número, novo?, descrição (título, resto), marcadores ──
+const PROC = [
+  ['0000101-12.2026.8.13.0001', 0, 'OFÍCIO', 'Cessão de salas - Município Exemplo', [['#2c5d7c', 'CONVÊNIO']]],
+  ['0000102-97.2026.8.13.0001', 1, 'COMUNICAÇÃO GERAL', 'Edital 02 - Projetos', []],
+  ['0000103-82.2026.8.13.0001', 1, 'MANUTENÇÃO PREDIAL', 'Ar-condicionado da sala 2', [['#e0253f', 'URGENTE']]],
+  ['0000104-67.2026.8.13.0001', 0, 'TELETRABALHO', 'Plano de trabalho - João Lima', [['#12b5c9', 'AGUARDANDO']]],
+  ['0000105-52.2026.8.13.0001', 0, 'ESTÁGIO', 'Contratação - Ana Souza', [['#5b2a86', 'ESTÁGIO']]],
+  ['0000106-37.2026.8.13.0001', 0, 'FÉRIAS', 'Escala 2027 - Secretaria', [['#5b2a86', 'EQUIPE']]],
+  ['0000107-22.2026.8.13.0001', 0, 'MATERIAL', 'Pedido de toner', [['#2c5d7c', 'COMPRAS']]],
+  ['0000108-07.2026.8.13.0001', 1, 'CURSO', 'Inscrição - eproc avançado', []],
+  ['0000109-89.2026.8.13.0001', 0, 'PATRIMÔNIO', 'Inventário anual', [['#12b5c9', 'PRAZO']]],
+  ['0000110-74.2026.8.13.0001', 0, 'DIÁRIAS', 'Prestação de contas', [['#e0253f', 'PENDENTE']]],
+  ['0000111-59.2026.8.13.0001', 0, 'OFÍCIO', 'Resposta à Ouvidoria', []],
+  ['0000112-44.2026.8.13.0001', 1, 'SEGURANÇA', 'Controle de acesso', [['#5b2a86', 'PORTARIA']]],
+];
+const etiqueta = (cor) => `<svg viewBox="0 0 24 24"><path d="M3 4.5h8.2c.6 0 1.1.2 1.5.6l8 8a1.6 1.6 0 0 1 0 2.300l-6 6a1.600 1.600 0 0 1-2.300 0l-8-8c-.4-.4-.6-.9-.6-1.500z" fill="${cor}"/><circle cx="7.500" cy="8.800" r="1.700" fill="#fff"/></svg>`;
+$('rolagem').innerHTML = PROC.map(([n, novo, a, b, tags]) => `<div class="linha"><div class="caixa"></div><div class="tags">${tags.map(([c, s]) => `<div class="tag">${etiqueta(c)}<span>${s}</span></div>`).join('')}</div>
+  <div class="num${novo ? ' novo' : ''}">${n}</div><div class="desc"><strong><span>${a}</span></strong><br><span>${b}</span></div></div>`).join('');
+const LINHAS = [...document.querySelectorAll('.linha')].map((el, i) => ({
+  el, num: el.querySelector('.num'), desc: el.querySelector('.desc'), ds: [...el.querySelectorAll('.desc span')], tags: el.querySelector('.tags'), ts: [...el.querySelectorAll('.tag span')],
+  urgente: PROC[i][4].some(([, s]) => s === 'URGENTE'),
+}));
+const H0 = 34, H1 = 60;
+
+const pulso = (t, t0, d = 0.4) => (t < t0 || t > t0 + d ? 0 : Math.sin(Math.pow((t - t0) / d, 0.6) * Math.PI));
+const rolagem = (t) => lerp(0, 136, easeInOut(prog(t, 9.4, 11.3))) * (1 - easeInOut(prog(t, 11.9, 13.2)));
+// Passagens do mouse: [instante, linha, até quando a dica fica]
+const PASSA = [[T.hover, 1, 8.8], [14.14, 0, 14.5], [14.62, 2, 14.95], [15.0, 3, 15.6], [15.7, 1, 16.3], [16.4, 2, 17.4]];
+const alvo = (i, dx = 0) => ({ el: () => LINHAS[i].num, dx });
+
+function desenhar(t) {
+  // Legendas
+  let k = KICKERS[0][1];
+  KICKERS.forEach(([t0, s]) => { if (t >= t0) k = s; });
+  html($('kicker'), k);
+  FRASES.forEach((f) => {
+    const on = t >= f.t0 && t < f.t1;
+    set(f.el, 'opacity', on ? '1' : '0');
+    if (!on) return;
+    set(f.el, 'transform', `translateY(${(1 - easeOut(prog(t, f.t0, f.t0 + 0.18))) * 10}px)`);
+    f.palavras.forEach((p, i) => {
+      const prox = f.palavras[i + 1] ? f.palavras[i + 1].t : p.t + 0.7;
+      cls(f.spans[i], 'dita', t >= prox);
+      cls(f.spans[i], 'agora', t >= p.t && t < prox);
+    });
+  });
+
+  // Janela recua quando os cartões 3D, o relógio ou o popup tomam a frente
+  const gancho = 1 - easeInOut(prog(t, T.some3d, T.some3d + 0.4));
+  const dobra = easeInOut(prog(t, T.dobra, T.dobra + 0.4)) * (1 - easeInOut(prog(t, T.fim3d, T.fim3d + 0.35)));
+  const rel = easeOut(prog(t, T.tempo, T.tempo + 0.3)) * (1 - easeInOut(prog(t, 19.15, 19.45)));
+  const recuo = Math.max(gancho, dobra, rel * 0.8);
+  const pop = prog(t, T.popup, T.popup + 0.25) * (1 - prog(t, 21.2, 21.5));
+  set($('janela'), 'filter', recuo > 0.01 ? `blur(${(recuo * 4).toFixed(2)}px) brightness(${1 - recuo * 0.12})` : pop > 0.01 ? `brightness(${1 - pop * 0.12})` : 'none');
+  set($('janela'), 'opacity', String(1 - recuo * 0.5));
+  set($('rolagem'), 'transform', `translateY(${-rolagem(t)}px)`);
+
+  // Linhas: só o número → descrição sob o número e marcadores à direita, com texto
+  LINHAS.forEach((l, i) => {
+    const f = easeInOut(prog(t, T.muda + i * 0.06, T.muda + 0.6 + i * 0.06));
+    set(l.el, 'height', `${lerp(H0, H1, f)}px`);
+    const cor = f > 0.5 ? (l.urgente ? '#a5e491' : i % 2 ? '#ffffff' : '#ebebeb') : '#ffffff';
+    const alvoFim = i === 2 && t >= 49.6;
+    set(l.el, 'background', cor);
+    set(l.el, 'box-shadow', alvoFim ? 'inset 0 0 0 3px #e8195f' : 'none');
+    set(l.num, 'left', `${lerp(150, 32, f)}px`);
+    set(l.tags, 'left', `${lerp(48, 268, f)}px`);
+    set(l.desc, 'opacity', String(clamp(f * 1.6 - 0.6)));
+    // "conteúdo de cada etiqueta" e "resumão": marca-texto editorial em cascata
+    const mt = easeOut(prog(t, 41.2 + i * 0.2, 41.6 + i * 0.2)) * (1 - prog(t, 43.2, 43.5));
+    const md = easeOut(prog(t, 44.2 + i * 0.3, 44.7 + i * 0.3)) * (1 - prog(t, 47.7, 48.0));
+    l.ts.forEach((s) => { set(s, 'opacity', String(clamp(f * 1.6 - 0.6))); set(s, 'background', `rgba(232,25,95,${0.2 * mt})`); });
+    l.ds.forEach((s) => set(s, 'background', `rgba(232,25,95,${0.18 * md})`));
+    const z = pulso(t, 41.4 + i * 0.2, 0.5);
+    set(l.tags, 'transform', `scale(${1 + z * 0.12})`); set(l.tags, 'transform-origin', '0 50%');
+    const sob = PASSA.some(([a, n, b]) => n === i && t >= a && t < b);
+    set(l.num, 'background', sob ? '#e4eef7' : 'transparent');
+  });
+  const v1 = prog(t, 38.8, 40.3), v2 = prog(t, 48.3, 49.4);
+  const v = v1 > 0 && v1 < 1 ? v1 : v2 > 0 && v2 < 1 ? v2 : -1;
+  set($('varre'), 'opacity', v >= 0 ? '1' : '0');
+  set($('varre'), 'top', `${lerp(-60, 220, easeInOut(Math.max(v, 0)))}px`);
+
+  // Dica nativa do SEI ao passar o mouse
+  const p = PASSA.find(([a, , b]) => t >= a && t < b);
+  set($('dica'), 'opacity', p ? String(easeOut(prog(t, p[0], p[0] + 0.12))) : '0');
+  if (p) {
+    html($('dica').children[0], PROC[p[1]][2]); html($('dica').children[1], PROC[p[1]][3]);
+    const r = LINHAS[p[1]].num.getBoundingClientRect();
+    set($('dica'), 'left', `${r.left + 18}px`); set($('dica'), 'top', `${r.bottom + 12}px`);
+    set($('dica'), 'transform', `scale(${1 + pulso(t, 6.62, 0.6) * 0.06})`);
+  }
+
+  // Tempo perdido
+  set($('relogio'), 'opacity', String(rel));
+  set($('relogio'), 'transform', `scale(${0.7 + 0.3 * backOut(prog(t, T.tempo, T.tempo + 0.4))}) rotate(${Math.sin(t * 26) * 3 * rel}deg)`);
+  set($('pm'), 'transform', `rotate(${(t - T.tempo) * 900}deg)`); set($('ph'), 'transform', `rotate(${(t - T.tempo) * 75 + 40}deg)`);
+
+  // Popup
+  const pp = easeOut(pop);
+  set($('popup'), 'opacity', String(pp)); set($('popup'), 'transform', `scale(${0.9 + 0.1 * pp})`);
+  const x = easeOut(prog(t, T.clique, T.clique + 0.18));
+  $('chave').style.setProperty('--x', String(x));
+  set($('chave'), 'background', x > 0.5 ? '#18794e' : '#959baa');
+
+  if (window.desenhar3d) window.desenhar3d(t);
+}
+
+iniciarReel({
+  duracao: 55.8,
+  legendas: [],
+  cursor: {
+    caminho: [
+      { t: 3.4, p: [400, 600] },
+      { t: T.hover, ...alvo(1) }, { t: 8.9, ...alvo(1) }, { t: 9.5, p: [340, 470] }, { t: 13.4, p: [340, 470] },
+      { t: 14.12, ...alvo(0) }, { t: 14.6, ...alvo(2) }, { t: 14.98, ...alvo(3) }, { t: 15.68, ...alvo(1) }, { t: 16.38, ...alvo(2) },
+      { t: 19.5, p: [330, 560] },
+      { t: T.clique - 0.05, el: () => $('chave') },
+      { t: 47.9, p: [400, 610] },
+      { t: 50.3, ...alvo(2, -10) },
+    ],
+    cliques: [T.clique, 50.7],
+    visivel: [3.5, 51.3],
+  },
+  final: {
+    t: T.final,
+    nome: 'SEI mais descritivo<br>e horizontal',
+    itens: ['Descrição à vista em cada processo', 'Marcadores com o texto ao lado', 'Destaque pelos seus termos', 'Sem passar o mouse em um por um'],
+  },
+  desenhar,
+});
+// O cursor da base fica visível num intervalo só; aqui ele some entre as cenas em que aparece.
+{
+  const base = window.renderFrame;
+  const fora = (t) => (t > 17.5 && t < 19.6) || (t > 21.3 && t < 48.2);
+  window.renderFrame = (t) => { base(t); if (fora(t)) set($('cursor'), 'opacity', '0'); };
+}
+</script>
+<script>
+// ── Cartões 3D (three.js): 1 unidade = 1 px no plano z = 0 ───
+const tresD = import('https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js').then(async (THREE) => {
+  await Promise.all(['700 40px "IBM Plex Sans"', '500 40px "IBM Plex Sans"'].map((f) => document.fonts.load(f, '0123 OFÍCIO')));
+  // Desenha fora da tela e copia para o canvas 2D: um canvas WebGL escondido antes do primeiro desenho
+  // perde o contexto no Chromium sem GPU do render.mjs.
+  const canvas = $('cena'), ctx = canvas.getContext('2d');
+  canvas.width = 540 * devicePixelRatio; canvas.height = 960 * devicePixelRatio;
+  const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+  r.setPixelRatio(devicePixelRatio); r.setSize(540, 960, false);
+  const cena = new THREE.Scene();
+  const cam = new THREE.PerspectiveCamera(30, 540 / 960, 100, 5000);
+  cam.position.z = 480 / Math.tan((15 * Math.PI) / 180);
+  cena.add(new THREE.AmbientLight(0xffffff, 1.5));
+  const luz = new THREE.DirectionalLight(0xffffff, 2.2);
+  luz.position.set(-260, 520, 800); cena.add(luz);
+
+  // Placa com textura desenhada por pinta(ctx2d); ancorada no centro ou na borda de cima (dobradiça).
+  function placa(W, H, P, pinta, { topo = false, frente = 0xffffff } = {}) {
+    const raio = 12, s = new THREE.Shape(), a = -W / 2, b = -H / 2;
+    s.moveTo(a + raio, b); s.lineTo(a + W - raio, b); s.quadraticCurveTo(a + W, b, a + W, b + raio); s.lineTo(a + W, b + H - raio);
+    s.quadraticCurveTo(a + W, b + H, a + W - raio, b + H); s.lineTo(a + raio, b + H); s.quadraticCurveTo(a, b + H, a, b + H - raio); s.lineTo(a, b + raio); s.quadraticCurveTo(a, b, a + raio, b);
+    const g = new THREE.ExtrudeGeometry(s, { depth: P, bevelEnabled: true, bevelSize: 2, bevelThickness: 2, bevelSegments: 3, curveSegments: 10 });
+    g.translate(0, 0, -P / 2);
+    const m = new THREE.Mesh(g, [new THREE.MeshStandardMaterial({ color: frente, roughness: 0.45 }), new THREE.MeshStandardMaterial({ color: 0xe8195f, roughness: 0.5 })]);
+    const c = document.createElement('canvas'); c.width = W * 4; c.height = H * 4;
+    const x = c.getContext('2d'); x.scale(4, 4); x.textBaseline = 'middle'; pinta(x, W, H);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+    const f = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({ map: t, transparent: true }));
+    f.position.z = P / 2 + 2.6; m.add(f);
+    const grupo = new THREE.Group();
+    if (topo) m.position.y = -H / 2;
+    grupo.add(m);
+    return grupo;
+  }
+  const texto = (x, s, px, py, fonte, cor, al = 'left') => { x.font = fonte; x.fillStyle = cor; x.textAlign = al; x.fillText(s, px, py); };
+  const px = (x, y) => [x - 270, 480 - y];
+
+  // Gancho: números espalhados, sem dizer nada
+  const BAGUNCA = [[160, 350, -0.1], [300, 388, 0.07], [185, 424, 0.05], [312, 462, -0.08], [165, 500, 0.1], [305, 536, 0.04], [190, 574, -0.06]];
+  const cartoes = BAGUNCA.map(([, , ], i) => {
+    const g = placa(236, 40, 12, (x, W, H) => texto(x, PROC[i][0], W / 2, H / 2 + 1, '700 17px "IBM Plex Sans"', PROC[i][1] ? '#d0203a' : '#1d2433', 'center'));
+    cena.add(g);
+    return g;
+  });
+
+  // Desdobra: o número com dois painéis dobrados atrás, presos por dobradiças
+  const W = 330;
+  const base = new THREE.Group(); cena.add(base);
+  const p0 = placa(W, 64, 14, (x, w, h) => texto(x, PROC[2][0], w / 2, h / 2 + 1, '700 23px "IBM Plex Sans"', '#d0203a', 'center'), { topo: true });
+  const p1 = placa(W, 84, 14, (x) => { texto(x, PROC[2][2], 20, 30, 'italic 700 20px "IBM Plex Sans"', '#444'); texto(x, PROC[2][3], 20, 57, 'italic 500 18px "IBM Plex Sans"', '#666'); }, { topo: true });
+  const p2 = placa(W, 60, 14, (x) => {
+    x.save(); x.translate(18, 18); x.fillStyle = '#e0253f'; x.fill(new Path2D('M3 4.5h8.2c.6 0 1.1.2 1.5.6l8 8a1.6 1.6 0 0 1 0 2.3l-6 6a1.6 1.6 0 0 1-2.3 0l-8-8c-.4-.4-.6-.9-.6-1.5z'));
+    x.fillStyle = '#fff'; x.beginPath(); x.arc(7.5, 8.8, 1.7, 0, 7); x.fill(); x.restore();
+    texto(x, PROC[2][4][0][1], 52, 31, 'italic 700 19px "IBM Plex Sans"', '#444');
+  }, { topo: true, frente: 0xd9f5cf });
+  base.add(p0); p0.add(p1); p1.add(p2);
+  p1.position.y = -68; p2.position.y = -88;
+
+  window.desenhar3d = (t) => {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const noGancho = t < T.some3d + 0.8, noDobra = t > T.dobra && t < T.fim3d + 0.5;
+    if (!noGancho && !noDobra) return;
+    const treme = pulso(t, 0.28, 0.7) * 5;
+    cartoes.forEach((g, i) => {
+      g.visible = noGancho;
+      if (!noGancho) return;
+      const [x0, y0, rz] = BAGUNCA[i], [x, y] = px(x0, y0), lado = i % 2 ? 1 : -1;
+      const sai = prog(t, T.some3d + i * 0.03, T.some3d + 0.5 + i * 0.03), s2 = sai * sai;
+      const bate = pulso(t, 2.3 + i * 0.08, 0.35);
+      g.visible = sai < 1;
+      g.position.set(x + Math.sin(t * 1.3 + i * 2) * 6 + Math.sin(t * 60 + i) * treme + lado * s2 * 620, y + Math.cos(t * 1.1 + i) * 5 - s2 * 60, i * 6 + s2 * 260);
+      g.rotation.set(0.12 * Math.sin(t + i), 0.2 * Math.sin(t * 0.9 + i * 1.7) + lado * s2 * 2, rz + 0.03 * Math.sin(t * 1.5 + i));
+      g.scale.setScalar(1 + bate * 0.08);
+    });
+    base.visible = noDobra;
+    if (noDobra) {
+      const en = backOut(prog(t, T.dobra, T.dobra + 0.5)), sai = easeInOut(prog(t, T.fim3d, T.fim3d + 0.35));
+      const abre = easeInOut(prog(t, T.desdobra, T.desdobra + 0.6)), abre2 = easeInOut(prog(t, T.desdobra + 0.35, T.desdobra + 0.95));
+      const [x, y] = px(238, lerp(430, 362, abre));
+      base.position.set(x, y, 0);
+      // Dobrado: o cartão balança, escondendo os painéis atrás; "passar o mouse" o faz espiar de lado
+      const espia = Math.sin(clamp(prog(t, 30.9, 32.9)) * Math.PI);
+      base.rotation.set(-0.08 + 0.05 * Math.sin(t * 1.4) * (1 - abre) - espia * 0.35, 0.16 * Math.sin(t * 1.1) * (1 - abre * 0.7), 0.015 * Math.sin(t * 1.7));
+      base.scale.setScalar(Math.max(0.001, en * (1 - sai)));
+      p1.rotation.x = lerp(Math.PI * 0.97, 0, abre); p2.rotation.x = lerp(-Math.PI * 0.97, 0, abre2);
+      p1.visible = true; p2.visible = true;
+    }
+    r.render(cena, cam);
+    if (r.getContext().isContextLost()) throw new Error('Contexto WebGL perdido');
+    ctx.shadowColor = 'rgba(34, 24, 39, .32)'; ctx.shadowBlur = 22 * devicePixelRatio; ctx.shadowOffsetY = 12 * devicePixelRatio;
+    ctx.drawImage(r.domElement, 0, 0);
+  };
+}).catch((e) => console.warn('Sem three.js: cartões 3D omitidos.', e));
+window.pronto = Promise.all([window.pronto, tresD]);
+</script>
+</body>
+</html>
