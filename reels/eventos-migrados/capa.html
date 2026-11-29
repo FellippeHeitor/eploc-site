@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Capa: Eventos migrados</title>
+<!--
+  Capa do reel (1080x1920), com o conteúdo centrado no recorte 4:5 do perfil do Instagram.
+  Gerada por: node reels/render.mjs eventos-migrados capa.png --capa
+-->
+<link rel="stylesheet" href="../base/reel.css">
+<style>
+.blob--a { width: 420px; height: 420px; left: -160px; top: 60px; opacity: .6; }
+.blob--b { width: 380px; height: 380px; right: -160px; top: 520px; bottom: auto; opacity: .6; }
+.conteudo { position: absolute; left: 40px; right: 40px; top: 236px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.kicker { padding: 4px 12px; border-radius: 999px; background: var(--pink); color: #fff; font-weight: 600; font-size: 14px; }
+h1 { margin-top: 14px; font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 48px; line-height: .98; letter-spacing: -.5px; }
+h1 em { font-style: normal; color: var(--pink); }
+.sub { margin-top: 12px; font-size: 17px; color: var(--ink-muted); }
+.antes-depois { margin-top: 24px; display: flex; align-items: center; gap: 10px; }
+.cartao { width: 196px; border-radius: 12px; background: #fff; overflow: hidden; text-align: left; font-size: 11.5px; color: #2f2f2f;
+  box-shadow: 0 1px 2px rgba(34,24,39,.05), 0 18px 40px -18px rgba(34,24,39,.35); }
+.cartao b.t { display: block; padding: 6px 8px; font-size: 12px; background: #e8edf4; }
+.l { display: flex; gap: 6px; padding: 5px 8px; border-bottom: 1px solid #e6e9ee; line-height: 1.3; }
+.l span:last-child { color: #4b8a1d; font-weight: 700; }
+.l span:first-child { width: 22px; flex: none; font-weight: 700; text-align: center; white-space: nowrap; }
+.seta { font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 30px; color: var(--pink); }
+.marca { margin-top: 28px; display: flex; align-items: center; gap: 12px; }
+.marca img { width: 64px; height: 64px; }
+.marca div { text-align: left; font-weight: 600; font-size: 16px; line-height: 1.3; }
+.marca span { display: block; font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: 20px; color: var(--pink); }
+</style>
+</head>
+<body>
+<div class="blob blob--a"></div>
+<div class="blob blob--b"></div>
+<div class="conteudo">
+  <span class="kicker">Processo migrado do PJe · TJMG</span>
+  <h1>Juntado, juntado,<br><em>juntado…</em></h1>
+  <p class="sub">O eploc devolve o nome real de cada evento.</p>
+  <div class="antes-depois">
+    <div class="cartao"><b class="t">Antes</b>
+      <div class="l"><span>18</span><span>Juntado(a)</span></div>
+      <div class="l"><span>17</span><span>Juntado(a)</span></div>
+      <div class="l"><span>16</span><span>Juntado(a)</span></div>
+      <div class="l"><span>15</span><span>Juntado(a)</span></div>
+      <div class="l"><span>14</span><span>Juntado(a)</span></div>
+    </div>
+    <span class="seta">→</span>
+    <div class="cartao depois"><b class="t">Com o eploc</b>
+      <div class="l"><span>18</span><span>Petição de manifestação</span></div>
+      <div class="l"><span>17</span><span>Expedição de comunicação</span></div>
+      <div class="l"><span>16</span><span>Petição de ciência</span></div>
+      <div class="l"><span>15</span><span>Outras Decisões</span></div>
+      <div class="l"><span>14</span><span>Expedição de Mandado</span></div>
+    </div>
+  </div>
+  <div class="marca">
+    <img src="../../assets/eploc-logo-sem-texto-1000.png" alt="">
+    <div>eploc · grátis para Chrome e Edge<span>eploc.com.br</span></div>
+  </div>
+</div>
+<script>window.pronto = document.fonts.ready.then(() => Promise.all([...document.images].map((i) => i.decode().catch(() => {}))));</script>
+</body>
+</html>

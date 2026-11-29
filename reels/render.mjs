@@ -1,5 +1,6 @@
 // Renderiza um reel (reels/<pasta>/reel.html) quadro a quadro em MP4 vertical 1080x1920
-// (H.264, 30 fps, com trilha silenciosa).
+// (H.264, 30 fps). Se a pasta tiver audio.wav (narração, não versionada), ele vira a trilha do MP4;
+// senão, a trilha é silenciosa.
 // Uso: node reels/render.mjs <pasta> [saida.mp4|saida.gif] [--quadros 2,8.5,16] [--zonas] [--capa]
 //        [--params "a=1&b=2"] [--gif]
 //   --quadros: só salva PNGs desses instantes (segundos), para conferir o visual.
@@ -94,12 +95,15 @@ if (args.includes("--capa")) {
     fs.rmSync(tmp, { recursive: true });
     console.log(saida);
   } else {
+    const audio = path.join(pasta, "audio.wav");
+    const trilha = fs.existsSync(audio) ? ["-i", audio] : ["-f", "lavfi", "-i", "anullsrc=channel_layout=stereo:sample_rate=48000"];
     const ff = spawn("ffmpeg", [
       "-y", "-loglevel", "error",
       "-f", "image2pipe", "-framerate", String(FPS), "-c:v", "png", "-i", "-",
-      "-f", "lavfi", "-i", "anullsrc=channel_layout=stereo:sample_rate=48000",
+      ...trilha,
       "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18", "-preset", "slow", "-r", String(FPS),
-      "-c:a", "aac", "-shortest", "-movflags", "+faststart", saida,
+      // apad completa a narração com silêncio até o fim do vídeo (cartão final).
+      "-af", "apad", "-ac", "2", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", saida,
     ], { stdio: ["pipe", "inherit", "inherit"] });
     const total = Math.round(duracao * FPS);
     for (let i = 0; i < total; i++) {
