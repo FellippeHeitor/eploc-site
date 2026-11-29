@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<!-- Funcionalidade demonstrada: o manual mostra este reel na página manual-src/funcionalidades/<id>.md -->
+<meta name="eploc-script" content="eproc-marca-texto-documentos">
+<title>Reel: Marca-texto</title>
+<!--
+  Reel vertical (1080x1920) do "Marca-texto nos documentos", narrado com um trecho da live de
+  24/11/2026 (audio.wav, não versionado; render.mjs o usa como trilha). A linha do tempo segue a fala:
+  FALA traz cada palavra com o instante em que começa, e as legendas e a cena saem daí.
+  Estilos e textos de eproc-marca-texto-documentos.ts: ordens com fundo amarelo translúcido e
+  sublinhado âmbar, barra "Marca-texto: 4 a cumprir" com as setas, menu "Marca-texto: ordem" com
+  "Marcar como cumprida", ordem cumprida riscada em verde com o ícone de check, barra "3 a cumprir
+  de 4". Decisão, partes e processo fictícios.
+  Os cartões 3D são three.js (CDN, versão fixa); sem rede, o resto da cena funciona igual.
+-->
+<link rel="stylesheet" href="../base/reel.css">
+<style>
+canvas#cena { position: absolute; inset: 0; width: 540px; height: 960px; z-index: 20; pointer-events: none; }
+/* Legenda que acompanha a fala, palavra a palavra */
+.fala { position: absolute; left: 33px; right: 96px; top: 150px; height: 140px; z-index: 30; }
+.kicker { display: inline-block; padding: 3px 10px; border-radius: 999px; background: var(--pink); color: #fff; font-weight: 600; font-size: 13px; letter-spacing: .3px; }
+.frase { position: absolute; left: 0; right: 0; top: 34px; font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 33px; line-height: 1.04; letter-spacing: -.3px; opacity: 0; }
+.frase span { white-space: nowrap; color: rgba(34, 24, 39, .24); }
+.frase span.dita { color: var(--ink); }
+.frase span.agora { color: var(--pink); }
+
+.janela { position: absolute; left: 28px; width: 420px; top: 296px; height: 328px; transform-origin: 50% 0; border-radius: 14px; overflow: hidden;
+  background: #fff; box-shadow: 0 2px 4px rgba(34,24,39,.06), 0 24px 60px -20px rgba(34,24,39,.45); }
+.vista { position: absolute; top: 24px; left: 0; right: 0; bottom: 0; overflow: hidden; background: #fff; }
+.doc { padding: 46px 20px 16px; font: 13.5px/1.42 Georgia, 'Times New Roman', serif; color: #222; text-align: left; }
+.doc h2 { font-size: 13px; text-align: center; line-height: 1.35; }
+.doc h3 { font-size: 13.5px; margin: 12px 0 6px; }
+.doc .num { font-weight: 700; margin-top: 12px; }
+.doc p { margin-bottom: 9px; }
+.doc .dec { text-align: center; font-weight: 700; margin: 12px 0 4px; font-size: 15px; }
+.disp { border-radius: 4px; }
+.deixo { border-radius: 4px; }
+.mt { border-radius: 2px; -webkit-box-decoration-break: clone; box-decoration-break: clone; border-bottom: 2px solid transparent; }
+.mt.cumprida { text-decoration: line-through; text-decoration-color: rgba(0,0,0,.45); opacity: .7; background: transparent !important; border-bottom-color: #18794e !important; }
+.mt .ck { display: none; width: 1em; height: 1em; margin-right: 2px; vertical-align: -.15em; color: #18794e; }
+.mt.cumprida .ck { display: inline-block; }
+
+.barra { position: absolute; left: 10px; right: 10px; top: 5px; height: 34px; display: flex; align-items: center; gap: 6px; padding: 4px 8px; border: 1px solid #dcd8e2; border-radius: 6px;
+  background: #f6f5f8; font-size: 14px; color: #1d2433; box-shadow: 0 -8px 0 1px #fff, 0 1px 3px rgba(0,0,0,.08); z-index: 5; }
+.barra img { width: 17px; height: 17px; }
+.barra span { font-weight: 600; display: inline-block; transform-origin: 0 50%; border-radius: 4px; padding: 0 3px; margin-right: 8px; white-space: nowrap; }
+.barra i { width: 24px; height: 24px; border: 1px solid #dcd8e2; border-radius: 4px; background: #fff; color: #1f5fd1; display: grid; place-items: center; }
+.barra svg { width: 16px; height: 16px; }
+.barra i:last-child { margin-left: auto; }
+
+.menu { position: absolute; left: 190px; top: 0; width: 226px; padding: 2px; border-radius: 6px; border: 1px solid #dcd8e2; background: #fff; box-shadow: 0 10px 24px -8px rgba(34,24,39,.4); opacity: 0; z-index: 8; transform-origin: 0 0; }
+.menu b { display: block; padding: 6px 14px 4px; color: #888; font-size: 12px; font-weight: 600; }
+.menu div { display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-radius: 4px; font-size: 14px; color: #1d2433; }
+.menu svg { width: 19px; height: 19px; color: rgba(0,0,0,.55); }
+.logo { position: absolute; left: 238px; top: 455px; width: 190px; margin: -95px 0 0 -95px; z-index: 25; opacity: 0; }
+</style>
+</head>
+<body>
+<div class="blob blob--a"></div>
+<div class="blob blob--b"></div>
+
+<div class="legenda" id="legenda"></div>
+<div class="fala"><span class="kicker" id="kicker"></span><div id="frases"></div></div>
+
+<div class="janela" id="janela">
+  <div class="nav-browser"><i></i><i></i><i></i><span>eproc · Documento · DEC1</span></div>
+  <div class="vista">
+    <div class="barra" id="barra"></div>
+    <div class="doc" id="doc">
+      <h2>Poder Judiciário<br>Vara Única da Comarca Exemplo</h2>
+      <p class="num">PROCEDIMENTO COMUM Nº 5001234-56.2026.8.13.0000</p>
+      <p>AUTORA: MARIA DA SILVA<br>RÉU: BANCO EXEMPLO S.A.</p>
+      <div class="dec">DECISÃO</div>
+      <h3>RELATÓRIO</h3>
+      <p>Trata-se de ação ajuizada por Maria da Silva em face de Banco Exemplo S.A., na qual a autora afirma desconhecer os descontos mensais lançados em sua conta e pede, em tutela de urgência, a sua imediata suspensão.</p>
+      <p>Com a inicial vieram extratos, documentos pessoais e a reclamação registrada na via administrativa, que não teve resposta no prazo informado pelo réu.</p>
+      <h3>FUNDAMENTAÇÃO</h3>
+      <p>A tutela de urgência exige elementos que evidenciem a probabilidade do direito e o perigo de dano ou o risco ao resultado útil do processo, nos termos do art. 300 do Código de Processo Civil.</p>
+      <p>Os extratos indicam descontos sucessivos, sem contrato correspondente nos autos, e o valor compromete parte relevante da renda da autora. A medida é reversível, pois os descontos podem ser retomados a qualquer tempo.</p>
+      <p>Presentes, portanto, os requisitos legais, o pedido comporta acolhimento neste momento, sem prejuízo de nova análise após o contraditório.</p>
+      <h3><span class="disp" id="disp">DISPOSITIVO</span></h3>
+      <p>Ante o exposto, defiro a tutela de urgência e <span class="mt" id="o0"><svg class="ck" viewBox="0 -960 960 960" fill="currentColor"><path d="m421-389-98-98q-9-9-22-9t-23 10q-9 9-9 22t9 22l122 123q9 9 21 9t21-9l239-239q10-10 10-23t-10-23q-10-9-23.5-8.5T635-603L421-389Zm59 309q-82 0-155-31.5t-127.5-86Q143-252 111.5-325T80-480q0-83 31.5-156t86-127Q252-817 325-848.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 82-31.5 155T763-197.5q-54 54.5-127 86T480-80Z"/></svg>determino ao réu o cumprimento das seguintes obrigações:</span></p>
+      <p>a) que suspenda os descontos no prazo de 5 (cinco) dias, sob pena de multa;</p>
+      <p>b) que apresente o contrato com a contestação.</p>
+      <p id="anda">Para o andamento do feito, <span class="mt" id="o1"><svg class="ck" viewBox="0 -960 960 960" fill="currentColor"><path d="m421-389-98-98q-9-9-22-9t-23 10q-9 9-9 22t9 22l122 123q9 9 21 9t21-9l239-239q10-10 10-23t-10-23q-10-9-23.5-8.5T635-603L421-389Zm59 309q-82 0-155-31.5t-127.5-86Q143-252 111.5-325T80-480q0-83 31.5-156t86-127Q252-817 325-848.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 82-31.5 155T763-197.5q-54 54.5-127 86T480-80Z"/></svg>determino as seguintes providências:</span></p>
+      <p>c) <span class="mt" id="o2"><svg class="ck" viewBox="0 -960 960 960" fill="currentColor"><path d="m421-389-98-98q-9-9-22-9t-23 10q-9 9-9 22t9 22l122 123q9 9 21 9t21-9l239-239q10-10 10-23t-10-23q-10-9-23.5-8.5T635-603L421-389Zm59 309q-82 0-155-31.5t-127.5-86Q143-252 111.5-325T80-480q0-83 31.5-156t86-127Q252-817 325-848.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 82-31.5 155T763-197.5q-54 54.5-127 86T480-80Z"/></svg><b>cite-se</b> o réu para contestar no prazo de 15 (quinze) dias, sob pena de revelia;</span></p>
+      <p>d) <span class="deixo" id="deixo"><b>deixo</b> de designar audiência de conciliação neste momento;</span></p>
+      <p>e) <span class="mt" id="o3"><svg class="ck" viewBox="0 -960 960 960" fill="currentColor"><path d="m421-389-98-98q-9-9-22-9t-23 10q-9 9-9 22t9 22l122 123q9 9 21 9t21-9l239-239q10-10 10-23t-10-23q-10-9-23.5-8.5T635-603L421-389Zm59 309q-82 0-155-31.5t-127.5-86Q143-252 111.5-325T80-480q0-83 31.5-156t86-127Q252-817 325-848.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 82-31.5 155T763-197.5q-54 54.5-127 86T480-80Z"/></svg><b>intime-se</b> a autora, por seu advogado, acerca desta decisão.</span></p>
+      <p>Cumpra-se.</p>
+    </div>
+    <div class="menu" id="menu"><b>Marca-texto: ordem</b><div id="marcar"></div></div>
+  </div>
+</div>
+
+<img class="logo" id="logo" src="../../assets/eploc-logo-master-1000.png" alt="">
+<canvas id="cena"></canvas>
+
+<script src="../base/reel.js"></script>
+<script>
+// Material Symbols (os mesmos de src/lib/icones.ts da extensão)
+const svg = (d) => `<svg viewBox="0 -960 960 960" fill="currentColor"><path d="${d}"/></svg>`;
+const IC = {
+  cima: svg('M450-686 223-459q-9 9-21 9t-21-9q-9-9-9-21t9-21l278-278q5-5 10-7t11-2q6 0 11 2t10 7l278 278q9 9 9 21t-9 21q-9 9-21 9t-21-9L510-686v496q0 13-8.5 21.5T480-160q-13 0-21.5-8.5T450-190v-496Z'),
+  baixo: svg('M450-274v-496q0-13 8.5-21.5T480-800q13 0 21.5 8.5T510-770v496l227-227q9-9 21-9t21 9q9 9 9 21t-9 21L501-181q-5 5-10 7t-11 2q-6 0-11-2t-10-7L181-459q-9-9-9-21t9-21q9-9 21-9t21 9l227 227Z'),
+  ocultar: svg('M600-620q29 29 42.5 71.5T647-464q0 13-8.5 21.5T617-434q-13 0-21.5-8.5T587-464q11-34 2.5-64.5T559-580q-21-22-52-30t-64 3q-13 0-21.5-8.5T413-637q0-13 8.5-21.5T443-667q42-9 85 4.5t72 42.5ZM490-740q-32 0-64 3t-63 13q-12 4-24-1t-17-16q-5-11 0-22.5t16-15.5q35-11 72-16t75-5q137 0 249.5 75.5T907-526q3 6 5 12.5t2 13.5q0 7-1.5 13.5T908-474q-23 49-55 90.5T779-307q-9 8-20 5.5T741-313q-7-9-5.5-20t10.5-19q36-30 65-66.5t46-81.5q-49-109-148-174.5T490-740Zm-10 540q-136 0-247.5-76T55-472q-4-7-5.5-13.5T48-500q0-8 2-14.5t5-13.5q24-48 55.5-90.5T182-696L77-801q-9-9-8.5-21t8.5-21q9-9 21.5-9t21.5 9l716 716q8 8 8 19.5T836-87q-8 10-20.5 10T794-86L648-229q-41 15-83 22t-85 7ZM223-654q-41 29-72 68t-49 86q52 112 156.5 176T488-260q29 0 58-1.5t55-14.5l-64-64q-14 6-28.5 8t-28.5 2q-71 0-120.5-49.5T310-500q0-14 2.5-28.5T320-557l-97-97Zm305 142Zm-116 58Z'),
+  check: svg('m421-389-98-98q-9-9-22-9t-23 10q-9 9-9 22t9 22l122 123q9 9 21 9t21-9l239-239q10-10 10-23t-10-23q-10-9-23.5-8.5T635-603L421-389Zm59 309q-82 0-155-31.5t-127.5-86Q143-252 111.5-325T80-480q0-83 31.5-156t86-127Q252-817 325-848.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 82-31.5 155T763-197.5q-54 54.5-127 86T480-80Zm0-60q142 0 241-99.5T820-480q0-142-99-241t-241-99q-141 0-240.5 99T140-480q0 141 99.5 240.5T480-140Zm0-340Z'),
+};
+$('barra').innerHTML = `<img src="../../icon32.png" alt=""><span id="resumo"></span><i id="cima">${IC.cima}</i><i id="baixo">${IC.baixo}</i><i>${IC.ocultar}</i>`;
+$('marcar').innerHTML = `${IC.check}Marcar como cumprida`;
+
+// ── Fala: cada linha é uma legenda; palavra@instante ─────────
+const FALA = `
+Os@0.1 itens@0.3 que@0.72 a@1.2 decisão@1.32 trouxe@1.82 para@2.2 eu@2.42 cumprir@2.58
+viraram@3.16 automaticamente@3.75 para@4.64 mim@4.84 um@5.24 checklist.@5.4
+Na@6.54 maioria@6.62 das@6.9 vezes,@7.0 as@7.27 decisões@7.42 lá@8.1 embaixo@8.2
+é@8.72 que@8.84 fazem@9.1 sentido@9.4 para@9.94 a@10.24 secretaria.@10.34
+É@11.6 aqui@11.66 que@11.76 está@11.82 o@11.96 dispositivo.@12.02
+É@12.86 aqui@12.92 que@13.02 estão@13.1 as@13.3 determinações@13.4 que@14.12 eu@14.2 tenho@14.28 que@14.48 cumprir.@14.62
+Então,@15.66 existe@15.9 agora@16.2 no@16.5 eploc@16.66 uma@17.02 funcionalidade@17.25
+chamada@18.28 marca-texto.@18.88
+Apareceu@20.4 aqui@20.75 a@20.85 funcionalidade@20.95 marca-texto.@22.1
+E@23.14 ela@23.2 está@23.28 me@23.45 dizendo@23.56 que@23.95 tem@24.1 quatro@24.4 itens@24.65 a@24.88 cumprir@24.95
+nessa@25.3 decisão.@25.58 E@26.2 setinhas.@26.52
+Quando@27.66 eu@27.94 clico,@28.06 eu@28.44 pulo@28.56 direto@28.86
+para@29.84 onde@30.16 são@30.8 as@31.1 ordens@31.22
+do@32.22 gabinete@32.3 para@33.08 a@33.15 secretaria.@33.22
+Cite-se.@34.4
+Deixo@35.46 de@35.6 designar:@35.8 ele@36.5 nem@36.67 marcou,@36.86 porque@37.18 não@37.52 é@37.7 uma@37.76 ordem.@37.92
+Intime-se.@38.78 Ele@39.28 já@39.46 marcou@39.6 para@40.08 mim.@40.22
+A@41.3 partir@41.38 daqui,@41.6 o@42.35 que@42.4 eu@42.58 já@42.76 fiz,@42.96
+eu@43.5 posso@43.8 clicar@43.98 no@44.44 botão@44.52 direito@44.78
+e@45.24 dizer:@45.45 marcar@46.1 como@46.4 cumprida.@46.9
+E@48.05 aí@48.1 o@48.15 eploc@48.2 marca@48.4 para@48.65 mim@48.9 com@49.2 uma@49.34 tarja@49.58
+e@49.95 com@50.05 um@50.22 botãozinho,@50.34 um@51.2 iconezinho@51.34 de@51.95 check,@52.08
+para@52.6 eu@52.68 saber@52.8 que@53.1 aqui@53.28 eu@53.8 já@53.86 resolvi.@53.98
+O@54.9 próximo@55.0 agora,@55.38 ele@55.85 já@56.1 diminuiu,@56.18
+são@56.8 só@57.02 três@57.3 itens@57.5 a@57.95 cumprir,@58.02 estão@58.45 vendo@58.62 aqui?@58.8
+Então,@59.64 essa@59.8 funcionalidade@60.0 tem@60.86 me@60.96 ajudado@61.15 muito@61.64
+a@62.0 agilizar@62.08 o@62.9 meu@62.94 cumprimento.@63.02
+`.trim().split('\n').map((l) => l.split(' ').map((p) => { const [w, t] = p.split('@'); return { w, t: +t }; }));
+$('frases').innerHTML = FALA.map((f) => `<div class="frase">${f.map((p) => `<span>${p.w}</span>`).join(' ')}</div>`).join('');
+const FRASES = [...document.querySelectorAll('.frase')].map((el, i) => ({
+  el, spans: [...el.children], palavras: FALA[i],
+  t0: i === 0 ? -1 : FALA[i][0].t - 0.08,
+  t1: i + 1 < FALA.length ? FALA[i + 1][0].t - 0.08 : 64.0,
+}));
+const KICKERS = [[-1, 'Decisão aberta no eproc'], [15.6, 'Com o eploc'], [20.35, 'Marca-texto nos documentos'], [41.2, 'Cumpriu? Marque']];
+const T = { voa: 2.95, some3d: 6.1, barra: 20.4, s0: 28.05, s1: 33.0, s2: 34.3, s3: 38.75, menu: 44.85, cumpre: 46.95, resto: 60.4, final: 64.0 };
+const ORDENS = ['o0', 'o1', 'o2', 'o3'].map($);
+const DOC = $('doc');
+
+const pulso = (t, t0, d = 0.4) => (t < t0 || t > t0 + d ? 0 : Math.sin(Math.pow((t - t0) / d, 0.6) * Math.PI));
+// Rolagem que põe o alvo a 62 px do topo da janela do documento
+const maxRola = DOC.offsetHeight - 304;
+const ate = (el, folga = 62) => Math.max(0, Math.min(maxRola, el.offsetTop - folga));
+const alvoDisp = () => ate($('disp'), 70), alvoOrdens = () => ate($('anda'), 52);
+function rolagem(t) {
+  if (t < 6.3) return lerp(0, 40, easeInOut(prog(t, 0, 3)));
+  if (t < 15.7) return lerp(40, alvoDisp(), easeInOut(prog(t, 6.6, 11.4)));
+  if (t < T.s0) return lerp(alvoDisp(), 0, easeInOut(prog(t, 16.2, 17.6)));
+  if (t < T.s1) return lerp(0, ate($('o0'), 90), easeInOut(prog(t, T.s0 + 0.05, T.s0 + 1.1)));
+  return lerp(ate($('o0'), 90), alvoOrdens(), easeInOut(prog(t, T.s1 + 0.05, T.s1 + 0.7)));
+}
+
+function desenhar(t) {
+  // Legendas
+  let k = KICKERS[0][1];
+  KICKERS.forEach(([t0, s]) => { if (t >= t0) k = s; });
+  html($('kicker'), k);
+  FRASES.forEach((f) => {
+    const on = t >= f.t0 && t < f.t1;
+    set(f.el, 'opacity', on ? '1' : '0');
+    if (!on) return;
+    set(f.el, 'transform', `translateY(${(1 - easeOut(prog(t, f.t0, f.t0 + 0.18))) * 10}px)`);
+    f.palavras.forEach((p, i) => {
+      const prox = f.palavras[i + 1] ? f.palavras[i + 1].t : p.t + 0.7;
+      cls(f.spans[i], 'dita', t >= prox);
+      cls(f.spans[i], 'agora', t >= p.t && t < prox);
+    });
+  });
+
+  // Janela recua quando os cartões 3D ou a logo tomam a frente
+  const gancho = easeOut(prog(t, T.voa - 0.1, T.voa + 0.3)) * (1 - easeInOut(prog(t, T.some3d, T.some3d + 0.4)));
+  const marca = easeOut(prog(t, 16.5, 16.8)) * (1 - easeInOut(prog(t, 19.9, 20.3)));
+  const recuo = Math.max(gancho, marca);
+  set($('janela'), 'filter', recuo > 0.01 ? `blur(${(recuo * 4).toFixed(2)}px) brightness(${1 - recuo * 0.12})` : 'none');
+  set($('janela'), 'opacity', String(1 - recuo * 0.5));
+  set($('janela'), 'transform', `scale(${0.985 + 0.015 * easeOut(prog(t, 0, 2.5))})`);
+  set(DOC, 'transform', `translateY(${-rolagem(t)}px)`);
+
+  // Antes do eploc: o dispositivo está lá embaixo, e nada o aponta
+  const d = easeOut(prog(t, 12.0, 12.4)) * (1 - prog(t, 15.2, 15.6));
+  set($('disp'), 'background', `linear-gradient(90deg, rgba(232,25,95,.2) ${d * 100}%, transparent ${d * 100}%)`);
+  const det = t >= 13.4 && t < 15.6 ? easeOut(prog(t, 13.4, 14.0)) * (1 - prog(t, 15.2, 15.6)) : 0;
+
+  // Com o eploc: barra, realces e pulso azul no item atual
+  const b = easeOut(prog(t, T.barra, T.barra + 0.35));
+  set($('barra'), 'opacity', String(b));
+  set($('barra'), 'transform', `translateY(${(1 - b) * -14}px)`);
+  const cumpridas = t >= T.resto + 1.6 ? 4 : t >= T.resto + 1.0 ? 3 : t >= T.resto + 0.4 ? 2 : t >= T.cumpre ? 1 : 0;
+  html($('resumo'), cumpridas === 4 ? 'Marca-texto: tudo cumprido (4)' : `Marca-texto: ${4 - cumpridas} a cumprir${cumpridas ? ' de 4' : ''}`);
+  const zr = Math.max(pulso(t, 22.1, 0.6), pulso(t, 24.4, 0.6), pulso(t, 56.18, 0.6), pulso(t, 57.3, 0.6), pulso(t, T.resto + 1.6, 0.6));
+  set($('resumo'), 'transform', `scale(${1 + zr * 0.04})`);
+  const fr = (t >= 22.1 && t < 26) || (t >= 56.1 && t < 59.5) || t >= T.resto + 1.6;
+  set($('resumo'), 'background', fr ? 'rgba(232,25,95,.15)' : 'transparent');
+  ['cima', 'baixo'].forEach((id, i) => {
+    set($(id), 'transform', `scale(${1 + pulso(t, 26.5 + i * 0.15, 0.6) * 0.35})`);
+    set($(id), 'box-shadow', t >= 26.5 && t < 27.6 ? '0 0 0 2px #e8195f' : 'none');
+  });
+  // Ordem de cumprimento no fecho: cite-se já foi; depois as demais
+  const quando = [T.resto + 0.4, T.resto + 1.0, T.cumpre, T.resto + 1.6];
+  const pulsos = [T.s0 + 0.9, T.s1 + 0.6, T.s2, T.s3];
+  ORDENS.forEach((el, i) => {
+    const feita = t >= quando[i];
+    cls(el, 'cumprida', feita);
+    const a = Math.max(b, 0);
+    set(el, 'background-color', det > 0 ? `rgba(232,25,95,${0.14 * det})` : `rgba(255,213,79,${0.3 * a})`);
+    set(el, 'border-bottom-color', `rgba(154,88,0,${a})`);
+    const x = prog(t, pulsos[i], pulsos[i] + 1.6);
+    const tarja = i === 2 ? pulso(t, 49.5, 0.9) : 0;
+    set(el, 'box-shadow', t >= pulsos[i] && x < 1 && t < (i < 3 ? pulsos[i + 1] + 0.1 : 99) ? `0 0 0 3px rgba(26,95,180,${0.45 * (1 - prog(x, 0.7, 1))})` : tarja > 0 ? `0 0 0 3px rgba(24,121,78,${0.4 * tarja})` : 'none');
+  });
+  const ck = document.querySelector('#o2 .ck');
+  set(ck, 'transform', `scale(${t < T.cumpre ? 0 : backOut(prog(t, T.cumpre, T.cumpre + 0.35)) + pulso(t, 51.4, 0.9) * 0.9})`);
+  // "Deixo de designar": não é ordem, então fica sem realce (contorno tracejado editorial)
+  set($('deixo'), 'outline', t >= 35.5 && t < 38.6 ? '2px dashed #959baa' : 'none');
+  set($('deixo'), 'outline-offset', '2px');
+
+  // Menu do botão direito
+  const m = easeOut(prog(t, T.menu, T.menu + 0.15)) * (1 - prog(t, T.cumpre + 0.08, T.cumpre + 0.2));
+  const o2 = ORDENS[2];
+  set($('menu'), 'opacity', String(m));
+  set($('menu'), 'transform', `scale(${0.94 + 0.06 * m})`);
+  set($('menu'), 'top', `${o2.offsetTop - rolagem(t) + 34}px`);
+  set($('marcar'), 'background', t > 46.0 ? 'rgba(0,0,0,.045)' : 'transparent');
+
+  // Logo no "eploc"
+  const ln = prog(t, 16.66, 17.1), ls = easeInOut(prog(t, 19.85, 20.35));
+  set($('logo'), 'opacity', t >= 16.66 && ls < 1 ? String(1 - prog(ls, 0.7, 1)) : '0');
+  set($('logo'), 'transform', `translate(${lerp(0, -184, ls)}px, ${lerp(0, -113, ls)}px) scale(${backOut(ln) * lerp(1, 0.1, ls) * (1 + pulso(t, 18.88, 0.5) * 0.08)})`);
+
+  if (window.desenhar3d) window.desenhar3d(t);
+}
+
+const linha1 = (el, dx, dy) => ({ el: () => el, dx, dy });
+iniciarReel({
+  duracao: 68.2,
+  legendas: [],
+  cursor: {
+    caminho: [
+      { t: 26.6, p: [400, 560] },
+      { t: 27.9, el: () => $('baixo') },
+      { t: 39.4, el: () => $('baixo') },
+      { t: 44.7, ...linha1(ORDENS[2], -40, 4) },
+      { t: 45.6, ...linha1(ORDENS[2], -40, 4) },
+      { t: 46.8, el: () => $('marcar'), dx: -30 },
+      { t: 48.4, p: [400, 600] },
+      { t: 58.6, el: () => $('resumo'), dx: 10, dy: 26 },
+    ],
+    cliques: [T.s0, T.s1, T.s2 - 0.05, T.s3 - 0.05, T.menu - 0.03, T.cumpre - 0.02],
+    visivel: [26.6, 59.4],
+  },
+  final: {
+    t: T.final,
+    nome: 'Marca-texto<br>nos documentos',
+    itens: ['Realça as ordens sozinho', 'Leva você de uma à próxima', 'Conta o que falta cumprir', 'Marque outros trechos em 4 cores'],
+  },
+  desenhar,
+});
+</script>
+<script>
+// ── Checklist 3D do gancho (three.js): 1 unidade = 1 px no plano z = 0 ───
+const tresD = import('https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js').then(async (THREE) => {
+  await document.fonts.load('700 60px "IBM Plex Sans"', 'Cite-se Intime-se');
+  // Desenha fora da tela e copia para o canvas 2D: um canvas WebGL escondido antes do primeiro desenho
+  // perde o contexto no Chromium sem GPU do render.mjs.
+  const canvas = $('cena'), ctx = canvas.getContext('2d');
+  canvas.width = 540 * devicePixelRatio; canvas.height = 960 * devicePixelRatio;
+  const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+  r.setPixelRatio(devicePixelRatio); r.setSize(540, 960, false);
+  const cena = new THREE.Scene();
+  const cam = new THREE.PerspectiveCamera(30, 540 / 960, 100, 5000);
+  cam.position.z = 480 / Math.tan((15 * Math.PI) / 180);
+  cena.add(new THREE.AmbientLight(0xffffff, 1.5));
+  const luz = new THREE.DirectionalLight(0xffffff, 2.2);
+  luz.position.set(-260, 520, 800); cena.add(luz);
+
+  const W = 300, H = 58, P = 22;
+  const marcaCheck = new Path2D('m421-389-98-98q-9-9-22-9t-23 10q-9 9-9 22t9 22l122 123q9 9 21 9t21-9l239-239q10-10 10-23t-10-23q-10-9-23.5-8.5T635-603L421-389Zm59 309q-82 0-155-31.5t-127.5-86Q143-252 111.5-325T80-480q0-83 31.5-156t86-127Q252-817 325-848.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 82-31.5 155T763-197.5q-54 54.5-127 86T480-80Z');
+  function textura(texto, feito) {
+    const c = document.createElement('canvas'); c.width = W * 4; c.height = H * 4;
+    const x = c.getContext('2d');
+    x.scale(4, 4);
+    x.font = '700 24px "IBM Plex Sans"'; x.textBaseline = 'middle';
+    if (feito) { x.save(); x.translate(14, 44); x.scale(0.0333, 0.0333); x.fillStyle = '#18794e'; x.fill(marcaCheck); x.restore(); }
+    else { x.lineWidth = 2.6; x.strokeStyle = '#b26a00'; x.beginPath(); x.arc(30, H / 2, 11.5, 0, 7); x.stroke(); }
+    const l = x.measureText(texto).width;
+    if (!feito) { x.fillStyle = 'rgba(255,213,79,.45)'; x.fillRect(54, 12, l + 8, H - 26); x.fillStyle = '#b26a00'; x.fillRect(54, H - 14, l + 8, 2.5); }
+    x.fillStyle = feito ? '#18794e' : '#1d2433'; x.fillText(texto, 58, H / 2 + 1);
+    if (feito) x.fillRect(56, H / 2 + 1, l + 4, 2);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+    return t;
+  }
+  function cartao(texto) {
+    const raio = 15, s = new THREE.Shape(), a = -W / 2, b = -H / 2;
+    s.moveTo(a + raio, b); s.lineTo(a + W - raio, b); s.quadraticCurveTo(a + W, b, a + W, b + raio); s.lineTo(a + W, b + H - raio);
+    s.quadraticCurveTo(a + W, b + H, a + W - raio, b + H); s.lineTo(a + raio, b + H); s.quadraticCurveTo(a, b + H, a, b + H - raio); s.lineTo(a, b + raio); s.quadraticCurveTo(a, b, a + raio, b);
+    const g = new THREE.ExtrudeGeometry(s, { depth: P, bevelEnabled: true, bevelSize: 2, bevelThickness: 2, bevelSegments: 3, curveSegments: 10 });
+    g.translate(0, 0, -P / 2);
+    const m = new THREE.Mesh(g, [new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.45 }), new THREE.MeshStandardMaterial({ color: 0xe8195f, roughness: 0.5 })]);
+    const tx = [textura(texto, false), textura(texto, true)];
+    const f = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({ map: tx[0], transparent: true }));
+    f.position.z = P / 2 + 2.6; m.add(f); cena.add(m);
+    return { m, f, tx };
+  }
+  const CARTOES = ['Cite-se o réu', 'Intime-se a autora', 'Expeça-se mandado', 'Oficie-se ao banco'].map(cartao);
+
+  window.desenhar3d = (t) => {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (t < T.voa - 0.2 || t > T.some3d + 0.8) return;
+    CARTOES.forEach(({ m, f, tx }, i) => {
+      // Sai do documento (pequeno, deitado) e se alinha na lista, um a um
+      const b0 = T.voa + i * 0.3, e = backOut(prog(t, b0, b0 + 0.65)), v = prog(t, b0, b0 + 0.25);
+      const sai = prog(t, T.some3d + i * 0.05, T.some3d + 0.5 + i * 0.05), s2 = sai * sai, lado = i % 2 ? 1 : -1;
+      m.visible = v > 0 && sai < 1;
+      if (!m.visible) return;
+      m.position.set(lerp(-90 + i * 40, -32, e) + lado * s2 * 600, lerp(-110, 116 - i * 76, e), lerp(-260, 0, e) + s2 * 260);
+      m.rotation.set(lerp(-1.4, -0.06, e), lerp(lado * 1.1, 0.1 * Math.sin(t * 1.6 + i * 0.5), e) + lado * s2 * 2, lerp(lado * 0.7, 0, e));
+      const c = 5.35 + i * 0.16, q = pulso(t, c, 0.3);
+      f.material.map = tx[t >= c ? 1 : 0];
+      m.scale.setScalar(Math.max(0.001, easeOut(v) * (1 + q * 0.07)));
+    });
+    r.render(cena, cam);
+    if (r.getContext().isContextLost()) throw new Error('Contexto WebGL perdido');
+    ctx.shadowColor = 'rgba(34, 24, 39, .32)'; ctx.shadowBlur = 22 * devicePixelRatio; ctx.shadowOffsetY = 12 * devicePixelRatio;
+    ctx.drawImage(r.domElement, 0, 0);
+  };
+}).catch((e) => console.warn('Sem three.js: cartões 3D omitidos.', e));
+window.pronto = Promise.all([window.pronto, tresD]);
+</script>
+</body>
+</html>
