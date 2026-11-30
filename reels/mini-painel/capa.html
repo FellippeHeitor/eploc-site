@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Capa: Mini painel de atalhos (narrado)</title>
+<!--
+  Capa do reel (1080x1920), com o conteúdo centrado no recorte 4:5 do perfil do Instagram.
+  Gerada por: node reels/render.mjs mini-painel capa.png --capa
+-->
+<link rel="stylesheet" href="../base/reel.css">
+<style>
+.blob--a { width: 420px; height: 420px; left: -160px; top: 60px; opacity: .6; }
+.blob--b { width: 380px; height: 380px; right: -160px; top: 520px; bottom: auto; opacity: .6; }
+.conteudo { position: absolute; left: 40px; right: 40px; top: 236px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.kicker { padding: 4px 12px; border-radius: 999px; background: var(--pink); color: #fff; font-weight: 600; font-size: 14px; }
+h1 { margin-top: 14px; font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 48px; line-height: .98; letter-spacing: -.5px; }
+h1 em { font-style: normal; color: var(--pink); }
+.sub { margin-top: 12px; font-size: 17px; color: var(--ink-muted); }
+.tela { position: relative; width: 400px; height: 226px; margin-top: 24px; border-radius: 14px; overflow: hidden; background: #fff; text-align: left; box-shadow: 0 1px 2px rgba(34,24,39,.05), 0 18px 40px -18px rgba(34,24,39,.4); }
+.tela > p { margin: 14px 0 0 18px; height: 12px; border-radius: 6px; background: #ece9f1; }
+.nav { position: absolute; right: 0; top: 0; bottom: 0; width: 190px; background: #f5f6f8; border-left: 1px solid #ced4da; }
+.nav b { display: block; padding: 7px 12px; color: #fff; font-size: 16px; background: linear-gradient(to left, #12b1d1, #006599); }
+.nav span { display: block; margin: 4px 8px 0; padding: 4px 10px; border-radius: 3px; font-size: 15.5px; font-weight: 600; background: #eceff1; border-left: 4px solid #607d8b; }
+.nav span.p { background: #fff3e0; border-color: #f57c00; } .nav span.a { background: #f3e5f5; border-color: #7b1fa2; } .nav span.e { background: #e8f5e9; border-color: #4caf50; }
+.nav span.on { outline: 3px solid var(--pink); }
+.marca { margin-top: 28px; display: flex; align-items: center; gap: 12px; }
+.marca img { width: 64px; height: 64px; }
+.marca div { text-align: left; font-weight: 600; font-size: 16px; line-height: 1.3; }
+.marca span { display: block; font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: 20px; color: var(--pink); }
+h1 { font-size: 44px; }
+</style>
+</head>
+<body>
+<div class="blob blob--a"></div>
+<div class="blob blob--b"></div>
+<div class="conteudo">
+  <span class="kicker">Página do processo no eproc</span>
+  <h1>Perdido na tela?<br><em>Tem um mapa</em></h1>
+  <p class="sub">Um clique leva à seção ou ao evento.</p>
+  <div class="tela"><p style="width:150px"></p><p style="width:120px"></p><p style="width:165px"></p><p style="width:100px"></p><p style="width:150px"></p><p style="width:130px"></p><p style="width:160px"></p>
+    <div class="nav"><b>Navegação</b><span>Lembretes</span><span class="p">Partes</span><span>Minutas</span><span class="a on">Ações</span><span class="e">Eventos</span></div></div>
+  <div class="marca">
+    <img src="../../assets/eploc-logo-sem-texto-1000.png" alt="">
+    <div>eploc · grátis para Chrome e Edge<span>eploc.com.br</span></div>
+  </div>
+</div>
+<script>window.pronto = document.fonts.ready.then(() => Promise.all([...document.images].map((i) => i.decode().catch(() => {}))));</script>
+</body>
+</html>

@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="eploc-script" content="eproc-mini-painel-atalhos">
+<title>Reel: Mini painel de atalhos do processo (narrado)</title>
+<!--
+  Reel vertical (1080x1920) do "Mini painel de atalhos do processo", narrado com um trecho da live de
+  24/11/2026 (audio.wav, não versionado; render.mjs o usa como trilha). A linha do tempo segue a fala:
+  FALA traz cada palavra com o instante em que começa, e as legendas e a cena saem daí.
+  Cores e textos de eproc-mini-painel-atalhos.ts (barra "Navegação" com minimapa e mini painel lateral).
+  Processo e eventos fictícios. A bússola 3D é three.js (CDN, versão fixa); sem rede, o resto funciona igual.
+-->
+<link rel="stylesheet" href="../base/reel.css">
+<style>
+canvas#cena { position: absolute; inset: 0; width: 540px; height: 960px; z-index: 20; pointer-events: none; }
+.fala { position: absolute; left: 33px; right: 96px; top: 150px; height: 140px; z-index: 30; }
+.kicker { display: inline-block; padding: 3px 10px; border-radius: 999px; background: var(--pink); color: #fff; font-weight: 600; font-size: 13px; letter-spacing: .3px; }
+.frase { position: absolute; left: 0; right: 0; top: 34px; font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 33px; line-height: 1.04; letter-spacing: -.3px; opacity: 0; }
+.frase span { white-space: nowrap; color: rgba(34, 24, 39, .24); }
+.frase span.dita { color: var(--ink); }
+.frase span.agora { color: var(--pink); }
+
+.janela { position: absolute; left: 28px; width: 420px; top: 296px; height: 328px; border-radius: 14px; overflow: hidden;
+  background: #fff; box-shadow: 0 2px 4px rgba(34,24,39,.06), 0 24px 60px -20px rgba(34,24,39,.45); }
+.conteudo { position: absolute; top: 56px; left: 0; right: 0; bottom: 0; overflow: hidden; }
+.pagina { position: absolute; left: 0; right: 0; top: 0; }
+.sec { position: absolute; left: 10px; right: 10px; padding-top: 8px; color: #2f2f2f; font-size: 13px; line-height: 1.5; }
+.sec h2 { font-size: 15px; font-weight: 700; color: #0d5a96; border-bottom: 1px solid #d7dce3; padding-bottom: 2px; margin-bottom: 5px; }
+.sec .num { font-size: 17px; font-weight: 700; color: #2b2b2b; }
+.duas { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+.acoes { display: flex; flex-wrap: wrap; gap: 6px; }
+.acoes b { padding: 4px 10px; border: 1px solid #9db9ec; border-radius: 5px; color: #0d5a96; font-size: 13px; font-weight: 600; background: #fff; transform-origin: 50% 50%; }
+.linha { position: absolute; left: 0; right: 0; height: 44px; display: grid; grid-template-columns: 34px 1fr; align-items: center; border-bottom: 1px solid #e6e9ee; font-size: 13px; line-height: 1.25; }
+.linha b { text-align: center; font-size: 14px; }
+
+/* Barra expandida */
+.nav { position: absolute; top: 0; right: 0; bottom: 0; width: 120px; z-index: 4; background: rgba(245,246,248,.97); border-left: 1px solid rgba(206,212,218,.9); box-shadow: -4px 0 12px rgba(0,0,0,.12); }
+.nav .cab { height: 24px; display: flex; align-items: center; justify-content: space-between; padding: 0 8px 0 7px; color: #fff; font-size: 13px; font-weight: 700; background: linear-gradient(to left, #12b1d1, #006599); }
+.nav .cab i { width: 22px; height: 18px; display: grid; place-items: center; border: 1px solid rgba(255,255,255,.7); border-radius: 4px; background: rgba(255,255,255,.2); }
+.mapa { position: absolute; left: 4px; right: 4px; top: 28px; height: 240px; }
+.mapa div { position: absolute; left: 0; right: 0; border-radius: 2px; overflow: hidden; white-space: nowrap; font-size: 11.5px; font-weight: 600; color: #212529; padding-left: 5px; display: flex; align-items: center; transform-origin: 100% 50%; }
+.slider { position: absolute; left: 0; right: 0; background: rgba(33,150,243,.2); border-top: 1.5px solid rgba(33,150,243,.8); border-bottom: 1.5px solid rgba(33,150,243,.8); z-index: 3; }
+
+/* Mini painel */
+.mini { position: absolute; left: 0; top: 20px; width: 206px; padding: 8px 0; background: rgba(248,249,250,.97); border: 1px solid rgba(206,212,218,1); border-left: none; border-radius: 0 6px 6px 0; box-shadow: 4px 0 10px rgba(0,0,0,.3); z-index: 5; }
+.mini div { height: 27px; display: flex; align-items: center; justify-content: space-between; padding: 0 12px 0 12px; font-size: 14.5px; font-weight: 500; color: #333; }
+.mini div:last-child { border-top: 1px solid rgba(206,212,218,.8); }
+.mini svg { color: #4a5568; flex: none; }
+.mini .ch { position: absolute; right: 2px; top: 50%; width: auto; height: auto; padding: 0; margin-top: -10px; border: 0; color: #6c757d; }
+
+/* Popup do eploc (tema claro de src/styles/tokens.css) */
+.popup { position: absolute; left: 118px; width: 318px; top: 466px; border-radius: 10px; background: #fff; border: 1px solid #dcd8e2; overflow: hidden; z-index: 15;
+  box-shadow: 0 24px 50px -16px rgba(34,24,39,.55); transform-origin: 92% 0; opacity: 0; }
+.pop-cab { display: flex; align-items: center; gap: 9px; padding: 6px 12px; background: #f0eef3; border-bottom: 1px solid #dcd8e2; }
+.pop-cab img { width: 26px; height: 26px; }
+.pop-cab b { font-size: 15px; color: #1f5fd1; }
+.pop-corpo { padding: 8px 12px 8px; }
+.busca { height: 28px; border: 1px solid #dcd8e2; border-radius: 7px; background: #f6f5f8; display: flex; align-items: center; padding: 0 9px; font-size: 13px; color: #1d2433; }
+.grupo { font-size: 10px; font-weight: 700; letter-spacing: .4px; text-transform: uppercase; color: #646b7a; margin: 7px 0 3px; }
+.func { display: flex; align-items: center; gap: 10px; padding: 7px 0 2px; border-top: 1px solid #e6e3ea; font-size: 14px; font-weight: 600; line-height: 1.25; color: #1d2433; }
+.func span { flex: 1; }
+.func mark { background: #fff0a8; color: inherit; border-radius: 2px; }
+.chave { width: 38px; height: 21px; border-radius: 999px; position: relative; flex: none; }
+.chave::after { content: ""; position: absolute; top: 3px; left: calc(3px + 17px * var(--x, 0)); width: 15px; height: 15px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.2); }
+</style>
+</head>
+<body>
+<div class="blob blob--a"></div>
+<div class="blob blob--b"></div>
+
+<div class="legenda" id="legenda"></div>
+<div class="fala"><span class="kicker" id="kicker"></span><div id="frases"></div></div>
+
+<div class="janela" id="janela">
+  <div class="nav-browser"><i></i><i></i><i></i><span>eproc · Processo 5001234-56.2026.8.00.0001</span></div>
+  <div class="navbar"><div class="burger"></div><div class="dot"></div><div class="perfil">SECRETARIA · DIRETOR(A)</div><div class="sp"></div><div class="dot"></div><div class="dot"></div></div>
+  <div class="conteudo">
+    <div class="pagina" id="pagina"></div>
+    <div class="nav" id="nav"><div class="cab">Navegação<i id="btReduzir"><svg viewBox="0 -960 960 960" width="13" height="13" fill="currentColor"><path d="M420-378 143-101q-9 9-21 9t-21-9q-9-9-9-21t9-21l277-277H190q-13 0-21.5-8.5T160-450q0-13 8.5-21.5T190-480h260q13 0 21.5 8.5T480-450v260q0 13-8.5 21.5T450-160q-13 0-21.5-8.5T420-190v-188Zm162-162h188q13 0 21.5 8.5T800-510q0 13-8.5 21.5T770-480H510q-13 0-21.5-8.5T480-510v-260q0-13 8.5-21.5T510-800q13 0 21.5 8.5T540-770v188l277-277q9-9 21-9t21 9q9 9 9 21t-9 21L582-540Z"/></svg></i></div><div class="mapa" id="mapa"><div class="slider" id="slider"></div></div></div>
+    <div class="mini" id="mini">
+      <div><span>Lembretes</span><svg viewBox="0 -960 960 960" width="18" height="18" fill="currentColor"><path d="M180-180h400v-170q0-12.75 8.63-21.38Q597.25-380 610-380h170v-400H180v600Zm0 60q-24.75 0-42.37-17.63Q120-155.25 120-180v-600q0-24.75 17.63-42.38Q155.25-840 180-840h600q24.75 0 42.38 17.62Q840-804.75 840-780v395q0 12.44-5 23.72T822-342L618-138q-8 8-19.28 13-11.28 5-23.72 5H180Zm260-300H330q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h110q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5Zm190-160H330q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h300q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5ZM180-180v-600 600Z"/></svg></div><div><span>Assuntos</span><svg viewBox="0 -960 960 960" width="18" height="18" fill="currentColor"><path d="M140-160q-24 0-42-18.5T80-220v-520q0-23 18-41.5t42-18.5h256q12.44 0 23.72 5t19.37 13.09L481-740h339q23 0 41.5 18.5T880-680v460q0 23-18.5 41.5T820-160H140Zm0-60h680v-460H456l-60-60H140v520Zm0 0v-520 520Zm140-120h240q12.75 0 21.38-8.68 8.62-8.67 8.62-21.5 0-12.82-8.62-21.32-8.63-8.5-21.38-8.5H280q-12.75 0-21.37 8.68-8.63 8.67-8.63 21.5 0 12.82 8.63 21.32 8.62 8.5 21.37 8.5Zm0-160h400q12.75 0 21.38-8.68 8.62-8.67 8.62-21.5 0-12.82-8.62-21.32-8.63-8.5-21.38-8.5H280q-12.75 0-21.37 8.68-8.63 8.67-8.63 21.5 0 12.82 8.63 21.32 8.62 8.5 21.37 8.5Z"/></svg></div><div><span>Partes</span><svg viewBox="0 -960 960 960" width="18" height="18" fill="currentColor"><path d="M30-240q-12.75 0-21.37-8.63Q0-257.25 0-270v-23q0-38.57 41.5-62.78Q83-380 150.38-380q12.16 0 23.39.5t22.23 2.15q-8 17.35-12 35.17-4 17.81-4 37.18v65H30Zm240 0q-12.75 0-21.37-8.63Q240-257.25 240-270v-35q0-32 17.5-58.5T307-410q32-20 76.5-30t96.5-10q53 0 97.5 10t76.5 30q32 20 49 46.5t17 58.5v35q0 12.75-8.62 21.37Q702.75-240 690-240H270Zm510 0v-65q0-19.86-3.5-37.43T765-377.27q11-1.73 22.17-2.23 11.17-.5 22.83-.5 67.5 0 108.75 23.77T960-293v23q0 12.75-8.62 21.37Q942.75-240 930-240H780Zm-480-60h360v-6q0-37-50.5-60.5T480-390q-79 0-129.5 23.5T300-305v5ZM149.57-410q-28.57 0-49.07-20.56Q80-451.13 80-480q0-29 20.56-49.5Q121.13-550 150-550q29 0 49.5 20.5t20.5 49.93q0 28.57-20.5 49.07T149.57-410Zm660 0q-28.57 0-49.07-20.56Q740-451.13 740-480q0-29 20.56-49.5Q781.13-550 810-550q29 0 49.5 20.5t20.5 49.93q0 28.57-20.5 49.07T809.57-410ZM480-480q-50 0-85-35t-35-85q0-51 35-85.5t85-34.5q51 0 85.5 34.5T600-600q0 50-34.5 85T480-480Zm.35-60Q506-540 523-557.35t17-43Q540-626 522.85-643t-42.5-17q-25.35 0-42.85 17.15t-17.5 42.5q0 25.35 17.35 42.85t43 17.5ZM480-300Zm0-300Z"/></svg></div><div><span>Minutas</span><svg viewBox="0 -960 960 960" width="18" height="18" fill="currentColor"><path d="M349-250h262q12.75 0 21.38-8.68 8.62-8.67 8.62-21.5 0-12.82-8.62-21.32-8.63-8.5-21.38-8.5H349q-12.75 0-21.37 8.68-8.63 8.67-8.63 21.5 0 12.82 8.63 21.32 8.62 8.5 21.37 8.5Zm0-170h262q12.75 0 21.38-8.68 8.62-8.67 8.62-21.5 0-12.82-8.62-21.32-8.63-8.5-21.38-8.5H349q-12.75 0-21.37 8.68-8.63 8.67-8.63 21.5 0 12.82 8.63 21.32 8.62 8.5 21.37 8.5ZM220-80q-24 0-42-18t-18-42v-680q0-24 18-42t42-18h336q12.44 0 23.72 5T599-862l183 183q8 8 13 19.28 5 11.28 5 23.72v496q0 24-18 42t-42 18H220Zm331-584v-156H220v680h520v-494H581q-12.75 0-21.37-8.63Q551-651.25 551-664ZM220-820v186-186 680-680Z"/></svg></div><div><span>Informações adicionais</span><svg viewBox="0 -960 960 960" width="18" height="18" fill="currentColor"><path d="M504.5-288.63q8.5-8.62 8.5-21.37v-180q0-12.75-8.68-21.38-8.67-8.62-21.5-8.62-12.82 0-21.32 8.62-8.5 8.63-8.5 21.38v180q0 12.75 8.68 21.37 8.67 8.63 21.5 8.63 12.82 0 21.32-8.63Zm-1-314.57q9.5-9.2 9.5-22.8 0-14.45-9.48-24.22-9.48-9.78-23.5-9.78t-23.52 9.78Q447-640.45 447-626q0 13.6 9.48 22.8 9.48 9.2 23.5 9.2t23.52-9.2ZM480.27-80q-82.74 0-155.5-31.5Q252-143 197.5-197.5t-86-127.34Q80-397.68 80-480.5t31.5-155.66Q143-709 197.5-763t127.34-85.5Q397.68-880 480.5-880t155.66 31.5Q709-817 763-763t85.5 127Q880-563 880-480.27q0 82.74-31.5 155.5Q817-252 763-197.68q-54 54.31-127 86Q563-80 480.27-80Zm.23-60Q622-140 721-239.5t99-241Q820-622 721.19-721T480-820q-141 0-240.5 98.81T140-480q0 141 99.5 240.5t241 99.5Zm-.5-340Z"/></svg></div><div><span>Ações</span><svg viewBox="0 -960 960 960" width="18" height="18" fill="currentColor"><path d="m393-165 279-335H492l36-286-253 366h154l-36 255Zm-33-195H217q-18 0-26.5-16t2.5-31l338-488q8-11 20-15t24 1q12 5 19 16t5 24l-39 309h176q19 0 27 17t-4 32L388-66q-8 10-20.5 13T344-55q-11-5-17.5-16T322-95l38-265Zm113-115Z"/></svg></div><div><span>Eventos</span><svg viewBox="0 -960 960 960" width="18" height="18" fill="currentColor"><path d="M528-248.18q-28-28.19-28-69Q500-358 528.18-386q28.19-28 69-28Q638-414 666-385.82q28 28.19 28 69Q694-276 665.82-248q-28.19 28-69 28Q556-220 528-248.18ZM180-80q-24 0-42-18t-18-42v-620q0-24 18-42t42-18h65v-28q0-13.6 9-22.8 9-9.2 23.02-9.2t23.5 9.2Q310-861.6 310-848v28h340v-28q0-13.6 9-22.8 9-9.2 23.02-9.2t23.5 9.2Q715-861.6 715-848v28h65q24 0 42 18t18 42v620q0 24-18 42t-42 18H180Zm0-60h600v-430H180v430Zm0-490h600v-130H180v130Zm0 0v-130 130Z"/></svg></div><div><span>Abrir sidebar expandida</span><svg viewBox="0 -960 960 960" width="18" height="18" fill="currentColor"><path d="M150-120q-12.75 0-21.37-8.63Q120-137.25 120-150v-240q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v168l558-558H570q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h240q12.75 0 21.38 8.62Q840-822.75 840-810v240q0 12.75-8.68 21.37-8.67 8.63-21.5 8.63-12.82 0-21.32-8.63-8.5-8.62-8.5-21.37v-168L222-180h168q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H150Z"/></svg></div>
+    </div>
+  </div>
+</div>
+
+<div class="popup" id="popup">
+  <div class="pop-cab"><img src="../../icon32.png" alt=""><b>eploc</b></div>
+  <div class="pop-corpo">
+    <div class="busca" id="busca"></div>
+    <div class="grupo">Painel do processo</div>
+    <div class="func"><span><mark>Mini painel</mark> de atalhos do processo</span><div class="chave" id="chave"></div></div>
+  </div>
+</div>
+
+<canvas id="cena"></canvas>
+
+<script src="../base/reel.js"></script>
+<script>
+// ── Fala: cada linha é uma legenda; palavra@instante ─────────
+const FALA = `
+No@0.07 eproc,@0.39 se@1.22 eu@1.3 estou@1.44 aqui@1.75 vendo@2.04 o@2.34 processo,@2.4
+trabalhando@3.03 com@3.4 o@3.54 processo,@3.63
+e@4.22 preciso@4.29 voltar@4.64 para@5.1 ver@5.47 um@5.63 dado@5.78 dele,@6.12
+eu@7.0 tenho@7.05 que@7.18 rolar.@7.3
+Mas@8.17 aqui@8.25 a@8.58 minha@8.62 tela@8.75 me@8.94 deixa@8.97 completamente@9.44 perdido.@10.3
+E@11.44 uma@11.5 das@11.6 funcionalidades@11.7 que@12.69 eu@12.8 criei@12.9 foi@13.3
+mini@13.78 painel@14.0 de@14.3 atalhos@14.49 do@14.93 processo.@15.09
+Com@16.43 essa@16.5 funcionalidade@16.6 ativada,@17.71 surge@18.65 aqui@18.85 do@19.16 lado@19.34
+um@19.69 mapa@19.99 do@20.3 meu@20.42 processo,@20.65
+que@21.8 já@21.86 me@21.92 permite,@22.0 pelo@22.66 menos,@22.98 navegar@23.23 mais@23.7 rápido.@23.97
+Aqui@25.11 eu@25.2 posso@25.28 puxar@25.67 e@26.22 rapidinho@26.31 subir@27.04 aqui,@27.5
+ou@28.39 então@28.45 ir@28.6 para@28.7 qualquer@28.88 evento.@29.4
+E@30.22 se@30.26 eu@30.32 estou@30.42 aqui@30.74 em@30.97 algum@31.38 lugar@31.5 do@31.82 meu@31.96 processo@32.17
+e@32.78 quero@32.82 ir@33.08 para@33.18 um@33.38 dos@33.49 eventos@33.65 que@34.06 estou@34.21 vendo@34.36 aqui,@34.64 eu@34.99 clico.@35.1
+Ele@35.73 já@35.75 rola@35.8 direto@35.92 para@36.24 o@36.47 evento@36.53 que@36.94 eu@37.05 selecionei.@37.34
+Se@38.36 eu@38.4 estou@38.46 aqui@38.58 embaixo@38.8 e@39.23 quero@39.28 ir@39.6 para@39.71 as@40.06 ações@40.1 do@40.37 processo,@40.5
+eu@41.16 já@41.25 clico@41.39 aqui,@41.56 ações@41.86 do@42.23 processo,@42.38
+e@43.35 já@43.38 venho@43.42 para@43.71 os@44.1 botões@44.13 que@44.74 vão@44.85 me@45.09 permitir@45.27 movimentar@45.91 o@46.81 processo.@46.9
+Caso@48.45 eu@48.5 não@48.58 goste@48.64 dessa@48.8 navegação,@49.03 existe@49.74 o@50.13 modo@50.19 mini,@50.45
+que@50.84 é@51.03 daí@51.09 que@51.28 vem@51.47 o@51.66 nome@51.72 da@51.98 funcionalidade.@52.11
+Vou@53.39 minimizar@53.5 aqui,@54.05 nesse@54.57 botão@54.74 do@55.08 lado@55.22 de@55.46 navegação,@55.62
+e@56.62 eu@56.64 passo@56.7 a@56.98 ter@57.03 aqui@57.2 um@57.53 painel@57.72
+que@58.06 se@58.2 oculta@58.75 e@59.46 se@59.55 revela@59.74 automaticamente.@60.32
+Ele@61.41 também@61.51 me@61.89 permite@62.05 ir@62.55 direto@62.59 para@63.01 os@63.22 eventos,@63.31
+daqui@64.02 eu@64.35 posso@64.4 ir@64.74 direto@64.88 lá@65.43 para@65.55 cima,@65.7 para@65.95 os@66.08 assuntos,@66.2
+para@67.13 os@67.2 lembretes@67.28 do@67.5 processo,@67.62 para@68.54 a@68.62 lista@68.68 de@68.87 partes,@68.96
+para@69.84 a@69.9 tabelinha@69.97 de@70.47 minutas,@70.65
+para@71.46 a@71.57 tabela@71.63 de@71.91 informações@72.02 adicionais.@72.6
+`.trim().split('\n').map((l) => l.split(' ').map((p) => { const [w, t] = p.split('@'); return { w, t: +t }; }));
+$('frases').innerHTML = FALA.map((f) => `<div class="frase">${f.map((p) => `<span>${p.w}</span>`).join(' ')}</div>`).join('');
+const FRASES = [...document.querySelectorAll('.frase')].map((el, i) => ({
+  el, spans: [...el.children], palavras: FALA[i],
+  t0: i === 0 ? -1 : FALA[i][0].t - 0.08,
+  t1: i + 1 < FALA.length ? FALA[i + 1][0].t - 0.08 : 73.6,
+}));
+const KICKERS = [[-1, 'Página do processo'], [13.5, 'Mini painel de atalhos'], [18.4, 'Um mapa do processo'], [48.35, 'Modo mini']];
+const T = { popup: 11.6, clique: 17.75, fecha: 18.3, nav: 18.9, some3d: 11.15, pega: 25.6, solta: 27.5, ev: 29.45, clica: 35.15, acoes: 41.6, reduz: 55.3, mini: 56.5, esconde: 58.75, mostra: 59.75, final: 73.5 };
+
+// ── Página fictícia: [id, nome no mapa, altura, altura no mapa, fundo, borda] ─────
+const SEC = [
+  ['capa', 'Capa', 140, 22, '#e3f2fd', '#1976d2'], ['lemb', 'Lembretes', 92, 17, '#eceff1', '#607d8b'], ['assu', 'Assuntos', 92, 17, '#eceff1', '#607d8b'], ['part', 'Partes', 150, 24, '#fff3e0', '#f57c00'],
+  ['minu', 'Minutas', 92, 17, '#eceff1', '#607d8b'], ['info', 'Informações', 132, 21, '#eceff1', '#607d8b'], ['acoe', 'Ações', 168, 24, '#f3e5f5', '#7b1fa2'],
+];
+const CORPO = {
+  capa: '<div class="num">5001234-56.2026.8.00.0001</div>Procedimento comum cível<br>Vara Única da Comarca Exemplo<br>Situação: em andamento<br>Autuação: 12/03/2026',
+  lemb: '<h2>Lembretes</h2>Conferir o prazo do réu até 18/12.', assu: '<h2>Assuntos</h2>Obrigação de fazer · Contratos',
+  part: '<h2>Partes e representantes</h2><div class="duas"><span><b>AUTOR</b><br>João Exemplo<br>Adv. Ana Modelo</span><span><b>RÉU</b><br>Empresa Teste<br>Adv. Rui Padrão</span></div>',
+  minu: '<h2>Minutas</h2>Despacho · aguardando assinatura', info: '<h2>Informações adicionais</h2><div class="duas"><span>Sigilo: nível 0</span><span>Réu preso: não</span><span>Idoso: não</span><span>Tutela: deferida</span></div>',
+  acoe: '<h2>Ações</h2><div class="acoes" id="acoes">' + ['Árvore', 'Movimentar', 'Intimar', 'Criar mandado', 'Enviar e-mail', 'Minutar', 'Citar', 'Remeter'].map((x) => `<b>${x}</b>`).join('') + '</div>',
+};
+const EVS = ['Conclusos para decisão', 'Petição', 'Confirmada a intimação', 'Expedida a intimação', 'Remessa à contadoria', 'Ato ordinatório', 'Decorrido o prazo', 'Juntada de documento', 'Decisão', 'Contestação', 'Mandado devolvido', 'Expedição de mandado', 'Despacho', 'Audiência realizada', 'Citação', 'Distribuição'];
+const CORES = [['#ede7f6', '#673ab7'], ['#e8f5e9', '#4caf50'], ['#f5f5f5', '#9e9e9e'], ['#f5f5f5', '#9e9e9e'], ['#ede7f6', '#673ab7'], ['#ede7f6', '#673ab7'], ['#f5f5f5', '#9e9e9e'], ['#e8f5e9', '#4caf50'], ['#ede7f6', '#673ab7'], ['#ffebee', '#f44336'], ['#f5f5f5', '#9e9e9e'], ['#ede7f6', '#673ab7'], ['#ede7f6', '#673ab7'], ['#f5f5f5', '#9e9e9e'], ['#ffebee', '#f44336'], ['#e8f5e9', '#4caf50']];
+const N0 = 47, HL = 44, VISTA = 272, CAB = 38, MH = 98 / EVS.length;
+const TOPO = {}, MTOPO = {};
+let acc = 0, mac = 0, pg = '', mp = '';
+SEC.forEach(([id, nome, h, mh, bg, bd]) => {
+  TOPO[id] = acc; MTOPO[id] = mac;
+  pg += `<div class="sec" id="s-${id}" style="top:${acc}px;height:${h}px">${CORPO[id]}</div>`;
+  mp += `<div id="m-${id}" style="top:${mac}px;height:${mh - 1}px;background:${bg};border-left:3px solid ${bd}">${nome}</div>`;
+  acc += h; mac += mh;
+});
+TOPO.even = acc; MTOPO.even = mac;
+pg += `<div class="sec" style="top:${acc}px;height:${CAB}px"><h2>Eventos</h2></div>`;
+EVS.forEach((e, i) => {
+  pg += `<div class="linha" id="e${i}" style="left:10px;right:10px;top:${acc + CAB + i * HL}px"><b>${N0 - i}</b><span>${e}</span></div>`;
+  mp += `<div id="me${i}" style="top:${(mac + i * MH).toFixed(2)}px;height:${(MH - 0.8).toFixed(2)}px;background:${CORES[i][0]};border-left:3px solid ${CORES[i][1]}"></div>`;
+});
+$('pagina').innerHTML = pg; $('mapa').insertAdjacentHTML('beforeend', mp);
+const TOTAL = acc + CAB + EVS.length * HL, MAX = TOTAL - VISTA;
+const YE = (i) => Math.min(MAX, acc + CAB + i * HL - 100);   // evento i perto do alto da tela
+// Posição na página → no mapa (cada seção tem a sua escala)
+const PTS = [...SEC.map(([id]) => [TOPO[id], MTOPO[id]]), [acc, mac], [TOTAL, mac + EVS.length * MH]];
+function noMapa(y) { for (let i = 0; i < PTS.length - 1; i++) if (y <= PTS[i + 1][0]) return lerp(PTS[i][1], PTS[i + 1][1], prog(y, PTS[i][0], PTS[i + 1][0])); return PTS[PTS.length - 1][1]; }
+const MX = 385, MY = 296 + 56 + 28;                          // centro x e topo do mapa na tela
+const pM = (id) => [MX, MY + MTOPO[id] + SEC.find((s) => s[0] === id)[3] / 2];
+const pE = (i) => [MX, MY + mac + (i + 0.5) * MH];
+const pI = (i) => [128, 296 + 56 + 20 + 9 + 13.5 + 27 * i];   // item i do mini painel
+
+const pulso = (t, t0, d = 0.4) => (t < t0 || t > t0 + d ? 0 : Math.sin(Math.pow((t - t0) / d, 0.6) * Math.PI));
+// Cliques no mini painel: [instante, item, destino, seção]
+const CM = [[63.5, 6, TOPO.even - 8, 'even'], [66.3, 1, TOPO.assu - 70, 'assu'], [67.4, 0, TOPO.lemb - 60, 'lemb'], [69.05, 2, TOPO.part - 60, 'part'], [70.75, 3, TOPO.minu - 70, 'minu'], [72.3, 4, TOPO.info - 60, 'info']];
+const ROLA = [[1.5, 3.4, YE(4)], [4.4, 6.0, TOPO.part - 40], [7.3, 8.0, 0], [8.3, 11.0, YE(6)],
+  [T.pega + 0.1, T.solta - 0.1, 0], [T.ev + 0.05, T.ev + 0.6, YE(3)], [30.6, 32.4, TOPO.info - 40], [T.clica + 0.1, T.clica + 1.2, YE(9)], [38.2, 38.9, MAX], [T.acoes + 0.1, T.acoes + 0.9, TOPO.acoe - 50],
+  ...CM.map(([t, , y]) => [t + 0.05, t + 0.55, y])];
+function rolagem(t) { let y = 0; for (const [a, b, para] of ROLA) if (t >= a) y = lerp(y, clamp(para, 0, MAX), easeInOut(prog(t, a, b))); return y; }
+const ALVOS = [[T.ev + 0.6, 'e3'], [T.clica + 1.2, 'e9'], [T.acoes + 0.9, 's-acoe'], ...CM.slice(1).map(([t, , , s]) => [t + 0.5, 's-' + s])];
+const ids = [...new Set(ALVOS.map((a) => a[1]))];
+
+let agora = 0;
+function desenhar(t) {
+  agora = t;
+  let k = KICKERS[0][1];
+  KICKERS.forEach(([t0, s]) => { if (t >= t0) k = s; });
+  html($('kicker'), k);
+  FRASES.forEach((f) => {
+    const on = t >= f.t0 && t < f.t1;
+    set(f.el, 'opacity', on ? '1' : '0');
+    if (!on) return;
+    set(f.el, 'transform', `translateY(${(1 - easeOut(prog(t, f.t0, f.t0 + 0.18))) * 10}px)`);
+    f.palavras.forEach((p, i) => {
+      const prox = f.palavras[i + 1] ? f.palavras[i + 1].t : p.t + 0.7;
+      cls(f.spans[i], 'dita', t >= prox);
+      cls(f.spans[i], 'agora', t >= p.t && t < prox);
+    });
+  });
+
+  const y = rolagem(t);
+  const perd = easeOut(prog(t, 8.0, 8.35)) * (1 - easeInOut(prog(t, T.some3d, T.some3d + 0.35)));
+  const pop = prog(t, T.popup, T.popup + 0.25) * (1 - prog(t, T.fecha, T.fecha + 0.3));
+  set($('janela'), 'filter', perd > 0.01 ? `blur(${(perd * 4).toFixed(2)}px) brightness(${1 - perd * 0.1})` : pop > 0.01 ? `brightness(${1 - pop * 0.06})` : 'none');
+  set($('pagina'), 'transform', `translateY(${-y}px)`);
+
+  // Barra expandida e minimapa
+  const nv = easeOut(prog(t, T.nav, T.nav + 0.45)) * (1 - easeInOut(prog(t, T.reduz + 0.15, T.reduz + 0.55)));
+  set($('nav'), 'clip-path', `inset(0 0 0 ${((1 - nv) * 100).toFixed(2)}%)`); set($('nav'), 'visibility', nv > 0 ? 'visible' : 'hidden');
+  set($('pagina'), 'right', `${nv * 120}px`);
+  const a = noMapa(y), b = noMapa(y + VISTA);
+  set($('slider'), 'top', `${a}px`); set($('slider'), 'height', `${b - a}px`);
+  const puxa = t > T.pega - 0.1 && t < T.solta + 0.1;
+  set($('slider'), 'background', puxa ? 'rgba(232,25,95,.25)' : 'rgba(33,150,243,.2)'); set($('slider'), 'borderColor', puxa ? '#e8195f' : 'rgba(33,150,243,.8)');
+  SEC.forEach(([id], i) => {
+    const onda = pulso(t, 19.99 + i * 0.09, 0.5) * 0.05 + (id === 'acoe' ? pulso(t, 40.1, 0.5) * 0.08 + pulso(t, T.acoes, 0.45) * 0.1 : 0);
+    set($('m-' + id), 'transform', `scaleX(${1 - onda})`);
+    set($('m-' + id), 'outline', id === 'acoe' && t > 40.1 && t < 43 ? '2px solid #e8195f' : '');
+  });
+  EVS.forEach((_, i) => set($('me' + i), 'outline', (i === 3 && t > 28.9 && t < 30.2) || (i === 9 && t > 33.6 && t < 37.6) ? '2px solid #e8195f' : ''));
+  set($('btReduzir'), 'background', t > 54.5 && t < 56 ? '#e8195f' : 'rgba(255,255,255,.2)');
+  set($('btReduzir'), 'transform', `scale(${1 + (pulso(t, 54.74, 0.5) + pulso(t, T.reduz, 0.35)) * 0.3})`);
+
+  // Mini painel: aparece aberto, esconde-se e volta
+  const ent = easeOut(prog(t, T.mini, T.mini + 0.4)), esc = easeInOut(prog(t, T.esconde, T.esconde + 0.4)) * (1 - easeInOut(prog(t, T.mostra, T.mostra + 0.4)));
+  set($('mini'), 'visibility', t >= T.mini ? 'visible' : 'hidden');
+  set($('mini'), 'clip-path', ent < 1 ? `inset(0 ${((1 - ent) * 100).toFixed(2)}% 0 0)` : 'none');
+  set($('mini'), 'transform', `translateX(${-184 * esc}px)`);
+  // A página abre espaço para o mini painel enquanto ele está aberto
+  if (t >= T.mini - 0.3) set($('pagina'), 'left', `${lerp(0, lerp(204, 22, esc), ent)}px`); else set($('pagina'), 'left', '0px');
+  [...$('mini').children].forEach((el, i) => {
+    const c = CM.find(([tc, it]) => it === i && t >= tc - 0.35 && t < tc + 0.75);
+    set(el, 'background', c ? (t >= c[0] ? '#fbd9e6' : 'rgba(226,230,234,.9)') : 'transparent');
+    set(el, 'color', c && t >= c[0] ? '#c4104f' : '#333');
+    set(el.firstElementChild, 'opacity', String(clamp(1 - esc * 4)));
+  });
+
+  // Destaque amarelo no destino
+  ids.forEach((id) => {
+    const d = ALVOS.find(([t0, x]) => x === id && t >= t0 && t < t0 + 2);
+    const s = d ? easeOut(prog(t, d[0], d[0] + 0.15)) * (1 - prog(t, d[0] + 1.5, d[0] + 2)) : 0;
+    set($(id), 'background', s > 0 ? `rgba(255,243,205,${s})` : ''); set($(id), 'outline', s > 0 ? `2px solid rgba(255,193,7,${s})` : '');
+  });
+  [...$('acoes').children].forEach((el, i) => {
+    const z = pulso(t, 44.2 + i * 0.09, 0.45) + (i === 1 ? pulso(t, 45.95, 0.6) : 0);
+    set(el, 'transform', `scale(${1 + z * 0.1})`); set(el, 'background', z > 0.05 ? '#eaf1fd' : '#fff');
+  });
+
+  // Popup
+  const pp = easeOut(pop);
+  set($('popup'), 'opacity', String(pp)); set($('popup'), 'transform', `scale(${0.9 + 0.1 * pp})`); set($('popup'), 'visibility', pp > 0 ? 'visible' : 'hidden');
+  const txt = 'mini painel', c = Math.round(prog(t, 12.6, 14.2) * txt.length);
+  html($('busca'), c ? txt.slice(0, c) : '<span style="color:#959baa">Buscar funcionalidades...</span>');
+  const x = easeOut(prog(t, T.clique, T.clique + 0.18));
+  $('chave').style.setProperty('--x', String(x));
+  set($('chave'), 'background', x > 0.5 ? '#18794e' : '#959baa');
+
+  if (window.desenhar3d) window.desenhar3d(t);
+}
+
+const pS = (y) => [MX, MY + (noMapa(y) + noMapa(y + VISTA)) / 2];
+iniciarReel({
+  duracao: 77.4,
+  legendas: [],
+  cursor: {
+    caminho: [
+      { t: 15.6, p: [300, 608] }, { t: T.clique - 0.1, p: [405, 575] }, { t: 18.6, p: [405, 575] },
+      { t: T.pega - 0.1, get p() { return pS(rolagem(agora)); } }, { t: T.solta, get p() { return pS(rolagem(agora)); } }, { t: 28.2, p: pS(0) },
+      { t: T.ev - 0.08, p: pE(3) }, { t: 32.8, p: pE(3) }, { t: T.clica - 0.08, p: pE(9) }, { t: 40.2, p: pE(9) },
+      { t: T.acoes - 0.1, p: pM('acoe') }, { t: 44.4, p: pM('acoe') }, { t: 45.8, p: [146, 452] }, { t: 48, p: [146, 452] },
+      { t: T.reduz - 0.15, p: [431, 365] }, { t: 56.3, p: [431, 365] }, { t: 57.4, p: [300, 560] }, { t: 58.9, p: [300, 560] }, { t: 59.85, p: [46, 500] }, { t: 61, p: [46, 500] },
+      ...CM.flatMap(([t, i]) => [{ t: t - 0.06, p: pI(i) }, { t: t + 0.25, p: pI(i) }]),
+    ],
+    cliques: [T.clique, T.ev, T.clica, T.acoes, T.reduz, ...CM.map((c) => c[0])],
+    visivel: [15.8, 73.2],
+  },
+  final: {
+    t: T.final,
+    nome: 'Mini painel de atalhos<br>do processo',
+    itens: ['Um mapa da página do processo', 'Clique e vá direto à seção', 'Salta para qualquer evento', 'Modo mini, que se oculta sozinho'],
+  },
+  desenhar,
+});
+</script>
+<script>
+// ── Bússola perdida (three.js): 1 unidade = 1 px no plano z = 0 ───
+const tresD = import('https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js').then(async (THREE) => {
+  await document.fonts.load('800 40px "Baloo 2"', 'NSLO?');
+  // Desenha fora da tela e copia para o canvas 2D: um canvas WebGL escondido antes do primeiro desenho
+  // perde o contexto no Chromium sem GPU do render.mjs.
+  const canvas = $('cena'), ctx = canvas.getContext('2d');
+  canvas.width = 540 * devicePixelRatio; canvas.height = 960 * devicePixelRatio;
+  const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+  r.setPixelRatio(devicePixelRatio); r.setSize(540, 960, false);
+  const cena = new THREE.Scene();
+  const cam = new THREE.PerspectiveCamera(30, 540 / 960, 100, 5000);
+  cam.position.z = 480 / Math.tan((15 * Math.PI) / 180);
+  cena.add(new THREE.AmbientLight(0xffffff, 1.6));
+  const luz = new THREE.DirectionalLight(0xffffff, 2.2);
+  luz.position.set(-260, 520, 800); cena.add(luz);
+  const fis = (cor, rg = 0.3) => new THREE.MeshPhysicalMaterial({ color: cor, roughness: rg, clearcoat: 1 });
+  const G = new THREE.Group(); cena.add(G);
+  const caixa = new THREE.Mesh(new THREE.CylinderGeometry(98, 98, 26, 96), fis(0x0d5a96)); caixa.rotation.x = Math.PI / 2; G.add(caixa);
+  const aro = new THREE.Mesh(new THREE.TorusGeometry(96, 11, 24, 96), fis(0xf2b705)); aro.position.z = 12; G.add(aro);
+  const c = document.createElement('canvas'); c.width = c.height = 720;
+  const x = c.getContext('2d'); x.translate(360, 360); x.fillStyle = '#fdfaf7'; x.beginPath(); x.arc(0, 0, 356, 0, 7); x.fill();
+  for (let i = 0; i < 48; i++) { x.save(); x.rotate((i * Math.PI) / 24); x.fillStyle = i % 12 ? '#b8b0c0' : '#221827'; x.fillRect(-3, -340, 6, i % 12 ? 20 : 34); x.restore(); }
+  x.font = '800 92px "Baloo 2"'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#221827';
+  [['N', 0, -250], ['S', 0, 262], ['L', 254, 8], ['O', -254, 8]].forEach(([s, a, b]) => x.fillText(s, a, b));
+  const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8;
+  const face = new THREE.Mesh(new THREE.CircleGeometry(88, 96), new THREE.MeshBasicMaterial({ map: tx })); face.position.z = 14; G.add(face);
+  const ag = new THREE.Group(); ag.position.z = 24; G.add(ag);
+  [[0xe8195f, 1], [0x8d8799, -1]].forEach(([cor, s]) => {
+    const sh = new THREE.Shape(); sh.moveTo(-13, 0); sh.lineTo(0, 72 * s); sh.lineTo(13, 0); sh.closePath();
+    const g = new THREE.ExtrudeGeometry(sh, { depth: 7, bevelEnabled: true, bevelSize: 1.5, bevelThickness: 1.5, bevelSegments: 2 });
+    ag.add(new THREE.Mesh(g, fis(cor)));
+  });
+  const pino = new THREE.Mesh(new THREE.SphereGeometry(10, 32, 24), fis(0xf2b705)); pino.position.z = 8; ag.add(pino);
+
+  window.desenhar3d = (t) => {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (t < 8.0 || t > T.some3d + 0.5) return;
+    const en = backOut(prog(t, 8.05, 8.5)), so = easeInOut(prog(t, T.some3d, T.some3d + 0.35)), u = t - 8;
+    G.position.set(238 - 270, 480 - 460, 0);
+    G.rotation.set(-0.35 + 0.12 * Math.sin(u * 2.1), 0.3 * Math.sin(u * 1.7), 0.06 * Math.sin(u * 3));
+    ag.rotation.z = u * 5 + Math.sin(u * 4.3) * 2.4 + Math.sin(u * 9.1) * 0.5;
+    G.scale.setScalar(Math.max(0.001, en * (1 - so) * (1 + pulso(t, 10.3, 0.45) * 0.1)));
+    r.render(cena, cam);
+    if (r.getContext().isContextLost()) throw new Error('Contexto WebGL perdido');
+    ctx.shadowColor = 'rgba(34, 24, 39, .32)'; ctx.shadowBlur = 22 * devicePixelRatio; ctx.shadowOffsetY = 12 * devicePixelRatio;
+    ctx.drawImage(r.domElement, 0, 0);
+  };
+}).catch((e) => console.warn('Sem three.js: elementos 3D omitidos.', e));
+window.pronto = Promise.all([window.pronto, tresD]);
+</script>
+</body>
+</html>
