@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Capa: Deu erro? (narrado)</title>
+<!--
+  Capa do reel (1080x1920), com o conteúdo centrado no recorte 4:5 do perfil do Instagram.
+  Gerada por: node reels/render.mjs deu-erro capa.png --capa
+-->
+<link rel="stylesheet" href="../base/reel.css">
+<style>
+.blob--a { width: 420px; height: 420px; left: -160px; top: 60px; opacity: .6; }
+.blob--b { width: 380px; height: 380px; right: -160px; top: 520px; bottom: auto; opacity: .6; }
+.conteudo { position: absolute; left: 40px; right: 40px; top: 230px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.kicker { padding: 4px 12px; border-radius: 999px; background: var(--pink); color: #fff; font-weight: 600; font-size: 14px; }
+h1 { margin-top: 12px; font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 46px; line-height: .98; letter-spacing: -.5px; }
+h1 em { font-style: normal; color: var(--pink); }
+.sub { margin-top: 12px; font-size: 18px; color: var(--ink-muted); }
+.lista { width: 400px; margin-top: 22px; padding: 10px 20px; border-radius: 14px; background: #fff; text-align: left; box-shadow: 0 1px 2px rgba(34,24,39,.05), 0 18px 40px -18px rgba(34,24,39,.35); }
+.lista div { display: flex; align-items: center; gap: 14px; padding: 9px 0; font-size: 19px; font-weight: 600; }
+.lista b { width: 34px; height: 34px; border-radius: 50%; background: var(--pink); color: #fff; display: grid; place-items: center; font-family: 'Baloo 2', sans-serif; font-size: 20px; flex: none; }
+.marca { margin-top: 26px; display: flex; align-items: center; gap: 12px; }
+.marca img { width: 64px; height: 64px; }
+.marca div { text-align: left; font-weight: 600; font-size: 16px; line-height: 1.3; }
+.marca span { display: block; font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: 20px; color: var(--pink); }
+</style>
+</head>
+<body>
+<div class="blob blob--a"></div>
+<div class="blob blob--b"></div>
+<div class="conteudo">
+  <span class="kicker">Usa extensões no navegador?</span>
+  <h1>Deu erro?<br><em>Teste antes</em><br>de abrir chamado</h1>
+  <p class="sub">É do sistema ou da extensão?</p>
+  <div class="lista">
+    <div><b>1</b>Desative todas as extensões</div>
+    <div><b>2</b>Refaça o procedimento</div>
+    <div><b>3</b>Reative: o eploc primeiro</div>
+  </div>
+  <div class="marca">
+    <img src="../../assets/eploc-logo-sem-texto-1000.png" alt="">
+    <div>eploc · grátis para Chrome e Edge<span>eploc.com.br</span></div>
+  </div>
+</div>
+<script>window.pronto = document.fonts.ready.then(() => Promise.all([...document.images].map((i) => i.decode().catch(() => {}))));</script>
+</body>
+</html>

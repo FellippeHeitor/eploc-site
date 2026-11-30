@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<!-- Sem a meta "eploc-script" de propósito: este reel não demonstra uma funcionalidade. -->
+<title>Reel: Deu erro? (narrado)</title>
+<!--
+  Reel vertical (1080x1920) narrado com um trecho da live de 24/11/2026 (audio.wav, não versionado;
+  render.mjs o usa como trilha): como saber se um erro é do sistema ou de uma extensão antes de abrir
+  chamado. O mesmo roteiro está em manual-src/contato.md. A linha do tempo segue a fala: FALA traz cada
+  palavra com o instante em que começa, e as legendas e a cena saem daí. Telas, extensões e horários fictícios.
+  Os elementos 3D são three.js (CDN, versão fixa); sem rede, o resto da cena funciona igual.
+-->
+<link rel="stylesheet" href="../base/reel.css">
+<style>
+canvas#cena { position: absolute; inset: 0; width: 540px; height: 960px; z-index: 20; pointer-events: none; }
+.fala { position: absolute; left: 33px; right: 96px; top: 150px; height: 140px; z-index: 30; }
+.kicker { display: inline-block; padding: 3px 10px; border-radius: 999px; background: var(--pink); color: #fff; font-weight: 600; font-size: 13px; letter-spacing: .3px; }
+.frase { position: absolute; left: 0; right: 0; top: 34px; font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 33px; line-height: 1.04; letter-spacing: -.3px; opacity: 0; }
+.frase span { white-space: nowrap; color: rgba(34, 24, 39, .24); }
+.frase span.dita { color: var(--ink); }
+.frase span.agora { color: var(--pink); }
+
+.janela { position: absolute; left: 28px; width: 420px; top: 296px; height: 328px; border-radius: 14px; overflow: hidden; opacity: 0;
+  background: #fff; box-shadow: 0 2px 4px rgba(34,24,39,.06), 0 24px 60px -20px rgba(34,24,39,.45); }
+.miolo { position: absolute; left: 16px; right: 16px; }
+svg.ic { fill: currentColor; flex: none; }
+
+/* Página do sistema */
+.sist { top: 72px; }
+.sist h1 { font-size: 17px; font-weight: 700; color: #2b2b2b; }
+.campo { margin-top: 10px; height: 34px; border: 1px solid #d7dce3; border-radius: 5px; display: flex; align-items: center; padding: 0 10px; font-size: 14px; color: #444; }
+.botao { display: inline-block; margin-top: 12px; padding: 8px 20px; border-radius: 5px; background: #0d5a96; color: #fff; font-size: 14px; font-weight: 600; }
+.erro { position: absolute; left: 26px; right: 26px; top: 206px; padding: 12px 14px; border-radius: 10px; display: flex; align-items: center; gap: 12px; background: #fdecec; border: 2px solid #d93838; color: #a31b1b; font-size: 15px; line-height: 1.25; }
+.erro b { display: block; font-size: 18px; }
+
+/* Chamado */
+.chamado { position: absolute; left: 66px; width: 344px; top: 380px; border-radius: 14px; background: #fff; z-index: 15; padding: 18px 20px 20px; opacity: 0;
+  box-shadow: 0 24px 60px -16px rgba(34,24,39,.6); transform-origin: 50% 60%; }
+.chamado .cab { display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 700; color: #1d2433; }
+.chamado .cab svg { color: #1f7ad1; }
+.chamado p { margin-top: 12px; padding: 10px 12px; border-radius: 8px; background: #f3f4f7; font-size: 15px; color: #444; }
+.chamado .env { margin-top: 12px; padding: 10px; border-radius: 8px; text-align: center; background: #1f7ad1; color: #fff; font-size: 16px; font-weight: 700; }
+.espere { position: absolute; left: 70px; width: 336px; top: 566px; z-index: 22; text-align: center; padding: 10px 0; border-radius: 999px; background: var(--pink); color: #fff;
+  font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 24px; line-height: 1.1; opacity: 0; box-shadow: 0 14px 30px -10px rgba(232,25,95,.7); }
+
+/* Extensões */
+.tit { top: 14px; display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 700; color: #1d2433; }
+.tit svg { color: #5b5670; }
+.lista { top: 54px; display: flex; flex-direction: column; gap: 9px; }
+.ext { height: 56px; border-radius: 10px; border: 2px solid #e3e0e8; display: flex; align-items: center; gap: 12px; padding: 0 14px; font-size: 17px; font-weight: 600; color: #1d2433; background: #fff; }
+.ext img, .ext > svg { width: 30px; height: 30px; }
+.ext .nm { flex: 1; }
+.ext em { margin-left: 12px; padding: 4px 10px; border-radius: 999px; background: var(--pink); color: #fff; font-style: normal; font-size: 13px; font-weight: 600; display: inline-block; opacity: 0; vertical-align: 1px; }
+.ext .ord { font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 20px; color: #6b5f73; opacity: 0; }
+#ord0 { color: #c4104f; }
+.ext .st { width: 24px; height: 24px; opacity: 0; }
+.chave { width: 46px; height: 26px; border-radius: 999px; position: relative; flex: none; }
+.chave::after { content: ""; position: absolute; top: 4px; left: calc(4px + 20px * var(--x, 0)); width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.2); }
+
+/* Relato */
+.relato { top: 60px; }
+.relato label { display: block; font-size: 14px; font-weight: 600; color: #5b5670; margin-bottom: 5px; }
+.relato .cx { border: 2px solid #dcd8e2; border-radius: 10px; padding: 10px 12px; font-size: 17px; line-height: 1.35; color: #1d2433; min-height: 96px; }
+.relato .env { margin-top: 12px; padding: 11px; border-radius: 10px; text-align: center; background: var(--pink); color: #fff; font-size: 17px; font-weight: 700; }
+.relato .ok { margin-top: 12px; display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 600; color: #18794e; opacity: 0; }
+
+/* Mesmo dia */
+.dia { top: 62px; }
+.dia .trilho { position: absolute; left: 19px; top: 22px; width: 4px; height: 104px; border-radius: 2px; background: #eceaf0; }
+.dia .trilho i { display: block; width: 100%; border-radius: 2px; background: var(--pink); }
+.passo { position: relative; display: flex; align-items: center; gap: 16px; height: 48px; margin-bottom: 56px; font-size: 20px; font-weight: 700; color: #1d2433; }
+.passo svg { width: 42px; height: 42px; background: #fff; border-radius: 50%; }
+.passo small { display: block; font-size: 15px; font-weight: 500; color: #6b5f73; }
+.mesmo { position: absolute; right: 0; top: 60px; padding: 7px 16px; border-radius: 999px; background: #fbd9e6; color: #c4104f; font-size: 16px; font-weight: 700; }
+.ressalva { top: 246px; padding: 13px 16px; border-radius: 12px; background: #fff6d8; border: 2px solid #e5b92e; color: #6b5200; font-size: 17px; font-weight: 600; text-align: center; }
+
+/* Cada erro no seu lugar */
+.dest { position: absolute; top: 152px; width: 182px; height: 150px; border-radius: 14px; border: 3px solid #dcd8e2; background: #f8f7fa; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; font-size: 15px; color: #5b5670; }
+.dest b { font-size: 19px; color: #1d2433; line-height: 1.15; }
+.dest img, .dest svg { width: 46px; height: 46px; }
+</style>
+</head>
+<body>
+<div class="blob blob--a"></div>
+<div class="blob blob--b"></div>
+<div class="legenda" id="legenda"></div>
+<div class="fala"><span class="kicker" id="kicker"></span><div id="frases"></div></div>
+
+<div class="janela" id="jSist">
+  <div class="nav-browser"><i></i><i></i><i></i><span>eproc</span></div>
+  <div class="navbar"><div class="burger"></div><div class="dot"></div><div class="perfil">SECRETARIA</div><div class="sp"></div><div class="dot"></div><div class="dot"></div></div>
+  <div class="miolo sist"><h1>Movimentar processo</h1><div class="campo">5001234-56.2026.8.00.0001</div><span class="botao" id="btConf">Confirmar</span></div>
+  <div class="erro" id="erro"><svg class="ic" width="34" viewBox="0 -960 960 960"><use href="#i-erro"/></svg><div><b>Algo deu errado</b>Não foi possível concluir.</div></div>
+</div>
+
+<div class="janela" id="jExt">
+  <div class="miolo tit"><svg class="ic" width="28" viewBox="0 -960 960 960"><use href="#i-ext"/></svg>Minhas extensões</div>
+  <div class="miolo lista" id="lista"></div>
+</div>
+
+<div class="janela" id="jRel">
+  <div class="miolo tit"><img src="../../icon32.png" width="28" alt="">Fale com o eploc</div>
+  <div class="miolo relato"><label>O que aconteceu?</label><div class="cx" id="rel"></div><div class="env" id="btEnv">Enviar relato</div><div class="ok" id="relOk"><svg class="ic" width="26" viewBox="0 -960 960 960"><use href="#i-ok"/></svg>Relato recebido</div></div>
+</div>
+
+<div class="janela" id="jDia">
+  <div class="miolo tit"><svg class="ic" width="28" viewBox="0 -960 960 960"><use href="#i-chat"/></svg>Já aconteceu assim</div>
+  <div class="miolo dia"><div class="trilho"><i id="trilho"></i></div>
+    <div class="passo" id="p1"><svg class="ic" viewBox="0 -960 960 960" style="color:#d93838"><use href="#i-erro"/></svg><div>Erro relatado<small>você me conta</small></div></div>
+    <div class="passo" id="p2"><svg class="ic" viewBox="0 -960 960 960" style="color:#18794e"><use href="#i-ok"/></svg><div>Versão nova, com a correção<small>eu publico</small></div></div>
+    <div class="mesmo" id="mesmo">mesmo dia</div>
+  </div>
+  <div class="miolo ressalva" id="ressalva"></div>
+</div>
+
+<div class="janela" id="jDest">
+  <div class="miolo tit" style="justify-content:center">Cada erro no lugar certo</div>
+  <div class="dest" id="dTi" style="left:18px"><svg class="ic" viewBox="0 -960 960 960" style="color:#1f7ad1"><use href="#i-ti"/></svg><b>TI do tribunal</b>erro do sistema</div>
+  <div class="dest" id="dEp" style="right:18px"><img src="../../assets/eploc-logo-sem-texto-1000.png" alt=""><b>eploc</b>erro da extensão</div>
+</div>
+
+<div class="chamado" id="chamado">
+  <div class="cab"><svg class="ic" width="30" viewBox="0 -960 960 960"><use href="#i-chamado"/></svg>Abrir chamado</div>
+  <p>TI do tribunal</p><div class="env" id="chEnv">Enviar</div>
+</div>
+<div class="espere" id="espere"></div>
+
+<svg width="0" height="0" style="position:absolute"><defs>
+<path id="i-ext" d="M191-120q-29 0-50-21t-21-51v-121q0-8 5-13t13-7q45-9 75.5-43t30.5-82q0-48-30-82.5T139-583q-8-2-13-7t-5-13v-126q0-30 20.5-50.5T192-800h136q7-49 44-82t87-33q49 0 86 33t45 82h139q30 0 50.5 20.5T800-729v147q38 18 60.5 49.5T883-458q0 43-22.5 75T800-334v142q0 30-20.5 51T729-120H191Z"/>
+<path id="i-chamado" d="M140-160q-25 0-42.5-17.5T80-220v-132q0-10 5.5-17.5T100-380q31-11 48.5-39.5T166-480q0-31-17.5-60T100-580q-9-3-14.5-10.5T80-608v-132q0-25 17.5-42.5T140-800h680q25 0 42.5 17.5T880-740v132q0 10-5.5 17.5T860-580q-31 11-48.5 40T794-480q0 32 17.5 60.5T860-380q9 3 14.5 10.5T880-352v132q0 25-17.5 42.5T820-160H140Zm340-123q12 0 21-9t9-21q0-12-9-21t-21-9q-12 0-21 9t-9 21q0 12 9 21t21 9Zm0-167q12 0 21-9t9-21q0-12-9-21t-21-9q-12 0-21 9t-9 21q0 12 9 21t21 9Zm0-167q12 0 21-9t9-21q0-12-9-21t-21-9q-12 0-21 9t-9 21q0 12 9 21t21 9Z"/>
+<path id="i-erro" d="M503.5-289.48q9.5-9.48 9.5-23.5t-9.48-23.52q-9.48-9.5-23.5-9.5t-23.52 9.48q-9.5 9.48-9.5 23.5t9.48 23.52q9.48 9.5 23.5 9.5t23.52-9.48Zm1-152.15q8.5-8.62 8.5-21.37v-193q0-12.75-8.68-21.38-8.67-8.62-21.5-8.62-12.82 0-21.32 8.62-8.5 8.63-8.5 21.38v193q0 12.75 8.68 21.37 8.67 8.63 21.5 8.63 12.82 0 21.32-8.63ZM480.27-80q-82.74 0-155.5-31.5Q252-143 197.5-197.5t-86-127.34Q80-397.68 80-480.5t31.5-155.66Q143-709 197.5-763t127.34-85.5Q397.68-880 480.5-880t155.66 31.5Q709-817 763-763t85.5 127Q880-563 880-480.27q0 82.74-31.5 155.5Q817-252 763-197.68q-54 54.31-127 86Q563-80 480.27-80Z"/>
+<path id="i-ok" d="m421-389-98-98q-9-9-22-9t-23 10q-9 9-9 22t9 22l122 123q9 9 21 9t21-9l239-239q10-10 10-23t-10-23q-10-9-23.5-8.5T635-603L421-389Zm59 309q-82 0-155-31.5t-127.5-86Q143-252 111.5-325T80-480q0-83 31.5-156t86-127Q252-817 325-848.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 82-31.5 155T763-197.5q-54 54.5-127 86T480-80Z"/>
+<path id="i-chat" d="M240-240 131-131q-14 14-32.5 6.34Q80-132.31 80-152v-668q0-24 18-42t42-18h680q24 0 42 18t18 42v520q0 24-18 42t-42 18H240Zm30-159h253q12.75 0 21.38-8.68 8.62-8.67 8.62-21.5 0-12.82-8.62-21.32-8.63-8.5-21.38-8.5H270q-12.75 0-21.37 8.68-8.63 8.67-8.63 21.5 0 12.82 8.63 21.32 8.62 8.5 21.37 8.5Zm0-130h420q12.75 0 21.38-8.68 8.62-8.67 8.62-21.5 0-12.82-8.62-21.32-8.63-8.5-21.38-8.5H270q-12.75 0-21.37 8.68-8.63 8.67-8.63 21.5 0 12.82 8.63 21.32 8.62 8.5 21.37 8.5Z"/>
+<path id="i-ti" d="M470-120q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h310v-304q0-123.69-87.32-209.84Q605.36-780 480-780q-125.36 0-212.68 86.16Q180-607.69 180-484v224q0 8.5-5.75 14.25T160-240q-33 0-56.5-23.5T80-320v-80q0-21 10.5-39.5T120-469l3-53q8-68 39.5-126t79-101q47.5-43 109-67T480-840q68 0 129 24t109 66.5Q766-707 797-649t40 126l3 52q19 9 29.5 27t10.5 38v92q0 20-10.5 38T840-249v69q0 24.75-17.62 42.37Q804.75-120 780-120H470ZM338.5-418.68q-8.5-8.67-8.5-21.5 0-12.82 8.68-21.32 8.67-8.5 21.5-8.5 12.82 0 21.32 8.68 8.5 8.67 8.5 21.5 0 12.82-8.68 21.32-8.67 8.5-21.5 8.5-12.82 0-21.32-8.68Zm240 0q-8.5-8.67-8.5-21.5 0-12.82 8.68-21.32 8.67-8.5 21.5-8.5 12.82 0 21.32 8.68 8.5 8.67 8.5 21.5 0 12.82-8.68 21.32-8.67 8.5-21.5 8.5-12.82 0-21.32-8.68ZM241-462q-7-106 64-182t177-76q87 0 151 57.5T711-519q-89-1-162.5-50T434.72-698Q419-618 367.5-555.5T241-462Z"/>
+</defs></svg>
+
+<canvas id="cena"></canvas>
+
+<script src="../base/reel.js"></script>
+<script>
+// ── Fala: cada linha é uma legenda; palavra@instante ─────────
+const FALA = `
+Caso@0.07 vocês@0.25 tenham@0.56 algum@0.95 problema@1.27 com@1.82 a@2.0 extensão,@2.1
+lembrem-se@2.75 sempre:@3.28 não@4.04 abra@4.2 um@4.46 chamado@4.8
+na@5.5 TI@5.66 do@5.9 tribunal@6.11 antes@6.75 de@7.32 confirmar@7.46
+se@8.12 aquele@8.28 erro@8.66 é@8.94 da@9.18 extensão.@9.3
+Se@10.42 você@10.45 tem@10.5 várias@10.58 extensões@10.96 ativadas,@11.55
+o@12.24 certo@12.36 é@12.75 desativa@12.9 todas@13.35 primeiro.@13.6
+Refaz@14.76 o@15.1 procedimento.@15.2
+Realmente@16.34 o@16.62 erro@16.7 aconteceu?@16.85 É@17.74 um@17.8 erro@17.86 do@18.02 sistema.@18.15
+Aí@18.85 você@18.91 abre@19.02 o@19.2 chamado.@19.26
+Se@20.06 não,@20.12 vai@20.28 reativando@20.4 de@20.98 novo@21.1 suas@21.4 extensões.@21.66
+Ativou@22.88 o@23.06 eploc,@23.12 aquele@23.4 erro@23.65 aconteceu?@23.88 É@25.07 comigo.@25.15
+Aí@25.95 você@26.0 me@26.06 manda@26.18 uma@26.58 mensagem,@26.85 faz@27.73 o@27.95 seu@28.05 relato@28.29 comigo,@28.78
+e@29.74 eu@29.78 vou@29.82 fazer@29.92 o@30.08 meu@30.14 possível@30.35
+para@30.72 corrigir@30.89 o@31.22 mais@31.3 rápido@31.46 que@31.74 eu@31.86 puder.@31.95
+Já@32.74 tivemos@32.8 casos@33.05 de@33.36 erros@33.5 que@33.8
+foram@33.95 relatados@34.2 no@34.75 mesmo@34.88 dia@35.15
+e@35.4 no@35.47 mesmo@35.55 dia@35.78 eu@35.92 já@36.0 liberei@36.1
+uma@36.42 versão@36.56 nova@36.85 com@37.6 aquela@37.68 correção.@37.85
+De@38.63 novo,@38.72 eu@38.95 não@39.05 faço@39.15 promessas,@39.35
+porque@39.88 não@40.23 dá@40.4 para@40.51 a@40.72 gente@40.8 cumprir@41.08 com@41.54 tanta@41.71 agilidade,@42.0
+mas@42.78 na@43.18 maioria@43.26 dos@43.55 casos,@43.7 chega@44.38 no@44.5 final@44.58 do@44.86 dia@44.97
+eu@45.2 consigo@45.33 às@45.65 vezes@45.74 identificar@45.98 o@46.4 problema@46.48 e@46.86 resolver,@46.94
+e@47.74 aí@47.78 a@47.86 gente@47.94 evita@48.22 acionar@48.93 a@49.5 equipe@49.76 do@50.05 tribunal@50.18
+com@51.1 uma@51.2 questão@51.36 que@51.6 não@51.75 é@51.92 realmente@52.1 da@52.49 alçada@52.6 deles.@52.95
+`.trim().split('\n').map((l) => l.split(' ').map((p) => { const [w, t] = p.split('@'); return { w, t: +t }; }));
+$('frases').innerHTML = FALA.map((f) => `<div class="frase">${f.map((p) => `<span>${p.w}</span>`).join(' ')}</div>`).join('');
+const FRASES = [...document.querySelectorAll('.frase')].map((el, i) => ({
+  el, spans: [...el.children], palavras: FALA[i],
+  t0: i === 0 ? -1 : FALA[i][0].t - 0.08,
+  t1: i + 1 < FALA.length ? FALA[i + 1][0].t - 0.08 : 53.6,
+}));
+const KICKERS = [[-1, 'Deu erro?'], [10.3, '1 · Desative todas'], [14.65, '2 · Refaça o procedimento'], [17.6, 'O erro continuou'], [19.95, '3 · Reative: eploc primeiro'], [25.0, 'É do eploc?'], [32.65, 'Já aconteceu'], [38.55, 'Sem promessas'], [47.65, 'Cada erro no lugar certo']];
+const T = { some3d: 3.6, chamado: 4.75, pare: 6.7, ext: 10.2, off: 12.95, sist2: 14.6, conf: 15.75, erro2: 16.6, cham2: 18.8, envia2: 19.35, ext2: 19.9, rel: 25.75, envia: 28.95, dia: 32.55, dest: 47.55, vaiTi: 49.8, volta: 51.75, final: 53.6 };
+
+// ── Extensões fictícias ──────────────────────────────────────
+const EXT = [['eploc', null], ['Extensão A', '#7a6ad8'], ['Extensão B', '#2a9d8f'], ['Extensão C', '#e08a1e']];
+$('lista').innerHTML = EXT.map(([n, c], i) => `<div class="ext" id="ext${i}">${c ? `<svg class="ic" viewBox="0 -960 960 960" style="color:${c}"><use href="#i-ext"/></svg>` : '<img src="../../assets/eploc-logo-sem-texto-1000.png" alt="">'}<span class="nm">${n}${c ? '' : '<em id="primeiro">comece por aqui</em>'}</span><span class="ord" id="ord${i}">${i + 1}ª</span><svg class="ic st" id="st${i}" viewBox="0 -960 960 960" style="color:${c ? '#18794e' : '#d93838'}"><use href="#i-${c ? 'ok' : 'erro'}"/></svg><div class="chave" id="ch${i}"></div></div>`).join('');
+const OFF = [12.98, 13.2, 13.42, 13.64], ON = 22.95; // só o eploc é reativado: com as outras desligadas, o erro é dele
+const ORDEM = [20.4, 21.1, 21.4, 21.66];
+
+const pulso = (t, t0, d = 0.4) => (t < t0 || t > t0 + d ? 0 : Math.sin(Math.pow((t - t0) / d, 0.6) * Math.PI));
+// Presença de uma cena: entra em a e sai em b
+const pres = (t, a, b) => easeOut(prog(t, a, a + 0.3)) * (1 - prog(t, b, b + 0.25));
+function mostra(id, v, t, a) {
+  const el = $(id);
+  set(el, 'opacity', String(v)); set(el, 'visibility', v > 0 ? 'visible' : 'hidden');
+  set(el, 'transform', `translateY(${(1 - easeOut(prog(t, a, a + 0.3))) * 16}px)`);
+}
+
+function desenhar(t) {
+  let k = KICKERS[0][1];
+  KICKERS.forEach(([t0, s]) => { if (t >= t0) k = s; });
+  html($('kicker'), k);
+  FRASES.forEach((f) => {
+    const on = t >= f.t0 && t < f.t1;
+    set(f.el, 'opacity', on ? '1' : '0');
+    if (!on) return;
+    set(f.el, 'transform', `translateY(${(1 - easeOut(prog(t, f.t0, f.t0 + 0.18))) * 10}px)`);
+    f.palavras.forEach((p, i) => {
+      const prox = f.palavras[i + 1] ? f.palavras[i + 1].t : p.t + 0.7;
+      cls(f.spans[i], 'dita', t >= prox);
+      cls(f.spans[i], 'agora', t >= p.t && t < prox);
+    });
+  });
+
+  // Sistema
+  const s1 = t < T.ext ? 1 - prog(t, T.ext, T.ext + 0.25) : 0;
+  mostra('jSist', t < T.sist2 ? Math.max(s1, 1 - prog(t, T.ext, T.ext + 0.25)) : pres(t, T.sist2, T.ext2), t, t < T.sist2 ? -1 : T.sist2);
+  const hook = 1 - easeInOut(prog(t, T.some3d, T.some3d + 0.35));
+  const pop1 = pres(t, T.chamado, T.ext), pop2 = pres(t, T.cham2, T.ext2);
+  const fundo = Math.max(hook, pop1 * 0.6, pop2 * 0.6);
+  set($('jSist'), 'filter', fundo > 0.01 ? `blur(${(fundo * 4).toFixed(2)}px) brightness(${1 - fundo * 0.12})` : 'none');
+  const e2 = t >= T.sist2;
+  const er = e2 ? backOut(prog(t, T.erro2, T.erro2 + 0.35)) : 1;
+  set($('erro'), 'opacity', e2 ? String(prog(t, T.erro2, T.erro2 + 0.15)) : '1');
+  set($('erro'), 'transform', `scale(${(0.85 + 0.15 * er) * (1 + pulso(t, 17.85, 0.5) * 0.03)})`);
+  set($('btConf'), 'transform', `scale(${1 - pulso(t, T.conf, 0.3) * 0.08})`);
+
+  // Chamado: primeiro é interrompido; depois, com o erro do sistema confirmado, é enviado
+  const pc = Math.max(pop1, pop2), barrado = easeOut(prog(t, T.pare, T.pare + 0.3)) * (t < T.ext2 - 3 ? 1 : 0);
+  set($('chamado'), 'opacity', String(pc)); set($('chamado'), 'visibility', pc > 0 ? 'visible' : 'hidden');
+  set($('chamado'), 'transform', `scale(${0.9 + 0.1 * pc}) rotate(${barrado * -2.5}deg)`);
+  set($('chamado'), 'filter', barrado > 0.01 ? `grayscale(${barrado}) brightness(${1 - barrado * 0.06})` : 'none');
+  const env2 = t >= T.envia2 && t < T.ext2 + 1;
+  html($('chEnv'), env2 ? 'Chamado enviado ✓' : 'Enviar');
+  set($('chEnv'), 'background', env2 ? '#18794e' : '#1f7ad1');
+  set($('chEnv'), 'transform', `scale(${1 + pulso(t, T.envia2, 0.4) * 0.05})`);
+  const es = backOut(prog(t, T.pare, T.pare + 0.35)) * (1 - prog(t, T.ext, T.ext + 0.2));
+  html($('espere'), t < 8.1 ? 'Antes, confirme' : 'É da extensão?');
+  set($('espere'), 'opacity', String(clamp(es)));
+  set($('espere'), 'transform', `scale(${(0.7 + 0.3 * es) * (1 + (pulso(t, 8.1, 0.4) + pulso(t, 9.3, 0.5)) * 0.07)})`);
+
+  // Extensões
+  const noExt2 = t >= T.sist2;
+  mostra('jExt', noExt2 ? pres(t, T.ext2, T.rel) : pres(t, T.ext, T.sist2), t, noExt2 ? T.ext2 : T.ext);
+  EXT.forEach((_, i) => {
+    const x = noExt2 ? (i === 0 ? easeOut(prog(t, ON, ON + 0.2)) : 0) : 1 - easeOut(prog(t, OFF[i], OFF[i] + 0.2));
+    $('ch' + i).style.setProperty('--x', String(x));
+    set($('ch' + i), 'background', x > 0.5 ? '#18794e' : '#959baa');
+    const st = noExt2 && i === 0 ? backOut(prog(t, 23.65, 23.95)) : 0;
+    set($('st' + i), 'opacity', String(clamp(st))); set($('st' + i), 'transform', `scale(${Math.max(0, st)})`);
+    // Ordem de reativação: o eploc é a 1ª
+    const or = noExt2 ? backOut(prog(t, ORDEM[i], ORDEM[i] + 0.3)) : 0;
+    set($('ord' + i), 'opacity', String(clamp(or))); set($('ord' + i), 'transform', `scale(${Math.max(0, or)})`);
+    const alvo = noExt2 && i === 0 && t >= ORDEM[0], ruim = noExt2 && i === 0 && t >= 23.75 && t < 25.05;
+    set($('ext' + i), 'borderColor', ruim ? '#d93838' : alvo ? '#e8195f' : '#e3e0e8');
+    set($('ext' + i), 'background', ruim ? '#fdecec' : alvo ? '#fdeaf1' : '#fff');
+    set($('ext' + i), 'opacity', noExt2 && i > 0 ? String(1 - 0.5 * easeInOut(prog(t, 22.5, 22.9))) : '1');
+    const z = i === 0 ? Math.max(pulso(t, ORDEM[0], 0.5), pulso(t, 23.65, 0.4), pulso(t, 25.07, 0.5)) : 0;
+    set($('ext' + i), 'transform', `scale(${1 + z * 0.02 + (t < 12 ? pulso(t, 10.58 + i * 0.14, 0.35) * 0.02 : 0)})`);
+  });
+  const pr = t >= T.ext2 ? easeOut(prog(t, 20.6, 20.9)) * (1 - prog(t, 23.5, 23.7)) : 0;
+  set($('primeiro'), 'opacity', String(pr)); set($('primeiro'), 'transform', `translateX(${(1 - pr) * -8}px)`);
+
+  // Relato
+  mostra('jRel', pres(t, T.rel, T.dia), t, T.rel);
+  const txt = 'Ao confirmar a movimentação, aparece “Algo deu errado” quando o eploc está ativo.';
+  const n = Math.round(prog(t, 26.2, 28.5) * txt.length);
+  html($('rel'), txt.slice(0, n) + (n < txt.length ? '<span style="color:#e8195f">|</span>' : ''));
+  set($('btEnv'), 'transform', `scale(${1 - pulso(t, T.envia, 0.3) * 0.05})`);
+  const ok = easeOut(prog(t, T.envia + 0.4, T.envia + 0.7));
+  set($('relOk'), 'opacity', String(ok)); set($('relOk'), 'transform', `translateY(${(1 - ok) * 8}px)`);
+
+  // Mesmo dia
+  mostra('jDia', pres(t, T.dia, T.dest), t, T.dia);
+  const p1 = easeOut(prog(t, 33.5, 33.9)), p2 = easeOut(prog(t, 36.5, 36.9));
+  set($('p1'), 'opacity', String(p1)); set($('p1'), 'transform', `translateX(${(1 - p1) * 16}px)`);
+  set($('p2'), 'opacity', String(p2)); set($('p2'), 'transform', `translateX(${(1 - p2) * 16}px)`);
+  set($('trilho'), 'height', `${easeInOut(prog(t, 34.2, 36.6)) * 104}px`);
+  const md = backOut(prog(t, 34.85, 35.2));
+  set($('mesmo'), 'opacity', String(clamp(md))); set($('mesmo'), 'transform', `scale(${(0.8 + 0.2 * md) * (1 + pulso(t, 35.55, 0.5) * 0.1)})`);
+  const rs = easeOut(prog(t, 39.05, 39.4));
+  html($('ressalva'), t < 43.15 ? 'Mas não é promessa de prazo' : t < 45.95 ? 'Na maioria dos casos, no fim do dia' : t < 46.9 ? 'Problema identificado' : 'Problema identificado e resolvido');
+  set($('ressalva'), 'opacity', String(rs));
+  set($('ressalva'), 'transform', `translateY(${(1 - rs) * 12}px) scale(${1 + (pulso(t, 39.35, 0.5) + pulso(t, 43.2, 0.4) + pulso(t, 46.94, 0.4)) * 0.025})`);
+
+  // Destinos
+  mostra('jDest', easeOut(prog(t, T.dest, T.dest + 0.3)), t, T.dest);
+  const noTi = t >= T.vaiTi && t < T.volta, noEp = t >= 52.5;
+  set($('dTi'), 'borderColor', noTi ? '#1f7ad1' : '#dcd8e2'); set($('dTi'), 'transform', `scale(${1 + pulso(t, 50.18, 0.5) * 0.04})`);
+  set($('dTi'), 'opacity', noEp ? '.55' : '1');
+  set($('dEp'), 'borderColor', noEp ? '#e8195f' : '#dcd8e2'); set($('dEp'), 'background', noEp ? '#fdeaf1' : '#f8f7fa');
+  set($('dEp'), 'transform', `scale(${1 + pulso(t, 52.6, 0.5) * 0.05})`);
+
+  if (window.desenhar3d) window.desenhar3d(t);
+}
+
+iniciarReel({
+  duracao: 57.5,
+  legendas: [],
+  cursor: {
+    caminho: [
+      { t: 14.7, p: [300, 590] },
+      { t: T.conf - 0.05, p: [98, 466] }, { t: 18.0, p: [98, 466] },
+      { t: T.envia2 - 0.05, p: [240, 512] }, { t: 19.8, p: [240, 512] },
+      { t: ON - 0.05, p: [394, 380] }, { t: 24.4, p: [394, 380] },
+      { t: 27.6, p: [394, 380] }, { t: T.envia - 0.05, p: [238, 506] }, { t: 30, p: [238, 506] },
+    ],
+    cliques: [T.conf, T.envia2, ON, T.envia],
+    visivel: [14.9, 30.2],
+  },
+  final: {
+    t: T.final,
+    nome: 'Deu erro?<br>Teste antes do chamado',
+    itens: ['Desative todas as extensões', 'Refaça o procedimento', 'Reative uma a uma, eploc primeiro', 'Foi o eploc? Me mande o relato'],
+  },
+  desenhar,
+});
+// Cursor escondido enquanto se digita o relato
+{
+  const base = window.renderFrame;
+  window.renderFrame = (t) => {
+    base(t);
+    const some = Math.min(prog(t, 24.6, 25.0), 1 - prog(t, 27.6, 27.9));
+    if (some > 0) { const c = $('cursor'); c.style.opacity = String((+c.style.opacity) * (1 - some)); }
+  };
+}
+</script>
+<script>
+// ── Peças que se chocam no gancho e a bola do "erro" no fim (three.js): 1 unidade = 1 px no plano z = 0 ───
+const tresD = import('https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js').then(async (THREE) => {
+  // Desenha fora da tela e copia para o canvas 2D: um canvas WebGL escondido antes do primeiro desenho
+  // perde o contexto no Chromium sem GPU do render.mjs.
+  await document.fonts.load('800 40px "Baloo 2"', '!');
+  const canvas = $('cena'), ctx = canvas.getContext('2d');
+  canvas.width = 540 * devicePixelRatio; canvas.height = 960 * devicePixelRatio;
+  const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+  r.setPixelRatio(devicePixelRatio); r.setSize(540, 960, false);
+  const cena = new THREE.Scene();
+  const cam = new THREE.PerspectiveCamera(30, 540 / 960, 100, 5000);
+  cam.position.z = 480 / Math.tan((15 * Math.PI) / 180);
+  cena.add(new THREE.AmbientLight(0xffffff, 1.5));
+  const luz = new THREE.DirectionalLight(0xffffff, 2.2);
+  luz.position.set(-260, 520, 800); cena.add(luz);
+  const px = (x, y) => [x - 270, 480 - y];
+  // Peça de quebra-cabeça: lado L, pino em cima e à direita, encaixe embaixo e à esquerda
+  function peca(cor) {
+    const L = 46, P = 15, s = new THREE.Shape();
+    s.moveTo(-L, -L); s.lineTo(-P, -L); s.absarc(0, -L, P, Math.PI, 0, true); s.lineTo(L, -L);
+    s.lineTo(L, -P); s.absarc(L, 0, P, -Math.PI / 2, Math.PI / 2, false); s.lineTo(L, L);
+    s.lineTo(P, L); s.absarc(0, L, P, 0, Math.PI, false); s.lineTo(-L, L);
+    s.lineTo(-L, P); s.absarc(-L, 0, P, Math.PI / 2, -Math.PI / 2, true); s.lineTo(-L, -L);
+    const g = new THREE.ExtrudeGeometry(s, { depth: 26, bevelEnabled: true, bevelSize: 4, bevelThickness: 4, bevelSegments: 4, curveSegments: 20 });
+    g.translate(0, 0, -13);
+    const m = new THREE.Mesh(g, new THREE.MeshPhysicalMaterial({ color: cor, roughness: 0.3, clearcoat: 0.8 })); cena.add(m);
+    return m;
+  }
+  const COR = [0x7a6ad8, 0x2a9d8f, 0xe08a1e, 0xe8195f].map((c) => new THREE.Color(c)), VERM = new THREE.Color(0xd93838);
+  const pecas = COR.map((c) => peca(c));
+  const LUGAR = [[148, 400], [326, 400], [148, 532], [326, 532]];
+  // Bola do erro, com "!" na frente
+  function exclama(R) {
+    const g = new THREE.Group();
+    g.add(new THREE.Mesh(new THREE.SphereGeometry(R, 48, 32), new THREE.MeshPhysicalMaterial({ color: 0xd93838, roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.1 })));
+    const c = document.createElement('canvas'); c.width = c.height = 256;
+    const x = c.getContext('2d'); x.font = '800 210px "Baloo 2"'; x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('!', 128, 140);
+    const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace;
+    const f = new THREE.Mesh(new THREE.PlaneGeometry(R * 1.5, R * 1.5), new THREE.MeshBasicMaterial({ map: tx, transparent: true, depthTest: false }));
+    f.position.z = R; f.renderOrder = 2; g.add(f); cena.add(g);
+    return g;
+  }
+  const alerta = exclama(46), bola = exclama(28);
+
+  window.desenhar3d = (t) => {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const gancho = t < T.some3d + 0.4, fim = t > T.dest && t < T.final + 0.5;
+    if (!gancho && !fim) return;
+    const sai = easeInOut(prog(t, T.some3d, T.some3d + 0.35));
+    const junta = easeInOut(prog(t, 0.3, 1.25)), bate = pulso(t, 1.25, 0.5);
+    pecas.forEach((m, i) => {
+      m.visible = gancho && sai < 1;
+      if (!m.visible) return;
+      const longe = 1.16 - 0.4 * junta + bate * 0.2;
+      const [x, y] = px(237 + (LUGAR[i][0] - 237) * longe, 466 + (LUGAR[i][1] - 466) * longe);
+      const tr = t > 1.25 ? Math.sin(t * 46 + i * 2) * 3 * (1 - prog(t, 1.25, 2.3)) : 0;
+      m.position.set(x + tr, y, 0);
+      m.rotation.set(0.25 * Math.sin(t * 1.3 + i), 0.3 * Math.sin(t * 1.1 + i * 1.7), 0.08 * Math.sin(t * 1.6 + i * 2) + bate * (i % 2 ? -0.3 : 0.3));
+      m.material.color.copy(COR[i]);
+      m.scale.setScalar(Math.max(0.001, 1 - sai));
+    });
+    alerta.visible = gancho && sai < 1 && t > 1.2;
+    if (alerta.visible) {
+      const en = backOut(prog(t, 1.25, 1.65));
+      const [x, y] = px(237, 466);
+      alerta.position.set(x, y, 120); alerta.rotation.set(0, 0.25 * Math.sin(t * 2.4), 0.1 * Math.sin(t * 3));
+      alerta.scale.setScalar(Math.max(0.001, en * (1 - sai) * (1 + pulso(t, 2.1, 0.4) * 0.12)));
+    }
+    bola.visible = fim;
+    if (fim) {
+      const en = backOut(prog(t, T.dest + 0.3, T.dest + 0.75));
+      const a = easeInOut(prog(t, T.vaiTi, T.vaiTi + 0.6)), b = easeInOut(prog(t, T.volta, T.volta + 0.85));
+      // meio → porta da TI → eploc
+      const x0 = lerp(238, 137, a), x1 = lerp(x0, 339, b);
+      const arco = Math.sin(b * Math.PI) * 34, y0 = 386 + Math.sin(t * 2.2) * 3 * (1 - a) + a * 24;
+      const [x, y] = px(x1, y0 - arco);
+      bola.position.set(x, y, 60);
+      bola.rotation.set(0, 0, (x1 - 238) / -120 * (b > 0 && b < 1 ? 1 : 0.15));
+      bola.scale.setScalar(Math.max(0.001, en * (1 - prog(t, T.final, T.final + 0.3))));
+    }
+    r.render(cena, cam);
+    if (r.getContext().isContextLost()) throw new Error('Contexto WebGL perdido');
+    ctx.shadowColor = 'rgba(34, 24, 39, .32)'; ctx.shadowBlur = 22 * devicePixelRatio; ctx.shadowOffsetY = 12 * devicePixelRatio;
+    ctx.drawImage(r.domElement, 0, 0);
+  };
+}).catch((e) => console.warn('Sem three.js: elementos 3D omitidos.', e));
+window.pronto = Promise.all([window.pronto, tresD]);
+</script>
+</body>
+</html>
