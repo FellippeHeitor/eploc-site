@@ -10,7 +10,7 @@
 // Uso: node scripts/fetch-users.mjs   (roda todo dia no GitHub Actions —
 // ver .github/workflows/users.yml)
 
-import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, appendFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
@@ -71,12 +71,17 @@ function findRating(html) {
 const rating = findRating(html);
 if (!rating) console.log('::warning::Nota/avaliações do eploc não encontradas na Web Store; mantidas as anteriores.');
 
+let previous = null;
+try {
+    previous = JSON.parse(await readFile(dataFile, 'utf8'));
+} catch {}
+
 const found = findUsers(html);
 // Número oculto pela própria Web Store: não é falha do script. Mantém o último
-// valor e avisa no log do Actions, sem marcar o job como falho todo dia.
+// número e avisa no log do Actions, sem marcar o job como falho todo dia. A nota
+// e as avaliações continuam sendo atualizadas.
 if (found === HIDDEN) {
-    console.log('::warning::A Web Store não está mostrando o número de usuários do eploc. _data/webstore.json não foi alterado.');
-    process.exit(0);
+    console.log('::warning::A Web Store não está mostrando o número de usuários do eploc; mantido o anterior.');
 }
 // A Web Store manda para /detail/empty-title/ quando o item não está disponível
 // na região de quem pede (o runner do Actions fica nos EUA); o gl=BR acima tenta
@@ -91,34 +96,39 @@ if (!found) {
     console.error(html.slice(0, 1500));
     throw new Error('Número de usuários não encontrado na página da Web Store');
 }
-const total = Number(found.replace(/\D/g, ''));
-if (!Number.isFinite(total) || total <= 0) throw new Error(`Número inválido: ${found}`);
 
-const step = total < 10000 ? 100 : 1000;
-const rounded = Math.floor(total / step) * step;
+let total = null;
+let rounded = previous?.total;
+if (found !== HIDDEN) {
+    total = Number(found.replace(/\D/g, ''));
+    if (!Number.isFinite(total) || total <= 0) throw new Error(`Número inválido: ${found}`);
 
-let previous = null;
-try {
-    previous = JSON.parse(await readFile(dataFile, 'utf8'));
-} catch {}
+    const step = total < 10000 ? 100 : 1000;
+    rounded = Math.floor(total / step) * step;
 
-// Uma queda brusca provavelmente é erro de leitura, não perda real de usuários
-if (previous?.total && rounded < previous.total / 2) {
-    throw new Error(`Queda suspeita: ${previous.total} → ${rounded}. Arquivo não alterado.`);
+    // Uma queda brusca provavelmente é erro de leitura, não perda real de usuários
+    if (previous?.total && rounded < previous.total / 2) {
+        throw new Error(`Queda suspeita: ${previous.total} → ${rounded}. Arquivo não alterado.`);
+    }
 }
 
 const data = {
     total: rounded,
-    usuarios: rounded.toLocaleString('pt-BR'),
+    usuarios: rounded?.toLocaleString('pt-BR'),
     nota_valor: rating?.nota_valor ?? previous?.nota_valor,
     nota: rating?.nota ?? previous?.nota,
     avaliacoes: rating?.avaliacoes ?? previous?.avaliacoes,
 };
 
 if (JSON.stringify(previous) === JSON.stringify(data)) {
-    console.log(`Sem mudança: ${data.usuarios}, nota ${data.nota} (${data.avaliacoes}) (Web Store: ${total}).`);
+    console.log(`Sem mudança: ${data.usuarios}, nota ${data.nota} (${data.avaliacoes}) (Web Store: ${total ?? 'oculto'}).`);
 } else {
     await mkdir(path.dirname(dataFile), { recursive: true });
     await writeFile(dataFile, JSON.stringify(data, null, 2) + '\n');
-    console.log(`Atualizado: ${previous?.usuarios ?? '—'} → ${data.usuarios}, nota ${previous?.nota ?? '—'} (${previous?.avaliacoes ?? '—'}) → ${data.nota} (${data.avaliacoes}) (Web Store: ${total}).`);
+    console.log(`Atualizado: ${previous?.usuarios ?? '—'} → ${data.usuarios}, nota ${previous?.nota ?? '—'} (${previous?.avaliacoes ?? '—'}) → ${data.nota} (${data.avaliacoes}) (Web Store: ${total ?? 'oculto'}).`);
+}
+
+// Avaliações novas: o workflow usa estas saídas para abrir a issue de aviso
+if (process.env.GITHUB_OUTPUT && previous?.avaliacoes && data.avaliacoes > previous.avaliacoes) {
+    await appendFile(process.env.GITHUB_OUTPUT, `antes=${previous.avaliacoes}\nagora=${data.avaliacoes}\n`);
 }

@@ -39,7 +39,9 @@ A faixa de confiança traz a credencial e números ("Mais de 1.000 usuários"). 
 à mão: vem de `{{ site.data.webstore.usuarios }}` (`_data/webstore.json`), que
 `scripts/fetch-users.mjs` lê da página da Web Store (não há API pública) e arredonda para baixo
 (centenas abaixo de 10.000, milhares acima). Roda todo dia no GitHub Actions
-(`.github/workflows/users.yml`), que commita quando o valor muda — dê `git pull` antes de commitar. `#depoimentos` só traz
+(`.github/workflows/users.yml`), que commita quando o valor muda — dê `git pull` antes de commitar. Quando o número de
+avaliações aumenta, o workflow abre uma issue com o rótulo `depoimentos` (ou comenta na que estiver aberta);
+os depoimentos em si são escolhidos e copiados à mão. `#depoimentos` só traz
 depoimentos reais, com autorização (nome e sobrenome, cidade, sem cargo) — nunca invente. Avaliações
 públicas da Chrome Web Store também entram, copiadas literalmente, com o nome exibido lá (só quem tem
 nome e sobrenome) e a legenda "Avaliação na Chrome Web Store", no lugar da cidade. Com número ímpar de cards, o último
