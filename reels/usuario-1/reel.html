@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<!-- Sem a meta "eploc-script" de propósito: este reel não demonstra uma funcionalidade. -->
+<title>Reel: Usuário número um (narrado)</title>
+<!--
+  Reel vertical (1080x1920) narrado com dois trechos da live de 24/11/2026 (audio.wav, não versionado;
+  render.mjs o usa como trilha): de onde vêm as ideias do eploc. As legendas e a cena seguem a fala (FALA).
+  A foto (foto.png, não versionada) fica no canto, com um anel que pulsa com o volume da voz (VOZ), e os
+  balões (BALOES) saem dela nas frases de efeito.
+  Os elementos 3D são three.js (CDN, versão fixa); sem rede, o resto da cena funciona igual.
+-->
+<link rel="stylesheet" href="../base/reel.css">
+<style>
+canvas#cena { position: absolute; inset: 0; width: 540px; height: 960px; z-index: 20; pointer-events: none; }
+.fala { position: absolute; left: 33px; right: 96px; top: 150px; height: 140px; z-index: 30; }
+.kicker { display: inline-block; padding: 3px 10px; border-radius: 999px; background: var(--pink); color: #fff; font-weight: 600; font-size: 13px; letter-spacing: .3px; }
+.frase { position: absolute; left: 0; right: 0; top: 34px; font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 33px; line-height: 1.04; letter-spacing: -.3px; opacity: 0; }
+.frase span { white-space: nowrap; color: rgba(34, 24, 39, .24); }
+.frase span.dita { color: var(--ink); }
+.frase span.agora { color: var(--pink); }
+
+/* Foto no canto: o olhar aponta para a cena */
+.autor { position: absolute; left: 328px; top: 506px; width: 114px; height: 114px; z-index: 12; }
+.autor i { position: absolute; inset: 0; border-radius: 50%; }
+.autor .onda2 { background: rgba(232, 25, 95, .14); }
+.autor .onda1 { background: rgba(232, 25, 95, .28); }
+.autor img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; border: 5px solid var(--pink); background: #fff; object-fit: cover; }
+.fl { position: absolute; right: 224px; top: 544px; z-index: 13; padding: 11px 18px; border-radius: 18px; background: var(--pink); color: #fff; font-size: 18.5px; line-height: 1.2; font-weight: 700; white-space: nowrap;
+  box-shadow: 0 14px 28px -12px rgba(232,25,95,.65); transform-origin: 100% 60%; opacity: 0; }
+.fl::after { content: ""; position: absolute; right: -11px; top: 50%; margin-top: -9px; border-left: 13px solid var(--pink); border-top: 9px solid transparent; border-bottom: 9px solid transparent; }
+.ident { position: absolute; right: 224px; top: 584px; text-align: right; z-index: 12; font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 20px; line-height: 1; white-space: nowrap; }
+.ident small { display: block; margin-top: 2px; font-family: 'IBM Plex Sans', sans-serif; font-weight: 500; font-size: 15px; line-height: 1.1; color: var(--ink-muted); }
+
+.cena { position: absolute; left: 33px; width: 411px; top: 304px; height: 182px; visibility: hidden; }
+.cena > * { position: absolute; }
+.dias { left: 0; right: 0; top: 56px; display: flex; justify-content: center; gap: 10px; }
+.dias div { width: 70px; height: 66px; border-radius: 12px; background: #fff; box-shadow: 0 10px 24px -12px rgba(34,24,39,.4); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 16px; font-weight: 700; }
+.dias i { width: 26px; height: 26px; border-radius: 50%; background: #18794e; display: grid; place-items: center; }
+.dias i::after { content: ""; width: 11px; height: 6px; border-left: 3px solid #fff; border-bottom: 3px solid #fff; transform: translateY(-2px) rotate(-45deg); }
+.chips { left: 0; right: 0; top: 4px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; }
+.chips div { height: 37px; border-radius: 10px; background: #fff; box-shadow: 0 8px 20px -10px rgba(34,24,39,.4); display: flex; align-items: center; gap: 9px; padding: 0 12px; font-size: 15.5px; font-weight: 600; white-space: nowrap; }
+.chips img { width: 22px; height: 22px; }
+.nota { left: 30px; width: 351px; height: 48px; border-radius: 12px; background: #fff6d8; border: 2px solid #e5b92e; display: flex; align-items: center; justify-content: center; font-size: 19px; font-weight: 600; color: #5d4700; }
+.nota b { color: #d93838; margin-right: 10px; font-family: 'Baloo 2', sans-serif; font-size: 24px; }
+.balao { padding: 10px 16px; font-size: 18px; font-weight: 600; border-radius: 16px; box-shadow: 0 10px 24px -12px rgba(34,24,39,.4); max-width: 320px; }
+.balao small { display: block; font-size: 13.5px; font-weight: 600; opacity: .75; }
+.func { left: 20px; right: 20px; top: 44px; height: 84px; border-radius: 16px; background: #fff; box-shadow: 0 18px 40px -18px rgba(34,24,39,.45); display: flex; align-items: center; gap: 14px; padding: 0 20px; font-size: 20px; font-weight: 700; }
+.func img { width: 44px; height: 44px; }
+.func span { flex: 1; }
+.chave { width: 58px; height: 32px; border-radius: 999px; position: relative; flex: none; }
+.chave::after { content: ""; position: absolute; top: 5px; left: calc(5px + 26px * var(--x, 0)); width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.2); }
+.cli { width: 54px; height: 54px; top: 30px; border-radius: 50%; background: #fff; border: 3px solid #dcd8e2; display: grid; place-items: center; box-shadow: 0 10px 24px -12px rgba(34,24,39,.4); }
+.cli svg { width: 28px; height: 28px; }
+.conta { left: 0; right: 0; top: 108px; text-align: center; font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 40px; line-height: 1.1; }
+.conta em { font-style: normal; color: var(--pink); }
+</style>
+</head>
+<body>
+<div class="blob blob--a"></div>
+<div class="blob blob--b"></div>
+<div class="legenda" id="legenda"></div>
+<div class="fala"><span class="kicker" id="kicker"></span><div id="frases"></div></div>
+
+<div class="autor"><i class="onda2" id="onda2"></i><i class="onda1" id="onda1"></i><img src="foto.png" alt=""></div>
+<div class="ident">Fellippe Heitor,<small>desenvolvedor do eploc</small></div>
+<div class="fl" id="fl"></div>
+
+<div class="cena" id="c1"><div class="dias" id="dias"></div></div>
+<div class="cena" id="c2"><div class="chips" id="chips"></div></div>
+<div class="cena" id="c3"><div class="nota" id="n0" style="top:6px"><b>!</b>Uma necessidade minha</div><div class="nota" id="n1" style="top:66px"><b>!</b>Algo que incomodava</div><div class="nota" id="n2" style="top:126px"><b>!</b>Algo que fazia falta</div></div>
+<div class="cena" id="c4"><div class="balao" id="b1" style="left:8px;top:54px;background:#fff"><small>Colega</small>Tem como ter isso no eploc?</div></div>
+<div class="cena" id="c5"><div class="func" id="func"><img src="../../assets/eploc-logo-sem-texto-1000.png" alt=""><span>Nova funcionalidade</span><div class="chave" id="chave"></div></div></div>
+<div class="cena" id="c7"><div id="clis"></div><div class="conta" id="conta"></div></div>
+
+<canvas id="cena"></canvas>
+
+<script src="../base/reel.js"></script>
+<script>
+// ── Fala: cada linha é uma legenda; palavra@instante ─────────
+const FALA = `
+Eu@0.08 sou@0.23 o@0.5 primeiro@1.0 usuário@1.62 da@2.18 extensão,@2.26
+usuário@2.75 número@3.06 um,@3.37 porque@3.74 eu@3.91 estou@4.03 na@4.27 secretaria@4.37 todos@4.91 os@5.15 dias.@5.25
+Todas@6.2 as@6.4 funcionalidades@6.5 que@7.22 foram@7.43 criadas,@7.79
+que@8.64 passaram@8.95 a@9.52 integrar@9.64 a@10.21 extensão@10.29 eploc,@10.98
+ou@11.92 elas@11.98 surgiram@12.05 porque@12.51 era@12.9 uma@13.08 necessidade@13.27 pessoal@13.97 minha,@14.42
+algo@15.08 que@15.22 me@15.43 incomodava,@15.57 alguma@16.78 coisa@17.0 que@17.34 eu@17.58 sentia@17.75 falta,@18.22
+e@19.08 às@19.16 vezes@19.22 é@19.51 alguma@19.61 coisa@20.25 que@20.6 algum@21.11 colega@21.75
+me@22.34 propôs@22.62 de@23.36 funcionalidade,@23.52
+e@24.68 eu@24.95 falei:@25.0 isso@25.22 dá@25.55 para@25.7 implementar.@25.77
+E@26.9 a@26.98 funcionalidade,@27.04 então,@27.48 passou@27.92 a@28.15 existir@28.2 na@28.56 extensão.@28.66
+A@29.85 ideia@29.95 do@30.33 eploc@30.49 não@30.89 é@31.13 substituir@31.21 nada@32.07 nativo,@32.58
+é@33.54 só@33.62 mesmo@33.78 melhorar@34.56 algumas@35.4 coisas@35.9
+que@36.38 o@36.66 eproc@36.75 oferece@37.3 para@37.84 a@38.13 gente@38.16 fazer,@38.35
+mas@38.94 que@39.02 às@39.18 vezes@39.29 a@39.58 gente@39.63 gasta@39.96 cinco@40.2 cliques@40.49
+e@40.99 a@41.02 gente@41.08 poderia@41.25 fazer@41.61 com@41.81 um@41.95 clique.@42.04
+`.trim().split('\n').map((l) => l.split(' ').map((p) => { const [w, t] = p.split('@'); return { w, t: +t }; }));
+$('frases').innerHTML = FALA.map((f) => `<div class="frase">${f.map((p) => `<span>${p.w}</span>`).join(' ')}</div>`).join('');
+const FRASES = [...document.querySelectorAll('.frase')].map((el, i) => ({
+  el, spans: [...el.children], palavras: FALA[i],
+  t0: i === 0 ? -1 : FALA[i][0].t - 0.08,
+  t1: i + 1 < FALA.length ? FALA[i + 1][0].t - 0.08 : 42.8,
+}));
+const KICKERS = [[-1, 'Quem faz o eploc'], [6.1, 'De onde vêm as ideias'], [19.0, 'Ideia de colega'], [26.8, 'Virou função'], [29.78, 'Soma ao eproc'], [38.86, 'Menos cliques']];
+// Volume da voz, 20 por segundo, de 0 a 9
+const VOZ = '0389823339999640000055157899789699853787665425410221112332666636566765432002107501756224254066467405334443224566411000000000668385742333345455776311021100697655203666564411040000076651116575566441464547630047665300022024311332027773000000099994774425454457644200310167685465632211631007622165633334320698830277779866244476376782540000018777555007431017987533552355000676730310000001696744785566855665002778897365100001776543287754596431766766654874200048327610799862211112451024212444456655652200000488503745202224660554254433256410000001587213511546487431252074222776534323335301541132000000000004554677567386300477820023354444322343533026644546656574442024278423000000042225556774451466667667657747665420006836666210479764511002566860046881016660045565110254232110363279510000361055643984454532277311211574513782110000284530454504442036554016720110';
+const voz = (t) => { const x = clamp(t * 20, 0, VOZ.length - 1.001), i = Math.floor(x); return lerp(+VOZ[i], +VOZ[i + 1], x - i) / 9; };
+// Balões da foto: [entra, sai, texto]
+const BALOES = [
+  [3.0, 5.9, 'Usuário número 1!'],
+  [13.2, 15.2, 'Necessidade minha'], [15.5, 18.9, 'Isso me incomodava!'], [25.15, 29.6, 'Isso dá para implementar!'],
+  [31.15, 33.35, 'Não substitui nada nativo'], [34.5, 38.6, 'Só melhora algumas coisas'], [41.9, 99, 'Com um clique!'],
+];
+$('dias').innerHTML = ['seg', 'ter', 'qua', 'qui', 'sex'].map((d, i) => `<div id="d${i}">${d}<i id="dk${i}"></i></div>`).join('');
+$('chips').innerHTML = ['Painel fixo', 'Marca-texto', 'Pastas', 'Agrupar eventos', 'Link para evento', 'Ações favoritas', 'Número no menu', 'Favoritos no menu'].map((n, i) => `<div id="ch${i}"><img src="../../icon32.png" alt="">${n}</div>`).join('');
+const MAO = '<svg viewBox="0 0 24 24"><path d="M5 2.5v17.2l4.3-4.1 2.9 6.6 3-1.3-2.9-6.5h6z" fill="#e8195f" stroke="#fff" stroke-width="1" stroke-linejoin="round"/></svg>';
+$('clis').innerHTML = [0, 1, 2, 3, 4].map((i) => `<div class="cli" id="k${i}" style="position:absolute;left:${36 + i * 71}px">${MAO}</div>`).join('');
+
+const pulso = (t, t0, d = 0.4) => (t < t0 || t > t0 + d ? 0 : Math.sin(Math.pow((t - t0) / d, 0.6) * Math.PI));
+const T = { junta: 34.5, final: 42.75 };
+function cena(id, t, a, b) {
+  const v = easeOut(prog(t, a, a + 0.25)) * (1 - prog(t, b - 0.2, b));
+  set($(id), 'visibility', v > 0 ? 'visible' : 'hidden'); set($(id), 'opacity', String(v));
+}
+// Entra com salto: opacidade e escala
+function salta(id, t, a, extra = '') {
+  const x = backOut(prog(t, a, a + 0.35));
+  set($(id), 'opacity', String(clamp(x))); set($(id), 'transform', `${extra}scale(${0.8 + 0.2 * x})`);
+}
+
+function desenhar(t) {
+  let k = KICKERS[0][1];
+  KICKERS.forEach(([t0, s]) => { if (t >= t0) k = s; });
+  html($('kicker'), k);
+  FRASES.forEach((f) => {
+    const on = t >= f.t0 && t < f.t1;
+    set(f.el, 'opacity', on ? '1' : '0');
+    if (!on) return;
+    set(f.el, 'transform', `translateY(${(1 - easeOut(prog(t, f.t0, f.t0 + 0.18))) * 10}px)`);
+    f.palavras.forEach((p, i) => {
+      const prox = f.palavras[i + 1] ? f.palavras[i + 1].t : p.t + 0.7;
+      cls(f.spans[i], 'dita', t >= prox);
+      cls(f.spans[i], 'agora', t >= p.t && t < prox);
+    });
+  });
+
+  // Anel de voz e balões
+  const v = voz(t), v2 = voz(Math.max(0, t - 0.12)), vivo = t < T.final - 0.2;
+  set($('onda1'), 'transform', `scale(${1 + (vivo ? v : 0) * 0.2})`);
+  set($('onda2'), 'transform', `scale(${1 + (vivo ? v2 : 0) * 0.38})`);
+  const b = BALOES.find(([a, z]) => t >= a && t < z);
+  if (b) {
+    html($('fl'), b[2]);
+    const x = backOut(prog(t, b[0], b[0] + 0.3)) * (1 - easeInOut(prog(t, b[1] - 0.2, b[1])));
+    set($('fl'), 'opacity', String(clamp(x))); set($('fl'), 'transform', `translateY(-50%) scale(${0.6 + 0.4 * x})`);
+  } else set($('fl'), 'opacity', '0');
+
+  // 1. Usuário número 1, todos os dias
+  cena('c1', t, -1, 6.15);
+  for (let i = 0; i < 5; i++) {
+    salta('d' + i, t, 4.3 + i * 0.07);
+    const x = backOut(prog(t, 4.85 + i * 0.14, 5.1 + i * 0.14));
+    set($('dk' + i), 'transform', `scale(${Math.max(0, x)})`);
+  }
+  // 2. Funcionalidades
+  cena('c2', t, 6.2, 11.95);
+  for (let i = 0; i < 8; i++) salta('ch' + i, t, 6.5 + i * 0.6, `translateY(${(1 - easeOut(prog(t, 6.5 + i * 0.6, 6.85 + i * 0.6))) * 14}px) `);
+  // 3. Incômodos
+  cena('c3', t, 12.0, 19.1);
+  [13.2, 15.4, 17.5].forEach((a, i) => salta('n' + i, t, a, i % 2 ? 'rotate(-1deg) ' : 'rotate(.8deg) '));
+  // 4. Colega
+  cena('c4', t, 19.1, 26.95);
+  salta('b1', t, 19.5); html($('b1'), `<small>Colega</small>${t < 21.75 ? '● '.repeat(1 + Math.floor(t * 4) % 3) : 'Tem como ter isso no eploc?'}`); set($('b1'), 'transform-origin', '0 100%');
+
+  // 5. Nova funcionalidade
+  cena('c5', t, 26.9, 29.85);
+  salta('func', t, 26.95);
+  const x = easeOut(prog(t, 28.2, 28.4));
+  $('chave').style.setProperty('--x', String(x));
+  set($('chave'), 'background', x > 0.5 ? '#18794e' : '#959baa');
+  set($('chave'), 'transform', `scale(${1 + pulso(t, 28.2, 0.4) * 0.12})`);
+  // 7. Cinco cliques → um
+  cena('c7', t, 38.9, 99);
+  const junta = easeInOut(prog(t, 41.25, 41.85));
+  for (let i = 0; i < 5; i++) {
+    const a = 39.6 + i * 0.22, e = $('k' + i), on = t >= a + 0.1;
+    const s = backOut(prog(t, a, a + 0.3));
+    set(e, 'opacity', String(clamp(s) * (i === 2 ? 1 : 1 - prog(t, 41.65, 41.85))));
+    set(e, 'transform', `translateX(${(2 - i) * 71 * junta}px) scale(${Math.max(0, s) * (1 + (i === 2 ? pulso(t, 41.95, 0.5) * 0.25 + junta * 0.15 : 0))})`);
+    set(e, 'borderColor', on ? '#e8195f' : '#dcd8e2');
+  }
+  html($('conta'), t < 41.85 ? `${Math.min(5, Math.max(1, Math.floor((t - 39.6) / 0.22) + 1))} clique${t < 39.82 ? '' : 's'}` : '<em>1 clique</em>');
+  set($('conta'), 'opacity', String(prog(t, 39.6, 39.75)));
+  set($('conta'), 'transform', `scale(${1 + pulso(t, 41.95, 0.5) * 0.12})`);
+
+  if (window.desenhar3d) window.desenhar3d(t);
+}
+
+iniciarReel({
+  duracao: 46.7,
+  legendas: [],
+  cursor: { caminho: [{ t: 0, p: [300, 600] }, { t: 1, p: [300, 600] }], cliques: [], visivel: [98, 99] },
+  final: {
+    t: T.final,
+    nome: 'De quem usa<br>para quem usa',
+    itens: ['Nasceu no dia a dia da secretaria', 'Ideias de colegas viram função', 'Soma ao eproc, não substitui', 'Menos cliques'],
+  },
+  desenhar,
+});
+</script>
+<script>
+// ── Medalha "1" na abertura e peças que se encaixam em "melhorar" (three.js): 1 unidade = 1 px no plano z = 0 ───
+const tresD = import('https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js').then(async (THREE) => {
+  await document.fonts.load('800 40px "Baloo 2"', 'eprocl1');
+  // Desenha fora da tela e copia para o canvas 2D: um canvas WebGL escondido antes do primeiro desenho
+  // perde o contexto no Chromium sem GPU do render.mjs.
+  const canvas = $('cena'), ctx = canvas.getContext('2d');
+  canvas.width = 540 * devicePixelRatio; canvas.height = 960 * devicePixelRatio;
+  const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+  r.setPixelRatio(devicePixelRatio); r.setSize(540, 960, false);
+  const cena3 = new THREE.Scene();
+  const cam = new THREE.PerspectiveCamera(30, 540 / 960, 100, 5000);
+  cam.position.z = 480 / Math.tan((15 * Math.PI) / 180);
+  cena3.add(new THREE.AmbientLight(0xffffff, 1.6));
+  const luz = new THREE.DirectionalLight(0xffffff, 2.2);
+  luz.position.set(-260, 520, 800); cena3.add(luz);
+  const px = (x, y) => [x - 270, 480 - y];
+  function texto(s, W, H, tam, cor) {
+    const c = document.createElement('canvas'); c.width = W * 4; c.height = H * 4;
+    const x = c.getContext('2d'); x.scale(4, 4); x.font = `800 ${tam}px "Baloo 2"`; x.fillStyle = cor; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(s, W / 2, H / 2 + tam * 0.06);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+    return new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({ map: t, transparent: true }));
+  }
+  // Medalha
+  const med = new THREE.Group();
+  const disco = new THREE.Mesh(new THREE.CylinderGeometry(32, 32, 12, 64), new THREE.MeshPhysicalMaterial({ color: 0xf2b705, roughness: 0.3, clearcoat: 1 }));
+  disco.rotation.x = Math.PI / 2; med.add(disco);
+  const aro = new THREE.Mesh(new THREE.TorusGeometry(30, 4, 16, 64), new THREE.MeshPhysicalMaterial({ color: 0xd99a00, roughness: 0.3, clearcoat: 1 }));
+  aro.position.z = 5; med.add(aro);
+  const um = texto('1', 60, 60, 46, '#5d3d00'); um.position.z = 7; med.add(um);
+  const um2 = texto('1', 60, 60, 46, '#5d3d00'); um2.position.z = -7; um2.rotation.y = Math.PI; med.add(um2);
+  cena3.add(med);
+  // Peças: corpo W x 2L; pino à direita (eproc) e encaixe à esquerda (eploc)
+  function peca(W, L, P, pino, cor, s0, tam) {
+    const s = new THREE.Shape(), a = W / 2;
+    s.moveTo(-a, -L);
+    s.lineTo(a, -L);
+    if (pino) { s.lineTo(a, -P); s.absarc(a, 0, P, -Math.PI / 2, Math.PI / 2, false); }
+    s.lineTo(a, L); s.lineTo(-a, L);
+    if (!pino) { s.lineTo(-a, P); s.absarc(-a, 0, P, Math.PI / 2, -Math.PI / 2, true); }
+    s.lineTo(-a, -L);
+    const g = new THREE.ExtrudeGeometry(s, { depth: 24, bevelEnabled: true, bevelSize: 3, bevelThickness: 3, bevelSegments: 4, curveSegments: 24 });
+    g.translate(0, 0, -12);
+    const m = new THREE.Group(); m.add(new THREE.Mesh(g, new THREE.MeshPhysicalMaterial({ color: cor, roughness: 0.3, clearcoat: 0.7 })));
+    const tx = texto(s0, W, L * 2, tam, '#fff'); tx.position.set(pino ? 4 : 10, 0, 16); m.add(tx); cena3.add(m);
+    return m;
+  }
+  const A = peca(178, 54, 20, true, 0x0d5a96, 'eproc', 46), B = peca(124, 54, 19, false, 0xe8195f, 'eploc', 36);
+
+  window.desenhar3d = (t) => {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const peças = t > 30.2 && t < 39.1, noFim = t > T.final + 0.4;
+    if (noFim) return;
+    {
+      const en = backOut(prog(t, -0.3, 0.45)), vai = easeInOut(prog(t, 3.85, 4.45));
+      const [x, y] = px(lerp(238, 423, vai), lerp(394, 598, vai) - Math.sin(vai * Math.PI) * 30);
+      med.position.set(x, y, 60);
+      med.rotation.set(0.1 * Math.sin(t * 1.5), (t < 1.4 ? (1 - easeOut(prog(t, 0, 1.4))) * 9 : 0.4 * Math.sin((t - 1.4) * 1.6) * (1 - 0.5 * vai)) + easeInOut(prog(t, 3.0, 3.9)) * Math.PI * 2, 0);
+      med.scale.setScalar(Math.max(0.001, en * lerp(2.1, 0.58, vai) * (1 + pulso(t, 3.37, 0.4) * 0.12)));
+    }
+    A.visible = B.visible = peças;
+    if (peças) {
+      const so = easeInOut(prog(t, 38.7, 39.0));
+      const ea = backOut(prog(t, 30.3, 30.8)), eb = backOut(prog(t, 33.5, 33.9)), j = easeInOut(prog(t, T.junta, T.junta + 0.55)), z = pulso(t, T.junta + 0.5, 0.45), nat = pulso(t, 32.58, 0.5);
+      const bal = 0.12 * Math.sin(t * 1.4);
+      let [x, y] = px(lerp(238, 176, easeInOut(prog(t, 33.1, 33.7))) - z * 3, 394);
+      A.position.set(x, y, 0); A.rotation.set(-0.12, bal, 0); A.scale.setScalar(Math.max(0.001, ea * (1 - so) * (1 + nat * 0.06 + z * 0.04)));
+      // Encosta na peça do eproc: 176 + 89 + 62
+      [x, y] = px(lerp(372, 329, j), lerp(386, 394, j));
+      B.position.set(x, y, 0); B.rotation.set(-0.12, bal * j + (1 - j) * 0.25, (1 - j) * -0.12); B.scale.setScalar(Math.max(0.001, eb * (1 - so) * (1 + z * 0.04)));
+    }
+    r.render(cena3, cam);
+    if (r.getContext().isContextLost()) throw new Error('Contexto WebGL perdido');
+    ctx.shadowColor = 'rgba(34, 24, 39, .32)'; ctx.shadowBlur = 22 * devicePixelRatio; ctx.shadowOffsetY = 12 * devicePixelRatio;
+    ctx.drawImage(r.domElement, 0, 0);
+  };
+}).catch((e) => console.warn('Sem three.js: elementos 3D omitidos.', e));
+window.pronto = Promise.all([window.pronto, tresD]);
+</script>
+</body>
+</html>
