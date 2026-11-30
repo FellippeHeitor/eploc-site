@@ -5,7 +5,7 @@
 Leu algo importante na tabela de eventos e perdeu de novo? 👇
 Com o eploc, você destaca trechos da descrição dos eventos como um marca-texto: selecione, escolha a cor e pronto. O destaque fica salvo e reaparece sempre que você abre o processo. Um termo também pode ficar destacado em todos os processos.
 Grátis para Chrome e Edge. Link na bio: eploc.com.br
-#eproc #eploc #servidorpublico #judiciario #advocacia #produtividade
+#eproc #eploc #servidorpublico #judiciario #produtividade
 
 ## YouTube Shorts
 

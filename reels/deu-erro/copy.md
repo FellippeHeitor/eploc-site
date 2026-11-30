@@ -14,7 +14,7 @@ Se o erro voltar com o eploc, é comigo: me mande o relato pelo site ou pelo gru
 Assim a TI do tribunal cuida só do que é dela. 💙
 Salve para o dia em que precisar e mande para quem usa várias extensões. 👇
 Grátis para Chrome e Edge. Link na bio: eploc.com.br
-#eproc #eploc #servidorpublico #advocacia #judiciario #produtividade
+#eproc #eploc #servidorpublico #judiciario #produtividade
 
 ## YouTube Shorts
 
@@ -30,4 +30,4 @@ Grátis para Chrome e Edge: https://eploc.com.br
 
 ## TikTok
 
-Deu erro? Antes de abrir chamado, desative as extensões e teste de novo. 🧩 Foi o eploc? Fale comigo. #eproc #servidorpublico #advocacia #judiciario #eploc
+Deu erro? Antes de abrir chamado, desative as extensões e teste de novo. 🧩 Foi o eploc? Fale comigo. #eproc #servidorpublico #judiciario #eploc

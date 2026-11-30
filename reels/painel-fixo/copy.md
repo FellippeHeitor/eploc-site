@@ -9,7 +9,7 @@ Com o painel fixo do eploc, o número, a classe, os assuntos e as partes ficam a
 E o menu do eproc não some: é só clicar na pesquisa que ele volta.
 Trecho da nossa live. Marque quem trabalha com muitas abas abertas. 👇
 Grátis para Chrome e Edge. Link na bio: eploc.com.br
-#eproc #eploc #servidorpublico #advocacia #judiciario #produtividade
+#eproc #eploc #servidorpublico #judiciario #produtividade
 
 ## YouTube Shorts
 
@@ -24,4 +24,9 @@ Passo a passo: https://eploc.com.br/manual/funcionalidades/eproc-painel-fixo-pro
 
 ## TikTok
 
-Rolou a tabela de eventos e esqueceu que processo era? O painel fixo do eploc deixa tudo à vista. Grátis, link no perfil. #eproc #servidorpublico #advocacia #judiciario #eploc
+Você rola a tabela de eventos e… que processo era este mesmo? 🤔
+Com o painel fixo do eploc, o número, a classe, os assuntos e as partes ficam ao lado, o tempo todo. Você navega pelos eventos sem precisar voltar ao topo para conferir um dado.
+E o menu do eproc não some: é só clicar na pesquisa que ele volta.
+Trecho da nossa live. Marque quem trabalha com muitas abas abertas. 👇
+Grátis para Chrome e Edge. Link: eploc.com.br
+#eproc #eploc #servidorpublico #judiciario #produtividade

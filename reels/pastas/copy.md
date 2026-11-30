@@ -9,7 +9,7 @@ Com o eploc, um campo de filtro aparece ao lado das suas preferências. Digite "
 Preferências novas que combinam com o filtro entram na pasta sozinhas, e a organização vale para todos os processos.
 Trecho da nossa live. Qual seria a sua primeira pasta? 👇
 Grátis para Chrome e Edge. Link na bio: eploc.com.br
-#eproc #eploc #servidorpublico #judiciario #produtividade #secretaria
+#eproc #eploc #servidorpublico #judiciario #produtividade
 
 ## YouTube Shorts
 
@@ -24,4 +24,9 @@ Passo a passo: https://eploc.com.br/manual/funcionalidades/eproc-filtro-preferen
 
 ## TikTok
 
-Digitou, filtrou, virou pasta: suas preferências do eproc organizadas em segundos. 📁 Grátis, link no perfil. #eproc #servidorpublico #judiciario #produtividade #eploc
+Quantas preferências de minuta você já criou… e quantas você encontra de primeira? 📁
+Com o eploc, um campo de filtro aparece ao lado das suas preferências. Digite "triagem" e a lista mostra só o que interessa. Gostou do resultado? Um clique no botão de pasta e ele vira a pasta Triagem.
+Preferências novas que combinam com o filtro entram na pasta sozinhas, e a organização vale para todos os processos.
+Trecho da nossa live. Qual seria a sua primeira pasta? 👇
+Grátis para Chrome e Edge. Link: eploc.com.br
+#eproc #eploc #servidorpublico #judiciario #produtividade

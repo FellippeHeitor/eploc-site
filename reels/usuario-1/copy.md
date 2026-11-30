@@ -11,7 +11,7 @@ Algumas funções nasceram de algo que me incomodava ou me fazia falta. Outras, 
 O eploc não substitui nada nativo. Ele só melhora algumas coisas que o eproc já oferece: às vezes, cinco cliques viram um.
 Sou Fellippe Heitor, desenvolvedor do eploc e usuário número um. Qual ideia você gostaria de ver no eploc? Conte nos comentários. 👇
 Grátis para Chrome e Edge. Link na bio: eploc.com.br
-#eproc #eploc #servidorpublico #advocacia #judiciario #produtividade
+#eproc #eploc #servidorpublico #judiciario #produtividade
 
 ## YouTube Shorts
 
@@ -28,4 +28,4 @@ Grátis para Chrome e Edge: https://eploc.com.br
 
 ## TikTok
 
-Sou o usuário número um do eploc: muita função nasceu de algo que me incomodava ou da ideia de um colega. 🥇 Qual é a sua? #eproc #servidorpublico #advocacia #judiciario #eploc
+Sou o usuário número um do eploc: muita função nasceu de algo que me incomodava ou da ideia de um colega. 🥇 Qual é a sua? #eproc #servidorpublico #judiciario #eploc

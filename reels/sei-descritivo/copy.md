@@ -9,7 +9,7 @@ A tela mostra só os números, e a descrição fica escondida até o mouse parar
 Dá até para destacar a linha inteira pelos termos que você escolher, como "urgente". 💚
 Trecho da nossa live. Envie para quem vive com a tela do SEI cheia. 👇
 Grátis para Chrome e Edge. Link na bio: eploc.com.br
-#SEI #eploc #eproc #servidorpublico #produtividade #judiciario
+#SEI #eploc #eproc #servidorpublico #produtividade
 
 ## YouTube Shorts
 
@@ -24,4 +24,9 @@ Passo a passo: https://eploc.com.br/manual/funcionalidades/sei-mais-descritivo-h
 
 ## TikTok
 
-Tela do SEI só com números? O eploc desdobra: descrição e marcadores à vista, sem passar o mouse. Grátis, link no perfil. #SEI #servidorpublico #produtividade #eploc
+Quanto tempo você já perdeu passando o mouse em um por um no SEI? ⏱️
+A tela mostra só os números, e a descrição fica escondida até o mouse parar em cima. Com o eploc, a descrição aparece embaixo de cada número, e os marcadores ganham o texto ao lado. Bateu o olho, achou.
+Dá até para destacar a linha inteira pelos termos que você escolher, como "urgente". 💚
+Trecho da nossa live. Envie para quem vive com a tela do SEI cheia. 👇
+Grátis para Chrome e Edge. Link: eploc.com.br
+#SEI #eploc #eproc #servidorpublico #produtividade

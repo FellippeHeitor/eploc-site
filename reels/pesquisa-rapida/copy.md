@@ -5,7 +5,7 @@
 A pesquisa rápida do eproc só aceita número de processo? 👇
 Com o eploc, o mesmo campo de pesquisa rápida da barra superior aceita o nome da parte ou o CPF/CNPJ, com ou sem pontuação. Ele abre a consulta processual, escolhe o tipo de pesquisa, preenche e já consulta.
 Grátis para Chrome e Edge. Link na bio: eploc.com.br
-#eproc #eploc #servidorpublico #judiciario #advocacia #produtividade
+#eproc #eploc #servidorpublico #judiciario #produtividade
 
 ## YouTube Shorts
 

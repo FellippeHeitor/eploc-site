@@ -9,7 +9,7 @@ O eploc junta os eventos que se completam numa linha, com a data de cada um: int
 Nada some: um clique mostra os eventos originais.
 Trecho da nossa live. Marque quem vive rolando lista de eventos. 👇
 Grátis para Chrome e Edge. Link na bio: eploc.com.br
-#eproc #eploc #servidorpublico #advocacia #judiciario #produtividade
+#eproc #eploc #servidorpublico #judiciario #produtividade
 
 ## YouTube Shorts
 
@@ -24,4 +24,9 @@ Passo a passo: https://eploc.com.br/manual/funcionalidades/eproc-agrupar-eventos
 
 ## TikTok
 
-Dois eventos que dizem a mesma coisa viram uma linha só no eproc. 🧩 Grátis, link no perfil. #eproc #servidorpublico #advocacia #judiciario #eploc
+Intimação expedida numa linha, intimação confirmada em outra. Dois eventos, uma informação só. 🧩
+O eploc junta os eventos que se completam numa linha, com a data de cada um: intimação expedida e confirmada, mandado expedido e recebido pelo oficial, intimações em lote.
+Nada some: um clique mostra os eventos originais.
+Trecho da nossa live. Marque quem vive rolando lista de eventos. 👇
+Grátis para Chrome e Edge. Link: eploc.com.br
+#eproc #eploc #servidorpublico #judiciario #produtividade

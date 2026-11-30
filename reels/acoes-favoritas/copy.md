@@ -9,7 +9,7 @@ O eproc já permite escolher as ações mais utilizadas nas configurações. Com
 As que você quase não usa? Um clique no olho e elas vão para a pasta Ocultas. Precisou, é só abrir.
 Trecho da nossa live. Conte aqui: qual ação ganharia a sua primeira estrela? 👇
 Grátis para Chrome e Edge. Link na bio: eploc.com.br
-#eproc #eploc #servidorpublico #judiciario #produtividade #secretaria
+#eproc #eploc #servidorpublico #judiciario #produtividade
 
 ## YouTube Shorts
 
@@ -24,4 +24,9 @@ Passo a passo: https://eploc.com.br/manual/funcionalidades/eproc-acoes-favoritas
 
 ## TikTok
 
-Estrela para as ações que você usa, olho para as que não usa: direto na tela do processo no eproc. Grátis, link no perfil. #eproc #servidorpublico #judiciario #produtividade #eploc
+Quantas dessas ações você usa de verdade? ⭐
+O eproc já permite escolher as ações mais utilizadas nas configurações. Com o eploc, você faz isso direto na tela do processo: passe o mouse, clique na estrela, e a ação vai para uma seção no alto, em amarelo.
+As que você quase não usa? Um clique no olho e elas vão para a pasta Ocultas. Precisou, é só abrir.
+Trecho da nossa live. Conte aqui: qual ação ganharia a sua primeira estrela? 👇
+Grátis para Chrome e Edge. Link: eploc.com.br
+#eproc #eploc #servidorpublico #judiciario #produtividade

@@ -9,7 +9,7 @@ O mini painel de atalhos do eploc põe um mapa do processo ao lado da tela. Puxe
 Prefere algo discreto? O modo mini se oculta e se revela sozinho.
 Trecho da nossa live. Marque quem vive perdido num processo enorme. 👇
 Grátis para Chrome e Edge. Link na bio: eploc.com.br
-#eproc #eploc #servidorpublico #advocacia #judiciario #produtividade
+#eproc #eploc #servidorpublico #judiciario #produtividade
 
 ## YouTube Shorts
 
@@ -24,4 +24,4 @@ Passo a passo: https://eploc.com.br/manual/funcionalidades/eproc-mini-painel-ata
 
 ## TikTok
 
-Perdido na página do processo? O eploc põe um mapa ao lado da tela. 🧭 Grátis, link no perfil. #eproc #servidorpublico #advocacia #judiciario #eploc
+Perdido na página do processo? O eploc põe um mapa ao lado da tela. 🧭 Grátis, link no perfil. #eproc #servidorpublico #judiciario #eploc

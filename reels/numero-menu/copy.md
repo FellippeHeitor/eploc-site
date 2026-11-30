@@ -9,7 +9,7 @@ Com o eploc, o número do processo ganha um lote na barra azul: fica sempre no t
 Os avisos do processo, como segredo de justiça e idoso, sobem junto e continuam à vista. 👀
 Trecho da nossa live. Envie para quem vive rolando a tela para conferir o número. 👇
 Grátis para Chrome e Edge. Link na bio: eploc.com.br
-#eproc #eploc #servidorpublico #advocacia #judiciario #produtividade
+#eproc #eploc #servidorpublico #judiciario #produtividade
 
 ## YouTube Shorts
 
@@ -24,4 +24,9 @@ Passo a passo: https://eploc.com.br/manual/funcionalidades/eproc-numero-processo
 
 ## TikTok
 
-Redistribuição de terras no eproc: o número do processo ganhou um lugar fixo no topo. 🚜 Grátis, link no perfil. #eproc #servidorpublico #advocacia #judiciario #eploc
+Vamos fazer uma redistribuição de terras no eproc? 🚜
+Com o eploc, o número do processo ganha um lote na barra azul: fica sempre no topo, mesmo quando você rola a tela, e dá para copiar com um clique.
+Os avisos do processo, como segredo de justiça e idoso, sobem junto e continuam à vista. 👀
+Trecho da nossa live. Envie para quem vive rolando a tela para conferir o número. 👇
+Grátis para Chrome e Edge. Link: eploc.com.br
+#eproc #eploc #servidorpublico #judiciario #produtividade
