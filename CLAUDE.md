@@ -95,6 +95,8 @@ entrar no grupo de suporte pelo link da mensagem, para divulgar em outros grupos
 `window.TAMANHO`, que o `render.mjs` usa como viewport). Com `--gif`, o `render.mjs` grava o trecho
 `window.LOOP = { ini, dur, fade }` como GIF em loop: os primeiros quadros se dissolvem nos últimos,
 contados em quadros inteiros, para o loop não ter emenda. Os comandos estão no `copy.md` da pasta.
+`reels/2000-usuarios/` usa a mesma cena num story que comemora os 2.000 usuários: o número conta de 0
+a 2.000 no ritmo do primeiro sopro, e a vaga é para o sticker de link de instalação.
 Se a pasta tiver `audio.wav` (narração, não versionada), `render.mjs` a usa como trilha e completa com
 silêncio até o cartão final; sem ela, a trilha é silenciosa. `reels/eventos-migrados/` é o primeiro
 narrado, com um trecho da live: as legendas acompanham a fala palavra a palavra (`FALA`, com o
