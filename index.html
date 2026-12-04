@@ -79,9 +79,12 @@
                 </div>
                 <p class="cta-note">Grátis · Funciona no Chrome e no Edge · Instala em 10 segundos · Sem cadastro</p>
             </div>
-            <div class="hero-art">
-                <img src="assets/eploc-logo-master-1000.png" alt="Logotipo eploc">
-                <p class="hero-tagline">grudado no eproc</p>
+            <div class="hero-demo">
+                <div class="hero-demo-bar" aria-hidden="true"><span></span><span></span><span></span></div>
+                <video muted loop playsinline preload="metadata" width="508" height="794" poster="assets/screenshots/painel-lateral-poster.jpg" aria-label="Animação do painel lateral do eploc no eproc, com os dados do processo a um clique de copiar" tabindex="0" role="button">
+                    <source src="assets/screenshots/painel-lateral.webm" type="video/webm">
+                    <source src="assets/screenshots/painel-lateral.mp4" type="video/mp4">
+                </video>
             </div>
         </div>
     </header>
@@ -172,12 +175,12 @@
             </div>
         </section>
 
-        <!-- Depoimentos: só reais, com nome e autorização. Primeiro nome, sem cargo. -->
+        <!-- Depoimentos: só reais, com nome e autorização, sem cargo. Os 6 mais fortes primeiro; os demais levam is-extra (no desktop, ficam atrás do botão "Ver mais"). -->
         <section id="depoimentos">
             <div class="wrap">
                 <div class="section-head">
                     <span class="eyebrow">Quem usa, recomenda</span>
-                    <h2>Mais de {{ site.data.webstore.usuarios | default: "1.000" }} pessoas já instalaram o eploc</h2>
+                    <h2>Quem usa não quer mais o eproc sem ele</h2>
                 </div>
                 <div class="testimonials">
                     <figure class="testimonial">
@@ -189,18 +192,6 @@
                         <figcaption><strong>Janaíne Knupp, Espera Feliz/MG</strong></figcaption>
                     </figure>
                     <figure class="testimonial">
-                        <blockquote><p>A ferramenta auxilia bastante nas tarefas diárias e potencializa o uso do Eproc. As atualizações são constantes e sempre voltadas para as reais necessidades do trabalho.</p></blockquote>
-                        <figcaption><strong>Henrique Gomes Silva</strong>Avaliação na Chrome Web Store</figcaption>
-                    </figure>
-                    <figure class="testimonial">
-                        <blockquote><p>Excelente ferramenta! Muito bem pensada e desenhada. Inúmeras funções muito úteis. Todo dia, uma novidade bacana.</p></blockquote>
-                        <figcaption><strong>Bernardo Vieira</strong>Avaliação na Chrome Web Store</figcaption>
-                    </figure>
-                    <figure class="testimonial">
-                        <blockquote><p>Excelente ferramenta! Parabéns ao criador pela criação da ferramenta e pela atualização constante!</p></blockquote>
-                        <figcaption><strong>Teodoro Waner Martins Estrela</strong>Avaliação na Chrome Web Store</figcaption>
-                    </figure>
-                    <figure class="testimonial">
                         <blockquote><p>Eu não consigo mais utilizar o Eproc, sem que a extensão do Eploc esteja ativada. Ela facilita a realização das tarefas do dia a dia, ajuda no rendimento e está cada vez mais completa. Além disso, o criador está sempre disposto a escutar as nossas demandas e tentando fazer o possível para a implementação. Obrigada por essa ferramenta incrível!</p></blockquote>
                         <figcaption><strong>Patricia Coellho</strong>Avaliação na Chrome Web Store</figcaption>
                     </figure>
@@ -209,14 +200,26 @@
                         <figcaption><strong>Patricia Lidiane Cristaldo Souza</strong>Avaliação na Chrome Web Store</figcaption>
                     </figure>
                     <figure class="testimonial">
+                        <blockquote><p>A ferramenta auxilia bastante nas tarefas diárias e potencializa o uso do Eproc. As atualizações são constantes e sempre voltadas para as reais necessidades do trabalho.</p></blockquote>
+                        <figcaption><strong>Henrique Gomes Silva</strong>Avaliação na Chrome Web Store</figcaption>
+                    </figure>
+                    <figure class="testimonial">
                         <blockquote><p>Extensão excelente. Organiza muito bem a rotina de secretaria...<br>Perfeita!!!</p></blockquote>
                         <figcaption><strong>Glauber Xavier</strong>Avaliação na Chrome Web Store</figcaption>
                     </figure>
-                    <figure class="testimonial">
+                    <figure class="testimonial is-extra">
+                        <blockquote><p>Excelente ferramenta! Muito bem pensada e desenhada. Inúmeras funções muito úteis. Todo dia, uma novidade bacana.</p></blockquote>
+                        <figcaption><strong>Bernardo Vieira</strong>Avaliação na Chrome Web Store</figcaption>
+                    </figure>
+                    <figure class="testimonial is-extra">
+                        <blockquote><p>Excelente ferramenta! Parabéns ao criador pela criação da ferramenta e pela atualização constante!</p></blockquote>
+                        <figcaption><strong>Teodoro Waner Martins Estrela</strong>Avaliação na Chrome Web Store</figcaption>
+                    </figure>
+                    <figure class="testimonial is-extra">
                         <blockquote><p>Facilita muito o trabalho, ótimas funcionalidades.</p></blockquote>
                         <figcaption><strong>Ana Luíza de Figueiredo Pereira</strong>Avaliação na Chrome Web Store</figcaption>
                     </figure>
-                    <figure class="testimonial">
+                    <figure class="testimonial is-extra">
                         <blockquote><p>Excelente! Facilita demais o trabalho!</p></blockquote>
                         <figcaption><strong>Drielle Belli</strong>Avaliação na Chrome Web Store</figcaption>
                     </figure>
@@ -254,7 +257,7 @@
                     <p class="whats-new"><span class="whats-new-label">Novo</span> <a href="#assinatura-pdf">Assinatura dos PDFs conferida</a> <a href="#sei-outros-orgaos">SEI de outros órgãos</a> <a href="#cpha-advogados">Advogados salvos na CPHA</a></p>
                 </div>
                 <div class="detail-groups">
-                    <details class="detail-group" id="encontrar" open>
+                    <details class="detail-group" id="encontrar">
                         <summary><h3>Encontrar mais rápido</h3></summary>
                         <ul class="detail-list">
                             <li data-video="eproc-autocomplete-cnj"><span><strong>Número de processo pela metade? Ele completa.</strong> Números no padrão CNJ são reconhecidos e completados, com sufixo da comarca e ano detectados automaticamente.</span></li>
@@ -384,10 +387,13 @@
                 <div class="section-head">
                     <span class="eyebrow">Tutoriais</span>
                     <h2>Cada recurso, em vídeo</h2>
-                    <p class="lede">Demonstrações curtas de funcionalidades do eploc. Novos vídeos entram aos poucos.</p>
+                    <p class="lede"><span id="video-count"></span> demonstrações curtas de funcionalidades do eploc. Novos vídeos entram aos poucos.</p>
                 </div>
-                <div class="video-filters" id="video-filters" role="group" aria-label="Filtrar vídeos por tema" hidden></div>
-                <div class="video-grid" id="video-grid"></div>
+                <div class="rail-controls">
+                    <button type="button" class="rail-btn" data-rail="video-grid" data-dir="-1" aria-label="Vídeos anteriores">‹</button>
+                    <button type="button" class="rail-btn" data-rail="video-grid" data-dir="1" aria-label="Próximos vídeos">›</button>
+                </div>
+                <div class="video-grid rail" id="video-grid"></div>
             </div>
         </section>
 

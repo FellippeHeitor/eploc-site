@@ -87,6 +87,42 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
     }
 
+    // Acordeões de #detalhes: cada grupo mostra quantos itens tem, já fechado
+    document.querySelectorAll('.detail-group > summary').forEach(summary => {
+        const total = summary.parentElement.querySelectorAll('.detail-list > li').length;
+        if (!total) return;
+        const badge = document.createElement('span');
+        badge.className = 'detail-count';
+        badge.textContent = total;
+        badge.setAttribute('aria-label', total + (total === 1 ? ' item' : ' itens'));
+        summary.appendChild(badge);
+    });
+
+    // Depoimentos: no desktop, os marcados com .is-extra ficam atrás de um botão
+    // (no celular, o trilho mostra todos e o CSS esconde o botão)
+    document.querySelectorAll('.testimonials').forEach((list, index) => {
+        const extras = list.querySelectorAll('.is-extra');
+        if (!extras.length) return;
+        list.id = list.id || 'depoimentos-lista-' + index;
+
+        const wrapper = document.createElement('p');
+        wrapper.className = 'testimonials-more';
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'btn-ghost';
+        button.textContent = 'Ver mais ' + extras.length + (extras.length === 1 ? ' depoimento' : ' depoimentos');
+        button.setAttribute('aria-controls', list.id);
+        button.setAttribute('aria-expanded', 'false');
+        button.addEventListener('click', () => {
+            list.classList.add('is-expanded');
+            wrapper.remove();
+            extras[0].tabIndex = -1;
+            extras[0].focus({ preventScroll: true });
+        });
+        wrapper.appendChild(button);
+        list.after(wrapper);
+    });
+
     // Links para um item dentro de um acordeão de #detalhes (ex.: faixa "Novidades")
     // abrem o <details> antes de rolar até ele
     function openDetailsFor(hash) {
@@ -105,10 +141,10 @@ document.addEventListener('DOMContentLoaded', () => {
         if (hashTarget && hashTarget.closest('details')) hashTarget.scrollIntoView();
     }
 
-    // Reproduz os vídeos da faixa #demo apenas quando visíveis, e pausa fora da tela
-    // (evita download/CPU desnecessários e respeita prefers-reduced-motion)
+    // Reproduz a animação do hero e os vídeos da faixa #demo apenas quando visíveis, e
+    // pausa fora da tela (evita download/CPU desnecessários e respeita prefers-reduced-motion)
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const galleryVideos = document.querySelectorAll('.g-card video');
+    const galleryVideos = document.querySelectorAll('.g-card video, .hero-demo video');
 
     if (galleryVideos.length && !prefersReducedMotion && 'IntersectionObserver' in window) {
         const observer = new IntersectionObserver((entries) => {
@@ -125,10 +161,10 @@ document.addEventListener('DOMContentLoaded', () => {
         galleryVideos.forEach(video => observer.observe(video));
     }
 
-    // Abre imagens e animações em um modal, em tamanho real: as da faixa #demo
+    // Abre imagens e animações em um modal, em tamanho real: a do hero, as da faixa #demo
     // e as declaradas em data-clip="<arquivo> [<arquivo>...]" nos cards e itens
     // de #detalhes, que ganham um botão "Ver animação"/"Ver imagem"
-    const galleryVideoCards = document.querySelectorAll('.gallery .g-card video');
+    const galleryVideoCards = document.querySelectorAll('.gallery .g-card video, .hero-demo video');
     const clipHosts = document.querySelectorAll('[data-clip]');
     const imgModal = document.getElementById('img-modal');
     const imgModalContent = document.getElementById('img-modal-content');
@@ -250,7 +286,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // extensão lê) + videos-meta.json (títulos e temas). Só entram os ids com URL
     // preenchida; sem nenhum vídeo (ou sem rede), a seção e seus links ficam ocultos.
     const videoGrid = document.getElementById('video-grid');
-    const videoFilters = document.getElementById('video-filters');
+    const videoCount = document.getElementById('video-count');
     const videoModal = document.getElementById('video-modal');
     const videoModalFrame = document.getElementById('video-modal-frame');
     const videoModalClose = videoModal && videoModal.querySelector('.video-modal-close');
@@ -323,14 +359,13 @@ document.addEventListener('DOMContentLoaded', () => {
             card.target = '_blank';
             card.rel = 'noopener noreferrer';
         }
-        card.dataset.group = item.group;
+        if (item.yt && item.yt.portrait) card.classList.add('is-portrait');
         card.innerHTML =
             '<span class="tut-poster">' +
-                '<span class="tut-tag"></span>' +
                 '<span class="tut-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"></path></svg></span>' +
             '</span>' +
-            '<span class="tut-title"></span>';
-        card.querySelector('.tut-tag').textContent = item.group;
+            '<span class="tut-text"><span class="tut-title"></span><span class="tut-group"></span></span>';
+        card.querySelector('.tut-group').textContent = item.group;
         card.querySelector('.tut-title').textContent = item.title;
 
         // Thumbnail local (assets/thumbs/, baixada por scripts/fetch-thumbnails.mjs);
@@ -345,6 +380,7 @@ document.addEventListener('DOMContentLoaded', () => {
             thumb.addEventListener('error', () => thumb.remove());
             card.querySelector('.tut-poster').prepend(thumb);
         }
+        card.title = item.title;
         card.setAttribute('aria-label', 'Assistir: ' + item.title + (isEmbeddable ? '' : ' (abre em nova aba)'));
 
         if (isEmbeddable) {
@@ -353,26 +389,28 @@ document.addEventListener('DOMContentLoaded', () => {
         return card;
     }
 
-    function buildVideoFilters(groups, cards) {
-        if (groups.length < 2) return;
+    // Trilhos com rolagem lateral (galeria #tutoriais): botões ‹ › rolam quase uma
+    // tela e ficam desativados nas pontas. No celular, os botões somem e vale o arraste.
+    function setupRail(rail) {
+        const buttons = document.querySelectorAll('.rail-btn[data-rail="' + rail.id + '"]');
+        if (!buttons.length) return;
 
-        const chips = ['Todos', ...groups].map((label, index) => {
-            const chip = document.createElement('button');
-            chip.type = 'button';
-            chip.className = 'filter-chip';
-            chip.textContent = label;
-            chip.setAttribute('aria-pressed', index === 0 ? 'true' : 'false');
-            chip.addEventListener('click', () => {
-                chips.forEach(c => c.setAttribute('aria-pressed', c === chip ? 'true' : 'false'));
-                cards.forEach(card => {
-                    card.hidden = index !== 0 && card.dataset.group !== label;
-                });
+        const update = () => {
+            const max = rail.scrollWidth - rail.clientWidth - 1;
+            buttons.forEach(btn => {
+                btn.disabled = btn.dataset.dir < 0 ? rail.scrollLeft <= 0 : rail.scrollLeft >= max;
             });
-            return chip;
-        });
+            rail.classList.toggle('at-end', rail.scrollLeft >= max);
+        };
 
-        videoFilters.replaceChildren(...chips);
-        videoFilters.hidden = false;
+        buttons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                rail.scrollBy({ left: Number(btn.dataset.dir) * rail.clientWidth * 0.8, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+            });
+        });
+        rail.addEventListener('scroll', update, { passive: true });
+        window.addEventListener('resize', update);
+        update();
     }
 
     // Botões "Ver vídeo" nos cards de recursos e itens de detalhes que declaram
@@ -440,10 +478,10 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         const unique = [...byVideo.values()];
 
-        const cards = unique.map(buildVideoCard);
-        videoGrid.replaceChildren(...cards);
-        buildVideoFilters([...new Set(unique.map(item => item.group))], cards);
+        videoGrid.replaceChildren(...unique.map(buildVideoCard));
+        if (videoCount) videoCount.textContent = unique.length;
         document.querySelectorAll('[data-needs-videos]').forEach(el => { el.hidden = false; });
+        setupRail(videoGrid);
     }
 
     // Botão "Copiar chave Pix" (seção #sobre)

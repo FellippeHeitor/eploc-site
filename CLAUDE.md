@@ -26,7 +26,9 @@ reaproveita os botões "Ver vídeo" (`data-video`) — por isso inclui o `#video
 O `index.html` traz dados estruturados `SoftwareApplication` (JSON-LD no `<head>`); se mudar a
 descrição, o preço ou os navegadores suportados, atualize também esse bloco.
 
-Ordem do index (pensada para convencer antes de detalhar): hero → faixa de confiança →
+Ordem do index (pensada para convencer antes de detalhar): hero (texto + animação do produto,
+`assets/screenshots/painel-lateral.*` numa moldura de navegador, tocada só quando visível e sem
+movimento com `prefers-reduced-motion`) → faixa de confiança →
 `#demo` (3 vídeos) → `#recursos` (6 cards de benefício) → `#depoimentos` → `#migracao` (PJe → eproc) →
 `#detalhes` (lista completa em acordeões) → `#tutoriais` → `#privacidade` →
 `#sobre` → `#docs` → `#faq` → CTA final.
@@ -44,8 +46,11 @@ avaliações aumenta, o workflow abre uma issue com o rótulo `depoimentos` (ou 
 os depoimentos em si são escolhidos e copiados à mão. `#depoimentos` só traz
 depoimentos reais, com autorização (nome e sobrenome, cidade, sem cargo) — nunca invente. Avaliações
 públicas da Chrome Web Store também entram, copiadas literalmente, com o nome exibido lá (só quem tem
-nome e sobrenome) e a legenda "Avaliação na Chrome Web Store", no lugar da cidade. Com número ímpar de cards, o último
-fica centralizado sozinho (2 colunas em flex). A nota média e o número de avaliações (`nota`, `nota_valor`, `avaliacoes` em
+nome e sobrenome) e a legenda "Avaliação na Chrome Web Store", no lugar da cidade. No desktop ficam em alvenaria
+(3 colunas CSS) com só os 6 mais fortes à vista; os demais levam `class="testimonial is-extra"` e aparecem pelo
+botão "Ver mais N depoimentos" que `script.js` cria. No celular, viram um trilho com rolagem lateral, todos à vista.
+Depoimento novo entra na posição que merece; o que cair para depois do 6º ganha `is-extra`. O título da seção
+não repete o número de usuários (já está na faixa de confiança). A nota média e o número de avaliações (`nota`, `nota_valor`, `avaliacoes` em
 `_data/webstore.json`) vêm do mesmo `fetch-users.mjs` e aparecem na faixa de confiança, no link abaixo
 dos depoimentos e no `aggregateRating` do JSON-LD. O título de `#detalhes` diz "Mais de
 85 melhorias": recontar os `<li>` (acordeões + `#migracao`) ao mudar a lista.
@@ -165,7 +170,11 @@ a bola na hora.
   com título e tema de cada script, usados para rotular a galeria `#tutoriais` de `index.html`.
   A galeria é montada em `script.js` a partir de `videos.json`: aparece um card para cada id com
   URL preenchida (YouTube, incl. Shorts; outras URLs abrem em nova aba), na ordem deste arquivo
-  de metadados; ids com o mesmo vídeo dividem um card só, com os títulos juntos. Sem nenhum vídeo, a
+  de metadados; ids com o mesmo vídeo dividem um card só, com os títulos juntos. A galeria é um
+  trilho de uma linha só, com rolagem lateral (botões ‹ › no desktop, arraste no celular), sem
+  filtros: a altura não cresce com o número de vídeos. Shorts viram cards verticais (9:16, o corte
+  da thumbnail mostra só o quadro do Short); vídeos horizontais ocupam duas colunas. O `group` aparece
+  como legenda do card. Sem nenhum vídeo, a
   seção e seus links de navegação ficam ocultos. Ao publicar um
   vídeo basta preencher a URL em `videos.json`. Ao criar um script novo na extensão, adicione
   também a entrada aqui (sem ela o card usa o id como título e o tema "Outros").
@@ -204,7 +213,8 @@ nova; não pergunte o que fazer):
 5. Grupos de `#detalhes`: são acordeões (`<details class="detail-group">`) nomeados pela tarefa,
    não pela tela (Encontrar mais rápido, Navegar pelo processo, Copiar e preencher sem redigitar,
    Não deixar nada passar, Minutas e e-mails, O eproc do seu jeito, SEI/RUPE/TJMG, Backup e
-   configurações). Cada `<li>` entra no grupo que combina; crie um novo só se nenhum servir. Cards e itens podem declarar `data-video="<id do script>"`:
+   configurações). Cada `<li>` entra no grupo que combina; crie um novo só se nenhum servir. Todos começam
+   fechados (sem `open`) e `script.js` mostra no `summary` quantos itens cada um tem. Cards e itens podem declarar `data-video="<id do script>"`:
    quando esse id tem URL em `videos.json`, `script.js` acrescenta sozinho um botão "Ver vídeo".
    Ao adicionar um item/card de um script que tem vídeo (ou terá), preencha o `data-video`.
 6. Confira a lista de tribunais contra o `_hostsEproc` de `/Users/fellippeheitor/git/eploc/src/manifest.json`
