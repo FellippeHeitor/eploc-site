@@ -19,7 +19,8 @@ escolher, como "urgente".
 
 ## Onde aparece
 
-**SEI** (`*.jus.br/sei/`), tela de controle de processos.
+**SEI** (`*.jus.br/sei/`), tela de controle de processos. No SEI de outros órgãos, depois de ativar
+o eploc nele (veja [Compatibilidade](../compatibilidade)).
 
 ## Passo a passo
 

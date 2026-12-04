@@ -74,7 +74,8 @@ Você pode desconectar a conta nas configurações do eploc e revogar o acesso e
 ## O aviso "Ler e alterar todos os seus dados"
 
 O eploc só atua nos sites do eproc, SEI, RUPE e páginas do TJMG listados em
-[Compatibilidade](./compatibilidade). O navegador resume a lista longa de endereços `jus.br` nessa
+[Compatibilidade](./compatibilidade), e no SEI de outros órgãos que você ativar, com permissão
+pedida só para aquele endereço. O navegador resume a lista longa de endereços `jus.br` nessa
 frase genérica. Ela pode reaparecer quando uma atualização inclui um novo tribunal, pedindo que você
 reative a extensão.
 

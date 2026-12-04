@@ -13,8 +13,9 @@ padrao: ligado
 ## O que faz
 
 Na visualização de uma minuta, acrescenta o item **Árvore** ao menu flutuante, que abre a árvore de
-documentos do processo numa nova aba. Também transforma as menções a "Evento N" e "Evento N,
-documento M" no texto da minuta em links que abrem a árvore já nesse ponto.
+documentos do processo numa nova aba. Também transforma as menções a "Evento N", "Evento N,
+documento M" e a vários eventos, como "Eventos 10 e 17", no texto da minuta em links que abrem a
+árvore já nesse ponto.
 
 ## Onde aparece
 
@@ -40,6 +41,8 @@ Não há opções além de ligar e desligar. A parte que rola e destaca o evento
 
 - O primeiro clique em cada página demora um pouco, porque o endereço da árvore precisa ser obtido
   da página do processo.
+- Numa menção a vários eventos, cada número vira um link próprio: em "Eventos 10 e 17", "Eventos
+  10" leva ao evento 10 e "17", ao evento 17.
 - Menções que o eproc já transformou em link continuam com o link original do eproc.
 
 <!-- DEMO: eproc-atalho-arvore-minuta -->

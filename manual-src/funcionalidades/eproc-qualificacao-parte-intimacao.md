@@ -22,7 +22,9 @@ essa qualificação num selo azul ao lado do nome da parte na escolha das partes
 **eproc**, na escolha das partes a intimar:
 
 - na tela de intimação do processo;
-- no "Intimar/Citar" do cadastro e da edição de minuta.
+- no "Intimar/Citar" do cadastro e da edição de minuta;
+- na movimentação processual (lançar evento com intimação), também quando ela abre por cima da
+  página do processo.
 
 ## Passo a passo
 

@@ -48,11 +48,25 @@ a tela e o que aconteceu.
 
 | Sistema | Endereço | Funcionalidades |
 |---|---|---|
-| SEI | `*.jus.br/sei/` (tela de controle de processos) | [SEI mais descritivo e horizontal](./funcionalidades/sei-mais-descritivo-horizontal) |
+| SEI | `*.jus.br/sei/` (tela de controle de processos) e o SEI de outros órgãos que você ativar (veja abaixo) | [SEI mais descritivo e horizontal](./funcionalidades/sei-mais-descritivo-horizontal) |
 | RUPE (TJMG) | `rupe.tjmg.jus.br` | [Preenchimento automático de CPHA](./funcionalidades/rupe-cpha-preenchimento), [Espelho dos Critérios de Pesquisa de Certidão](./funcionalidades/rupe-espelho-painel-pesquisa) |
 | Consulta de advogados dativos (TJMG) | `consulta-dativos.tjmg.jus.br` | [Melhorar consulta de advogados dativos](./funcionalidades/tjmg-dativos-pesquisa-paginacao) |
 | Meu Gabinete (TJMG) | `meugabinete.tjmg.jus.br` e o quadro de login `sso.cloud.pje.jus.br` | [Corrigir a área visível para login no Meu Gabinete](./funcionalidades/tjmg-meu-gabinete-altura-login) |
 | PJe Mídias | `midias.pje.jus.br` (só consulta) | [Atalho PJe Mídias](./funcionalidades/eproc-midias-link) |
+
+### SEI de outros órgãos
+
+Fora dos tribunais (endereços que não terminam em `.jus.br`), o eploc só atua no SEI que você
+ativar:
+
+1. Abra o SEI do órgão (por exemplo, `sei.ufjf.br`) e clique no ícone do eploc na barra do
+   navegador.
+2. No aviso "Esta página parece um SEI", clique em **Ativar** e confirme o pedido do navegador. A
+   página recarrega já com o eploc.
+
+Também dá para ativar informando o endereço nas configurações, no fim da aba SEI, card **SEI de outros
+órgãos**, onde ficam listados os SEIs ativados, com a opção de desativar cada um. O navegador pede
+permissão só para o endereço ativado, e o eploc atua apenas nas páginas `/sei/` dele.
 
 ## Funcionalidades específicas do TJMG
 
