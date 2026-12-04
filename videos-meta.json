@@ -346,5 +346,9 @@
   "eproc-abrir-processo-pje": {
     "name": "Abrir processo migrado no PJe (TJMG)",
     "group": "Migração PJe (TJMG)"
+  },
+  "eproc-validar-assinatura-digital": {
+    "name": "Validar assinatura digital de PDFs",
+    "group": "Eventos"
   }
 }

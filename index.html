@@ -247,7 +247,7 @@
                     <span class="eyebrow">Tudo o que o eploc faz</span>
                     <h2>Mais de 85 melhorias que somam horas no fim do mês</h2>
                     <p class="lede">Organizadas pelo que você está tentando fazer. Abra um grupo para ver os detalhes.</p>
-                    <p class="whats-new"><span class="whats-new-label">Novo</span> <a href="#redimensionar-colunas">Colunas redimensionáveis</a> <a href="#localizadores-capa">Localizadores da capa atualizados</a> <a href="#abrir-no-pje">Processo migrado aberto no PJe</a></p>
+                    <p class="whats-new"><span class="whats-new-label">Novo</span> <a href="#assinatura-pdf">Assinatura dos PDFs conferida</a> <a href="#sei-outros-orgaos">SEI de outros órgãos</a> <a href="#cpha-advogados">Advogados salvos na CPHA</a></p>
                 </div>
                 <div class="detail-groups">
                     <details class="detail-group" id="encontrar" open>
@@ -289,7 +289,7 @@
                         <ul class="detail-list">
                             <li data-video="eproc-painel-fixo-processo"><span><strong>Dados das partes sem selecionar texto.</strong> Copie CPF, CNPJ, número da OAB e outros dados do painel do processo com um clique.</span></li>
                             <li data-video="eproc-copiar-cnj-relatorio"><span><strong>Número do processo com um clique.</strong> Nas tabelas de relatórios e da área de trabalho de minutas, um botão ao lado do número o copia, com ou sem pontuação.</span></li>
-                            <li data-video="rupe-cpha-preenchimento"><span><strong>CPHA sem digitar campo por campo.</strong> <span class="court-tag">TJMG</span> No RUPE, cole os dados do advogado e o eploc reconhece e preenche os campos do cadastro de CPHA para você conferir.</span></li>
+                            <li data-video="rupe-cpha-preenchimento" id="cpha-advogados"><span><strong>CPHA sem digitar campo por campo.</strong> <span class="court-tag">TJMG</span> No RUPE, cole os dados do advogado e o eploc reconhece e preenche os campos do cadastro de CPHA para você conferir. Os advogados já cadastrados ficam salvos: nas próximas CPHAs, basta digitar o nome, o CPF ou a OAB e escolher.</span></li>
                             <li data-video="eproc-lembrete-prefill"><span><strong>Lembrete com o texto já pronto.</strong> Selecione um trecho de um evento (ou passe o mouse sobre a descrição) para criar um lembrete rápido, já com o texto preenchido.</span></li>
                             <li data-video="eproc-memo-trecho-documento" id="trecho-memo"><span><strong>O trecho que importa, no memo ou num lembrete.</strong> Num documento aberto pelo processo, selecione um trecho e use o botão direito: ele vai para o memo do documento, com revisão antes de salvar, ou para um lembrete novo, já na descrição.</span></li>
                             <li data-video="eproc-sigilo-documentos-lote"><span><strong>Sigilo em bloco num passo só.</strong> Na alteração de sigilo em bloco, escolha o nível no cabeçalho da coluna e ele é aplicado a todos os documentos marcados.</span></li>
@@ -309,6 +309,7 @@
                             <li data-video="eproc-atualizar-localizadores-capa" id="localizadores-capa"><span><strong>Localizadores da capa sempre atuais.</strong> Quando uma operação lança um evento sem recarregar a página, os localizadores da capa do processo são atualizados na hora, em vez de continuarem mostrando os anteriores.</span></li>
                             <li data-video="eproc-alertas-inline"><span><strong>Alertas que não travam a tela — nem se perdem.</strong> Alertas do eproc que bloqueiam a navegação viram um banner flutuante, sem impedir o clique em outros elementos. Os dos últimos 7 dias ficam num histórico, com contador na barra superior para os que fecharam sem serem lidos.</span></li>
                             <li data-video="eproc-marca-texto-documentos" id="marca-texto"><span><strong>Nenhuma ordem passa batida.</strong> Nas decisões, despachos e sentenças, as ordens ("intime-se", "expeça-se", "defiro"...) já aparecem realçadas. Marque outros trechos em quatro cores com o botão direito, dê cada item como cumprido e vá de um pendente ao próximo pela barra no topo do documento.</span></li>
+                            <li data-video="eproc-validar-assinatura-digital" id="assinatura-pdf"><span><strong>Assinatura conferida sem sair do documento.</strong> Nos PDFs, um selo mostra quem assinou, quando, se o conteúdo continua íntegro e se o certificado é da ICP-Brasil ou do gov.br, tudo conferido no seu computador. Um botão abre o verificador oficial do ITI já com o PDF anexado.</span></li>
                             <li data-video="eproc-cores-resultado-mandado" id="cores-mandado"><span><strong>Resultado do mandado sem engano.</strong> Na certificação de mandados, o campo "Resultado" fica verde em "Cumprido" e vermelho em "Cumprido Negativo".</span></li>
                             <li data-video="eproc-atualizar-paineis-mandados" id="paineis-mandados"><span><strong>Central de Mandados com números de agora.</strong> No Painel Gestão de Mandados, os três painéis são atualizados sozinhos ao abrir a página, sem clicar no ícone de atualizar de cada um.</span></li>
                             <li data-video="eproc-lembretes-acoes-em-lote"><span><strong>Lembretes em lote.</strong> Selecione vários lembretes do processo e desative-os de uma vez, com opção de alinhar o texto deles à esquerda.</span></li>
@@ -352,6 +353,7 @@
                         <summary><h3>SEI, RUPE e TJMG</h3></summary>
                         <ul class="detail-list">
                             <li data-video="sei-mais-descritivo-horizontal" data-clip="assets/screenshots/sei-descritivo.webp"><span><strong>Um SEI mais fácil de ler.</strong> A lista de processos mostra marcadores e descrições lado a lado e destaca itens por termos configuráveis (ex.: "urgente", "prioridade").</span></li>
+                            <li id="sei-outros-orgaos"><span><strong>Também no SEI de outros órgãos.</strong> No SEI de órgãos fora dos tribunais, como o de universidades, ative o eploc pelo popup: o navegador pede permissão só para aquele endereço.</span></li>
                             <li data-video="rupe-espelho-painel-pesquisa"><span><strong>Os critérios da certidão à vista.</strong> <span class="court-tag">TJMG</span> O espelho de pesquisa no RUPE mantém visíveis os critérios usados na emissão de uma certidão positiva/negativa.</span></li>
                             <li data-video="tjmg-dativos-pesquisa-paginacao"><span><strong>Dativos numa lista só.</strong> <span class="court-tag">TJMG</span> A consulta de advogados dativos no RUPE ganha busca nos filtros e unifica todos os resultados paginados em uma única lista.</span></li>
                             <li data-video="rupe-rpv-lei-devedor" id="rpv-lei-devedor"><span><strong>RPV com a lei do devedor já preenchida.</strong> <span class="court-tag">TJMG</span> No cadastro de RPV do RUPE, a lei de regência informada para um devedor é guardada ao salvar e preenchida sozinha nas próximas RPVs dele; um gerenciador permite incluir, corrigir ou esquecer leis. O escrivão e o magistrado responsáveis da última RPV já vêm selecionados.</span></li>
@@ -453,7 +455,7 @@
                 <div class="faq">
                     <details class="faq-item">
                         <summary>O Chrome diz que o eploc pode "ler e alterar todos os seus dados em todos os sites". Por quê?</summary>
-                        <p>É um texto genérico do navegador. O eploc só atua nos sistemas que ele melhora — o eproc dos tribunais suportados, o SEI, o RUPE e algumas páginas do TJMG — e em nenhum outro site. Como cada tribunal tem seu próprio endereço dentro de <code>jus.br</code>, o Chrome resume a lista nessa frase. Quando uma atualização adiciona um novo tribunal, pode ser preciso clicar em "Reativar".</p>
+                        <p>É um texto genérico do navegador. O eploc só atua nos sistemas que ele melhora — o eproc dos tribunais suportados, o SEI, o RUPE e algumas páginas do TJMG — e em nenhum outro site, a não ser o SEI de outro órgão que você mesmo ativar. Como cada tribunal tem seu próprio endereço dentro de <code>jus.br</code>, o Chrome resume a lista nessa frase. Quando uma atualização adiciona um novo tribunal, pode ser preciso clicar em "Reativar".</p>
                     </details>
                     <details class="faq-item">
                         <summary>Funciona no eproc de outros tribunais?</summary>
