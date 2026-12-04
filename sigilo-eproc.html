@@ -1,0 +1,258 @@
+---
+permalink: /sigilo-eproc
+---
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Níveis de sigilo no eproc: o que significa cada um (0 a 5)</title>
+    <meta name="description" content="Do nível 0 ao 5: quem vê o processo, o que aparece na consulta pública, quem pode atribuir cada nível e como alterar o sigilo no eproc.">
+
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Níveis de sigilo no eproc: o que significa cada um (0 a 5)">
+    <meta property="og:description" content="Do nível 0 ao 5: quem vê o processo, o que aparece na consulta pública, quem pode atribuir cada nível e como alterar o sigilo no eproc.">
+    <meta property="og:url" content="https://eploc.com.br/sigilo-eproc">
+    <meta property="og:image" content="https://eploc.com.br/assets/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <link rel="canonical" href="https://eploc.com.br/sigilo-eproc">
+    <link rel="icon" type="image/png" href="/favicon-96x96.png?v=3" sizes="96x96">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3">
+    <link rel="shortcut icon" href="/favicon.ico?v=3">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=3">
+    <meta name="apple-mobile-web-app-title" content="eploc">
+    <link rel="manifest" href="/site.webmanifest">
+    <link rel="stylesheet" href="styles.css">
+    <script src="script.js" defer></script>
+
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+            {
+                "@type": "Question",
+                "name": "O que é segredo de justiça nível 1 no eproc?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "É o nível usado nos processos que tramitam em segredo de justiça. Só os servidores da unidade e as partes e advogados vinculados ao processo veem a íntegra. Na consulta pública nada aparece, a não ser que se use o número junto com a chave do processo."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "O advogado consegue ver um processo com sigilo nível 2?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Não, mesmo estando vinculado ao processo. No nível 2 o advogado perde o acesso e só volta a ver os autos com permissão expressa. Polícia e Ministério Público vinculados continuam com acesso."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "Qual a diferença entre os níveis 3, 4 e 5?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "O nível 3 é visto pelos servidores da unidade (exceto estagiários). O nível 4, só pelo Gerente de Secretaria e pelo(a) magistrado(a). O nível 5, só pelo(a) magistrado(a). Nos três, quem é de fora precisa de permissão expressa."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "Estagiário vê processo com sigilo?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Vê os de nível 0 e 1 da sua unidade. A partir do nível 2, o perfil de estagiário não tem acesso."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "Por que processos migrados do PJe ficaram com sigilo nível 3?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Na migração, alguns documentos chegaram ao eproc com sigilo \"Interno Nível 3\". O eploc identifica esses documentos e permite corrigir o nível de cada um com um clique."
+                }
+            }
+        ]
+    }
+    </script>
+</head>
+<body>
+
+    {% include nav.html %}
+
+    <main>
+        <section id="sigilo">
+            <div class="wrap">
+                <div class="section-head">
+                    <span class="eyebrow">Guia · eproc</span>
+                    <h1>Níveis de sigilo no eproc: o que significa cada um</h1>
+                    <p class="lede">No eproc, processos e documentos podem receber seis níveis de sigilo, de 0 a 5. Quanto maior o nível, menos gente vê. Os níveis 0, 1 e 5 são indicados para o processo inteiro; os níveis 2, 3 e 4 são indicados para documentos específicos, quando houver necessidade e determinação do(a) magistrado(a).</p>
+                    <p class="lede">Por padrão, os documentos juntados recebem o mesmo nível do processo, mas também é possível dar sigilo só a alguns documentos de um processo público.</p>
+                </div>
+
+                <div class="sigilo-resumo" id="resumo">
+                    <h2>Resumo dos níveis</h2>
+                    <p class="sigilo-scroll-hint">Arraste a tabela para o lado para ver todas as colunas.</p>
+                    <div class="table-scroll" tabindex="0" role="region" aria-label="Tabela dos níveis de sigilo do eproc">
+                        <table class="sigilo-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Nível</th>
+                                    <th scope="col">Para que serve</th>
+                                    <th scope="col">Usuários internos</th>
+                                    <th scope="col">Advogado vinculado ao processo</th>
+                                    <th scope="col">Advogado não vinculado</th>
+                                    <th scope="col">Consulta pública</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr id="nivel-0">
+                                    <th scope="row"><span class="nivel-badge nivel-0">0</span> sem sigilo</th>
+                                    <td>Processos públicos</td>
+                                    <td>Todos veem a íntegra</td>
+                                    <td>Íntegra</td>
+                                    <td>Vê informações e movimentações; para ver a íntegra, digita o código de autenticação (o acesso fica registrado)</td>
+                                    <td>Capa, eventos e documentos decisórios (despachos, decisões, sentenças, acórdãos)</td>
+                                </tr>
+                                <tr id="nivel-1">
+                                    <th scope="row"><span class="nivel-badge nivel-1">1</span> segredo de justiça</th>
+                                    <td>Processos em segredo de justiça (obrigatório desde o protocolo nas classes em que a lei exige)</td>
+                                    <td>Só quem está lotado na unidade do processo</td>
+                                    <td>Íntegra</td>
+                                    <td>Só detalhes básicos (classe, assunto, situação, juiz, órgão julgador), consultando pelo número. Não vê partes nem documentos, mas pode peticionar</td>
+                                    <td>Nada. Exceção: número + chave do processo mostra os autos</td>
+                                </tr>
+                                <tr id="nivel-2">
+                                    <th scope="row"><span class="nivel-badge nivel-2">2</span></th>
+                                    <td>Documentos que exigem confidencialidade até o cumprimento de uma ordem (ex.: decisão de bloqueio via Bacenjud). Só por determinação judicial</td>
+                                    <td>Lotados na unidade, <strong>exceto estagiários</strong></td>
+                                    <td><strong>Perde o acesso</strong>; só com permissão expressa. Polícia e Ministério Público vinculados continuam vendo</td>
+                                    <td>Só com permissão expressa</td>
+                                    <td>"Processo Sigiloso"</td>
+                                </tr>
+                                <tr id="nivel-3">
+                                    <th scope="row"><span class="nivel-badge nivel-3">3</span></th>
+                                    <td>Documentos, imagens ou mídias com dados pessoais sensíveis</td>
+                                    <td>Lotados na unidade, exceto estagiários</td>
+                                    <td>Só com permissão expressa do(a) magistrado(a) (vale também para Polícia e MP)</td>
+                                    <td>Só com permissão expressa</td>
+                                    <td>"Processo sigiloso"</td>
+                                </tr>
+                                <tr id="nivel-4">
+                                    <th scope="row"><span class="nivel-badge nivel-4">4</span></th>
+                                    <td>Documentos que exigem defesa da intimidade, restritos a poucos perfis</td>
+                                    <td>Só Gerente de Secretaria e Magistrado(a) da unidade</td>
+                                    <td>Só com permissão expressa</td>
+                                    <td>Só com permissão expressa</td>
+                                    <td>"Processo sigiloso"</td>
+                                </tr>
+                                <tr id="nivel-5">
+                                    <th scope="row"><span class="nivel-badge nivel-5">5</span></th>
+                                    <td>Casos excepcionais; o nível mais rigoroso</td>
+                                    <td>Só o(a) magistrado(a) da unidade. O Gerente de Secretaria vê apenas a lista de números, sem acesso</td>
+                                    <td>Só com permissão expressa do proponente (delegado, promotor ou magistrado)</td>
+                                    <td>Só com permissão expressa</td>
+                                    <td>"Processo não encontrado"</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="sigilo-alerta">O nível 5 pode impedir a manifestação dos interessados e o trabalho de quem cumpre os atos judiciais. Use só quando for realmente necessário.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="quem-atribui" class="band">
+            <div class="wrap">
+                <div class="docs-shell sigilo-texto">
+                    <h2>Quem pode atribuir cada nível</h2>
+                    <p>Na distribuição e no cadastro, cada perfil só consegue escolher alguns níveis:</p>
+                    <ul class="sigilo-lista">
+                        <li><strong>Advogado(a):</strong> nível 0 ou 1.</li>
+                        <li><strong>Procurador(a) de entidade:</strong> até o nível 2.</li>
+                        <li><strong>Ministério Público:</strong> níveis 0, 1, 2, 4 e 5.</li>
+                        <li><strong>Usuário eproc (servidor):</strong> níveis 0, 1, 2 e 3.</li>
+                        <li><strong>Gerente de Secretaria:</strong> níveis 0, 1, 2, 3 e 4.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section id="como-alterar">
+            <div class="wrap">
+                <div class="docs-shell sigilo-texto">
+                    <h2>Como alterar o nível de sigilo</h2>
+                    <p><strong>Do processo:</strong> em <em>Informações Adicionais</em>, clique em <em>Editar</em> e escolha o novo nível em <em>Nível de Sigilo do Processo</em>. Nos processos da Infância e Juventude, confira o nível depois da distribuição e sempre que houver mudança de classe ou de cadastro.</p>
+                    <p><strong>De um documento:</strong> pelo menu, use <em>Alterar Nível de Sigilo do Documento</em>, ou clique no ícone de sigilo ao lado do documento, na tabela de eventos dos autos digitais.</p>
+                    <p><strong>Dar ou negar acesso a alguém (permissão/negação expressa):</strong> com autorização do(a) magistrado(a), dentro do processo use <em>Ações → Permissão/Negação Expressa</em> (ou, pelo menu, <em>Permissões Expressas no Processo</em>). Para documentos, use <em>Permissões no Documento</em>. A permissão em bloco só funciona entre documentos com o mesmo nível de sigilo, e o nível da permissão precisa ser igual ao do documento.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="eploc" class="band">
+            <div class="wrap">
+                <div class="section-head">
+                    <span class="eyebrow">Extensão gratuita</span>
+                    <h2>Como o eploc ajuda com o sigilo</h2>
+                </div>
+                <div class="features sigilo-features">
+                    <div class="feature-card" data-video="eproc-sigilo-documentos-lote">
+                        <div class="feature-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/></svg></div>
+                        <h3>Sigilo em bloco num passo só</h3>
+                        <p>Na alteração de sigilo em bloco, escolha o nível no cabeçalho da coluna e ele é aplicado a todos os documentos marcados.</p>
+                        <p class="sigilo-card-link"><a href="/manual/funcionalidades/eproc-sigilo-documentos-lote">Como funciona →</a></p>
+                    </div>
+                    <div class="feature-card" data-video="eproc-sigilo-nivel3-migrados">
+                        <div class="feature-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
+                        <h3>Processos migrados do PJe <span class="court-tag">TJMG</span></h3>
+                        <p>A migração deixou documentos com sigilo "Interno Nível 3". O eploc aponta cada um, com atalho, e troca o nível de cada documento com um clique.</p>
+                        <p class="sigilo-card-link"><a href="/manual/funcionalidades/eproc-sigilo-nivel3-migrados">Como funciona →</a></p>
+                    </div>
+                </div>
+                <p class="sigilo-cta"><a href="https://chromewebstore.google.com/detail/eploc/fkpkkenjcfpplmhlfdbabhcdhmhiojhj" target="_blank" rel="noopener noreferrer" class="btn-primary">Instalar o eploc grátis</a></p>
+            </div>
+        </section>
+
+        <section id="faq-sigilo">
+            <div class="wrap">
+                <div class="section-head">
+                    <span class="eyebrow">Dúvidas</span>
+                    <h2>Perguntas frequentes</h2>
+                </div>
+                <div class="faq">
+                    <details class="faq-item">
+                        <summary>O que é segredo de justiça nível 1 no eproc?</summary>
+                        <p>É o nível usado nos processos que tramitam em segredo de justiça. Só os servidores da unidade e as partes e advogados vinculados ao processo veem a íntegra. Na consulta pública nada aparece, a não ser que se use o número junto com a chave do processo.</p>
+                    </details>
+                    <details class="faq-item">
+                        <summary>O advogado consegue ver um processo com sigilo nível 2?</summary>
+                        <p>Não, mesmo estando vinculado ao processo. No nível 2 o advogado perde o acesso e só volta a ver os autos com permissão expressa. Polícia e Ministério Público vinculados continuam com acesso.</p>
+                    </details>
+                    <details class="faq-item">
+                        <summary>Qual a diferença entre os níveis 3, 4 e 5?</summary>
+                        <p>O nível 3 é visto pelos servidores da unidade (exceto estagiários). O nível 4, só pelo Gerente de Secretaria e pelo(a) magistrado(a). O nível 5, só pelo(a) magistrado(a). Nos três, quem é de fora precisa de permissão expressa.</p>
+                    </details>
+                    <details class="faq-item">
+                        <summary>Estagiário vê processo com sigilo?</summary>
+                        <p>Vê os de nível 0 e 1 da sua unidade. A partir do nível 2, o perfil de estagiário não tem acesso.</p>
+                    </details>
+                    <details class="faq-item">
+                        <summary>Por que processos migrados do PJe ficaram com sigilo nível 3?</summary>
+                        <p>Na migração, alguns documentos chegaram ao eproc com sigilo "Interno Nível 3". O eploc identifica esses documentos e permite corrigir o nível de cada um com um clique.</p>
+                    </details>
+                </div>
+                <p class="sigilo-fonte">Baseado nas regras de sigilo do eproc adotadas no TJMG. As regras podem variar conforme a configuração de cada tribunal; em caso de dúvida, consulte as orientações oficiais do seu tribunal. O eploc é independente e não tem vínculo com o TJMG, o CNJ ou outros órgãos.</p>
+            </div>
+        </section>
+    </main>
+
+    {% include footer.html %}
+
+    <div class="img-modal video-modal" id="video-modal" hidden role="dialog" aria-modal="true" aria-label="Vídeo de demonstração">
+        <button class="video-modal-close" type="button" aria-label="Fechar">&times;</button>
+        <div class="video-modal-frame" id="video-modal-frame"></div>
+    </div>
+
+</body>
+</html>

@@ -17,6 +17,11 @@ A migração do PJe aplica o sigilo "Interno Nível 3" a todo documento que era 
 nível, as partes não veem a peça, e isso costuma passar despercebido. Este recurso aponta esses
 documentos: uma faixa acima da tabela de eventos lista onde estão, e cada documento ganha uma marca.
 
+::: tip O que significa cada nível de sigilo?
+Antes de confirmar ou trocar o nível 3, **[veja o guia completo dos níveis de sigilo no
+eproc](https://eploc.com.br/sigilo-eproc)**: quem vê o processo em cada nível, o que aparece na consulta pública e quem pode atribuir cada um.
+:::
+
 ## Onde aparece
 
 **eproc do TJMG**, página do processo, em processos migrados do PJe: faixa acima da tabela de

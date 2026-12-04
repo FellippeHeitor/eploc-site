@@ -16,6 +16,11 @@ Na alteração de sigilo em bloco, o eproc exige escolher o nível de sigilo doc
 Este recurso acrescenta ao cabeçalho da coluna "Sigilo documento" uma lista que aplica o nível
 escolhido a todos os documentos marcados de uma vez.
 
+::: tip O que significa cada nível de sigilo?
+**[Veja o guia completo dos níveis de sigilo no eproc](https://eploc.com.br/sigilo-eproc)**: quem vê o
+processo em cada nível, o que aparece na consulta pública e quem pode atribuir cada um.
+:::
+
 ## Onde aparece
 
 **eproc**, tela de alteração de sigilo de documentos, no modo em bloco.
