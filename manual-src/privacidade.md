@@ -13,8 +13,8 @@ de dúvida, vale o que está nela.
 - O eploc roda **inteiramente no seu navegador**. O desenvolvedor não opera servidor e não recebe
   nenhum dado de processo, de parte, de usuário ou de configuração.
 - Não há publicidade, rastreamento nem venda de dados.
-- O único envio de dados para fora do navegador que depende de você é o
-  [backup no Google Drive](./geral/backup-google-drive), que é **opcional** e vem **desligado**.
+- Alguns recursos enviam dados a outros serviços, como o seu Google Drive, o PJe ou o verificador de
+  assinaturas do ITI. Todos estão em [Quando algum dado sai do navegador](#quando-algum-dado-sai-do-navegador).
 
 ## O que o eploc lê
 
@@ -26,8 +26,9 @@ exibir essas informações na sua tela. Ele não lê páginas de outros sites.
 
 | Dado | Onde fica |
 |---|---|
-| Conteúdo das páginas do eproc, SEI, RUPE e TJMG | Só na página aberta. Não é copiado para lugar nenhum. |
+| Conteúdo das páginas do eproc, SEI, RUPE e TJMG | Só na página aberta, salvo o que esta página descreve. |
 | Dados de processos lidos para os [modelos de mensagem](./funcionalidades/eproc-modelos-mensagem) (número, classe, nomes das partes) | Neste computador, por até 24 horas, fora dos backups. |
+| Resultados da [Triagem de processos](./funcionalidades/eproc-triagem-processos) (partes, CPF/CNPJ, achados e certidão) | Neste computador, por 30 dias, fora dos backups. Dá para desligar no card da triagem. Só vão para um arquivo se você os exportar. |
 | Descrições de eventos de processos migrados ([Restaurar descrição](./funcionalidades/eproc-restaurar-descricao-eventos-migrados)) | Neste computador, por 30 minutos, fora dos backups. |
 | Nomes de usuários associados a matrículas ([Exibir nomes](./funcionalidades/eproc-exibir-nomes-usuarios)) | Neste computador, fora dos backups. |
 | Histórico de alertas ([Alertas menos intrusivos](./funcionalidades/eproc-alertas-inline)) | Neste computador, últimos 7 dias, fora dos backups. |
@@ -55,6 +56,8 @@ Você pode apagar tudo a qualquer momento removendo a extensão.
 | [Backup no Google Drive](./geral/backup-google-drive) (opcional, desligado por padrão) | Cópia das configurações e dados do eploc (o mesmo conteúdo do [backup em arquivo](./geral/backup-arquivo)) | Pasta de dados do aplicativo na **sua** conta Google, direto do navegador para o Google. |
 | [Atalho PJe Mídias](./funcionalidades/eproc-midias-link) (ligado por padrão) | O número do processo aberto, numa consulta como a que você faria à mão | `midias.pje.jus.br`, usando a sua sessão. |
 | [Abrir processo migrado no PJe](./funcionalidades/eproc-abrir-processo-pje) (só ao clicar) | O número do processo aberto, pesquisado na consulta processual como você faria à mão | `pje.tjmg.jus.br`, numa aba aberta com a sua sessão. |
+| [Triagem de processos](./funcionalidades/eproc-triagem-processos) (só ao triar, com a pesquisa no PJe ligada e permitida) | CPF/CNPJ e nomes das partes, pesquisados na consulta processual como você faria à mão | `pje.tjmg.jus.br`, usando a sua sessão. |
+| [Validar no ITI](./funcionalidades/eproc-validar-assinatura-digital) (só ao clicar) | O documento em PDF aberto. Evite usar em processos sigilosos | `validar.iti.gov.br`, o verificador de assinaturas do governo federal. |
 | Sincronização do navegador (se ligada no seu Chrome/Edge) | Configurações guardadas no armazenamento sincronizado | Conta do navegador (Google ou Microsoft). |
 | [Backup em arquivo](./geral/backup-arquivo) | O arquivo que você mesmo baixa | Seu computador. |
 
