@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="eploc-script" content="eproc-triagem-processos">
+<title>Reel: Triagem de processos (narrado)</title>
+<!--
+  Reel vertical (1080x1920) da "Triagem de processos", narrado (audio.wav, não versionado; render.mjs o usa como trilha).
+  Como no reel modo-app, nenhum instante é escrito à mão: cada ação se prende a uma palavra por em(legenda, 'palavra').
+  Trocou a gravação? Rode alinhar.py (~/.cache/eploc-voz), que regrava FALA e FIM_FALA. Só mudança de TEXTO mexe na cena.
+  Cores e textos de eproc-triagem-processos.ts (faixa das linhas, menu "eploc", painel, confirmação) e de
+  lib/certidao-triagem.ts (itens da certidão, encurtados). Processos, partes e valores fictícios.
+-->
+<link rel="stylesheet" href="../base/reel.css">
+<style>
+.fala { position: absolute; left: 33px; right: 96px; top: 150px; height: 140px; z-index: 30; }
+.kicker { display: inline-block; padding: 3px 10px; border-radius: 999px; background: var(--pink); color: #fff; font-weight: 600; font-size: 13px; letter-spacing: .3px; }
+.frase { position: absolute; left: 0; right: 0; top: 34px; font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 33px; line-height: 1.04; letter-spacing: -.3px; opacity: 0; }
+.frase span { white-space: nowrap; color: rgba(34, 24, 39, .24); }
+.frase span.dita { color: var(--ink); }
+.frase span.agora { color: var(--pink); }
+
+.janela { position: absolute; left: 28px; width: 420px; top: 296px; height: 328px; border-radius: 14px; overflow: hidden;
+  background: #fff; box-shadow: 0 2px 4px rgba(34,24,39,.06), 0 24px 60px -20px rgba(34,24,39,.45); }
+.so-tjmg { display: inline-block; margin-left: 6px; padding: 3px 10px; border-radius: 999px; background: var(--ink); color: #fff; font-weight: 600; font-size: 13px; }
+/* Aviso de independência: fica na tela o vídeo todo e volta, maior, no cartão final. Não tirar. */
+.aviso-tjmg { position: absolute; left: 247px; top: -2px; font-size: 14px; font-weight: 600; line-height: 14px; white-space: nowrap; color: var(--ink-muted); }
+.aviso-final { position: relative; margin-top: 14px; padding: 7px 14px; border: 1.5px solid #bdb7c6; border-radius: 10px; background: #fff; font-size: 15px; font-weight: 600; line-height: 1.3; text-align: center; color: var(--ink); }
+.final .final__lista { margin-top: 12px; gap: 5px; } .final .final__cta { margin-top: 14px; } .final .final__url { margin-top: 5px; }
+.conteudo { position: absolute; top: 56px; left: 0; right: 0; bottom: 0; overflow: hidden; background: #fff; color: #1d2433; }
+.camada { position: absolute; inset: 0; }
+.ic { width: 1em; height: 1em; fill: currentColor; flex: none; display: block; }
+
+/* Relatório Geral */
+.rel-cab { position: absolute; left: 12px; right: 8px; top: 8px; height: 30px; display: flex; align-items: center; justify-content: space-between; font-size: 16px; font-weight: 700; color: #0d5a96; }
+.bt-eploc { display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border: 1px solid #9db9ec; border-radius: 6px; background: #eaf1fd; color: #1f5fd1; font-size: 14px; font-weight: 600; }
+.bt-eploc img { width: 16px; height: 16px; }
+.th, .tr { position: absolute; left: 8px; right: 8px; display: grid; grid-template-columns: 24px 196px 88px 1fr; align-items: center; font-size: 12.5px; white-space: nowrap; }
+.th { top: 44px; height: 26px; background: #e8edf4; font-weight: 700; color: #3a3a3a; }
+.tr { height: 46px; border-bottom: 1px solid #e6e9ee; background: #fff; }
+.tr i { width: 12px; height: 12px; margin-left: 8px; border: 1.5px solid #959baa; border-radius: 2px; }
+.tr b { font-family: var(--mono); font-weight: 600; font-size: 13px; letter-spacing: -.5px; }
+.tr::before { content: ""; position: absolute; left: 0; top: 0; width: 4px; height: calc(100% * var(--f, 0)); background: #d23a71; }
+.tr .chip { position: absolute; left: 216px; top: 15px; }
+.menu { position: absolute; right: 8px; top: 40px; width: 300px; padding: 6px; border: 1px solid #dcd8e2; border-radius: 8px; background: #fff; box-shadow: 0 16px 40px rgba(29,36,51,.28); opacity: 0; transform-origin: 90% 0; }
+.menu > div { display: flex; gap: 10px; padding: 8px 10px; border-radius: 6px; font-size: 15px; font-weight: 600; }
+.menu .ic { font-size: 20px; color: #1f5fd1; }
+.menu small { display: block; margin-top: 2px; font-size: 12.5px; font-weight: 400; line-height: 1.35; color: #646b7a; }
+
+/* Lista do que conferir, uma por processo */
+.conf { position: absolute; left: 204px; top: 62px; width: 196px; padding: 9px 12px; border-radius: 10px; background: #fff; border: 1px solid #ebe1e6; box-shadow: 0 14px 34px -10px rgba(34,24,39,.5); opacity: 0; font-size: 15px; font-weight: 600; }
+.conf div { display: flex; align-items: center; gap: 9px; height: 27px; white-space: nowrap; }
+.conf div::before { content: ""; width: 14px; height: 14px; border: 2px solid var(--pink); border-radius: 4px; flex: none; }
+
+/* Leitura: inicial x cadastro */
+.folha { position: absolute; left: 10px; top: 34px; width: 206px; height: 230px; padding: 10px 12px; border: 1px solid #e2e5e9; border-radius: 4px; box-shadow: 0 10px 24px -12px rgba(34,24,39,.5); background: #fff; font: 12.5px/1.45 Georgia, serif; overflow: hidden; }
+.folha h3 { font-size: 13px; text-align: center; margin-bottom: 6px; }
+.folha p { margin-bottom: 7px; }
+.folha mark, .trecho mark { background: rgba(255, 213, 79, calc(.75 * var(--m, 0))); color: inherit; border-radius: 2px; }
+.varre { position: absolute; left: 0; right: 0; height: 34px; background: linear-gradient(rgba(232,25,95,0), rgba(232,25,95,.22)); border-bottom: 2px solid var(--pink); }
+.cad { position: absolute; left: 246px; top: 34px; width: 164px; }
+.cad h3, .tit-l { font-size: 13px; font-weight: 700; color: #0d5a96; }
+.campo { margin-top: 7px; padding: 6px 9px; border: 1.5px solid #dcd8e2; border-radius: 8px; background: #fff; font-size: 13px; line-height: 1.3; position: relative; }
+.campo small { display: block; font-size: 12px; color: #646b7a; }
+.campo .ic { position: absolute; right: 7px; top: 12px; font-size: 20px; }
+.fios { position: absolute; inset: 0; width: 420px; height: 272px; }
+.tit-l { position: absolute; top: 10px; font-size: 14px; }
+
+/* Busca de outros processos */
+.alvo { position: absolute; left: 12px; right: 12px; top: 14px; height: 40px; display: flex; align-items: center; gap: 9px; padding: 0 13px; border: 1.5px solid #9db9ec; border-radius: 999px; font-size: 15px; font-weight: 600; white-space: nowrap; }
+.alvo .ic { font-size: 20px; color: #1f5fd1; }
+.base { position: absolute; top: 72px; width: 192px; height: 184px; border: 1px solid #dcd8e2; border-radius: 12px; background: #fff; box-shadow: 0 12px 28px -16px rgba(34,24,39,.5); overflow: hidden; }
+.base h3 { height: 36px; padding: 7px 13px; font-size: 16px; color: #fff; }
+.base p { position: absolute; left: 13px; right: 10px; top: 124px; font-size: 14px; font-weight: 600; line-height: 1.3; }
+.base .res { position: absolute; left: 13px; right: 13px; height: 18px; border-radius: 5px; background: #ece9f1; }
+
+/* Painel da triagem */
+.painel { position: absolute; left: 8px; top: 8px; width: 404px; height: 256px; display: flex; flex-direction: column; border: 1px solid #dcd8e2; border-radius: 8px; background: #fff; box-shadow: 0 16px 40px rgba(29,36,51,.3); overflow: hidden; }
+.p-topo { flex: none; height: 36px; display: flex; align-items: center; gap: 8px; padding: 0 12px; border-bottom: 1px solid #dcd8e2; font-size: 15px; font-weight: 600; background: #fff; z-index: 2; }
+.p-topo img { width: 18px; height: 18px; }
+.p-lista { flex: 1; position: relative; overflow: hidden; }
+.p-rola { position: absolute; left: 0; right: 0; top: 0; }
+.p-proc { display: flex; align-items: center; gap: 7px; height: 34px; padding: 0 12px; font-size: 13.5px; white-space: nowrap; }
+.p-proc b { font-family: var(--mono); font-weight: 600; letter-spacing: -.5px; color: #1f5fd1; }
+.p-proc .ic { font-size: 18px; color: #9a5800; }
+.p-cert { height: 128px; padding: 0 12px 8px; }
+.bt { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border: 1px solid #9db9ec; border-radius: 5px; background: #eaf1fd; color: #1f5fd1; font-size: 13.5px; font-weight: 600; white-space: nowrap; }
+.mini { position: relative; height: 84px; margin-top: 7px; border: 1px solid #dcd8e2; border-radius: 6px; overflow: hidden; background: #fff; }
+.mini i { display: block; height: 4px; margin: 7px 12px 0; border-radius: 2px; background: #d9d5e0; }
+.mini span { position: absolute; right: 6px; bottom: 6px; padding: 1px 9px; border: 1px solid #f0c77a; border-radius: 10px; background: #fff3dc; font-size: 12.5px; }
+.item { position: relative; padding: 5px 12px 5px 40px; font-size: 14px; line-height: 1.36; }
+.item > .ic { position: absolute; left: 13px; top: 6px; font-size: 19px; color: #9a5800; }
+.item.ok > .ic { color: #18794e; }
+.trecho { display: block; margin: 3px 0 6px; padding-left: 7px; border-left: 2px solid #dcd8e2; color: #646b7a; font-style: italic; }
+.dialogo { position: absolute; left: 50px; top: 52px; width: 320px; padding: 14px 16px; border-radius: 12px; background: #fff; border: 1px solid #dcd8e2; box-shadow: 0 24px 60px rgba(29,36,51,.5); font-size: 14.5px; line-height: 1.4; opacity: 0; }
+.dialogo .ac { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+.dialogo .ac b { padding: 5px 16px; border-radius: 999px; background: #d3e3fd; color: #0842a0; font-weight: 600; }
+.dialogo .ac b.p { background: #0b57d0; color: #fff; }
+
+/* Certidão e minuta */
+.cert { position: absolute; background: #fff; border: 1px solid #dcd8e2; border-radius: 6px; overflow: hidden; color: #333; font: 13px/1.36 Arial, sans-serif; opacity: 0; box-shadow: 0 16px 40px -10px rgba(29,36,51,.4); }
+.cert > p { margin: 8px 12px 0; }
+.cert .it { position: relative; display: grid; grid-template-columns: 38px 22px 1fr; margin: 6px 8px 0; padding: 4px 4px; border-radius: 5px; }
+.cert .it > b { text-align: center; color: #555; }
+.editor { position: absolute; left: 8px; top: 8px; width: 404px; height: 256px; border: 1px solid #dcd8e2; border-radius: 8px; background: #ecebf0; overflow: hidden; opacity: 0; }
+.ed-topo { height: 40px; display: flex; align-items: center; justify-content: space-between; padding: 0 10px 0 13px; background: #0d5a96; color: #fff; font-size: 15px; font-weight: 600; }
+.ed-topo b { padding: 4px 16px; border-radius: 5px; background: #fff; color: #0d5a96; font-size: 14.5px; }
+.voce { position: absolute; z-index: 51; padding: 3px 12px; border-radius: 999px; background: var(--pink); color: #fff; font-weight: 700; font-size: 17px; opacity: 0; }
+</style>
+</head>
+<body>
+<div class="blob blob--a"></div>
+<div class="blob blob--b"></div>
+<div class="legenda" id="legenda"></div>
+<div class="fala"><span class="kicker" id="kicker"></span><span class="so-tjmg">eproc do TJMG</span><div class="aviso-tjmg">Extensão independente,<br>sem vínculo com o TJMG</div><div id="frases"></div></div>
+
+<div class="janela" id="janela">
+  <div class="nav-browser"><i></i><i></i><i></i><span>eproc · Relatório Geral de Processos</span></div>
+  <div class="navbar"><div class="burger"></div><div class="dot"></div><div class="perfil">SECRETARIA · DIRETOR(A)</div><div class="sp"></div><div class="dot"></div><div class="dot"></div></div>
+  <div class="conteudo">
+    <div class="camada" id="relatorio"></div>
+    <div id="confs"></div>
+    <div class="menu" id="menu"><div id="mTriar"><svg class="ic" viewBox="0 -960 960 960"><path d="M132-120q-24 0-42-18t-18-42v-600q0-24 18-42t42-18h696q24 0 42 18t18 42v600q0 24-18 42t-42 18H132Zm0-60h696v-600H132v600Zm228-100q17 0 28.5-11.5T400-320q0-17-11.5-28.5T360-360H240q-17 0-28.5 11.5T200-320q0 17 11.5 28.5T240-280h120Zm222-193-29-29q-12-12-28-11.5T497-501q-11 12-11.5 28t11.5 28l64 64q9 9 21 9t21-9l149-149q12-12 12-28t-12-28q-12-12-28.5-12T695-586L582-473Zm-222 33q17 0 28.5-11.5T400-480q0-17-11.5-28.5T360-520H240q-17 0-28.5 11.5T200-480q0 17 11.5 28.5T240-440h120Zm0-160q17 0 28.5-11.5T400-640q0-17-11.5-28.5T360-680H240q-17 0-28.5 11.5T200-640q0 17 11.5 28.5T240-600h120ZM132-180v-600 600Z"/></svg><span>Triar 4 processos<small>Os processos desta página com a faixa à esquerda.</small></span></div></div>
+
+    <div class="camada" id="leitura" style="background:#f6f5f8">
+      <div class="tit-l" style="left:12px">Petição inicial</div><div class="tit-l" style="left:248px">Cadastro no eproc</div>
+      <div class="folha"><h3>PETIÇÃO INICIAL</h3><p><mark id="k0">JOÃO EXEMPLO</mark>, por sua advogada, propõe ação contra <mark id="k0b">EMPRESA TESTE</mark>.</p><p>Requer os benefícios da <mark id="k1">gratuidade da justiça</mark>, por não poder arcar com as custas.</p><p>Dá à causa o valor de <mark id="k2">R$&nbsp;30.000,00</mark>.</p><div class="varre" id="varre"></div></div>
+      <svg class="fios" viewBox="0 0 420 272"><path id="f0"/><path id="f1"/><path id="f2"/></svg>
+      <div class="cad" id="cad"></div>
+    </div>
+
+    <div class="camada" id="busca" style="background:#f6f5f8">
+      <div class="alvo"><svg class="ic" viewBox="0 -960 960 960"><path d="M378-329q-108.16 0-183.08-75Q120-479 120-585t75-181q75-75 181.5-75t181 75Q632-691 632-584.85 632-542 618-502q-14 40-42 75l242 240q9 8.56 9 21.78T818-143q-9 9-22.22 9-13.22 0-21.78-9L533-384q-30 26-69.96 40.5Q423.08-329 378-329Zm-1-60q81.25 0 138.13-57.5Q572-504 572-585t-56.87-138.5Q458.25-781 377-781q-82.08 0-139.54 57.5Q180-666 180-585t57.46 138.5Q294.92-389 377-389Z"/></svg><span>João Exemplo × Empresa Teste</span></div>
+      <div class="base" id="bEproc" style="left:12px"><h3 style="background:#0d5a96">eproc</h3><div class="res" style="top:48px"></div><div class="res" style="top:72px"></div><div class="res" style="top:96px"></div><p></p></div>
+      <div class="base" id="bPje" style="left:216px"><h3 style="background:#5b6472">PJe</h3><div class="res" style="top:48px"></div><div class="res" style="top:72px"></div><div class="res" style="top:96px"></div><p></p></div>
+    </div>
+
+    <div class="painel" id="painel">
+      <div class="p-topo"><img src="../../icon32.png" alt="">Triagem</div>
+      <div class="p-lista"><div class="p-rola" id="rola">
+        <div class="p-proc"><svg class="ic" viewBox="0 -960 960 960"><path d="M92-120q-9 0-15.5-4T66-135q-4-7-4.5-14.5T66-165l388-670q5-8 11.5-11.5T480-850q8 0 14.5 3.5T506-835l388 670q5 8 4.5 15.5T894-135q-4 7-10.5 11t-15.5 4H92Zm413.5-125.5Q514-254 514-267t-8.5-21.5Q497-297 484-297t-21.5 8.5Q454-280 454-267t8.5 21.5Q471-237 484-237t21.5-8.5Zm0-111Q514-365 514-378v-164q0-13-8.5-21.5T484-572q-13 0-21.5 8.5T454-542v164q0 13 8.5 21.5T484-348q13 0 21.5-8.5Z"/></svg><b>5001234-56.2026.8.00.0001</b><span id="pontos"></span></div>
+        <div class="p-cert"><span class="bt" id="btCopiar"><svg class="ic" viewBox="0 -960 960 960"><path d="M300-200q-24 0-42-18t-18-42v-560q0-24 18-42t42-18h440q24 0 42 18t18 42v560q0 24-18 42t-42 18H300Zm0-60h440v-560H300v560ZM180-80q-24 0-42-18t-18-42v-590q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v590h470q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32Q662.75-80 650-80H180Zm120-180v-560 560Z"/></svg>Copiar e iniciar minuta</span><div class="mini" id="mini"><i style="width:45%"></i><i style="width:30%"></i><i style="width:86%;margin-top:12px"></i><i style="width:78%"></i><i style="width:83%"></i><i style="width:60%"></i><span>Itens a retificar</span></div></div>
+        <div class="item" id="itGrat"></div>
+        <div class="item"><svg class="ic" viewBox="0 -960 960 960"><path d="M92-120q-9 0-15.5-4T66-135q-4-7-4.5-14.5T66-165l388-670q5-8 11.5-11.5T480-850q8 0 14.5 3.5T506-835l388 670q5 8 4.5 15.5T894-135q-4 7-10.5 11t-15.5 4H92Zm413.5-125.5Q514-254 514-267t-8.5-21.5Q497-297 484-297t-21.5 8.5Q454-280 454-267t8.5 21.5Q471-237 484-237t21.5-8.5Zm0-111Q514-365 514-378v-164q0-13-8.5-21.5T484-572q-13 0-21.5 8.5T454-542v164q0 13 8.5 21.5T484-348q13 0 21.5-8.5Z"/></svg><b>Possível duplicidade (eproc)</b><br>1 processo das mesmas partes.</div>
+        <div class="item"><svg class="ic" viewBox="0 -960 960 960"><path d="M92-120q-9 0-15.5-4T66-135q-4-7-4.5-14.5T66-165l388-670q5-8 11.5-11.5T480-850q8 0 14.5 3.5T506-835l388 670q5 8 4.5 15.5T894-135q-4 7-10.5 11t-15.5 4H92Zm413.5-125.5Q514-254 514-267t-8.5-21.5Q497-297 484-297t-21.5 8.5Q454-280 454-267t8.5 21.5Q471-237 484-237t21.5-8.5Zm0-111Q514-365 514-378v-164q0-13-8.5-21.5T484-572q-13 0-21.5 8.5T454-542v164q0 13 8.5 21.5T484-348q13 0 21.5-8.5Z"/></svg><b>Comprovante de endereço</b><br>Não reconhecido no evento 1.</div>
+        <div class="item ok"><svg class="ic" viewBox="0 -960 960 960"><path d="m421-389-98-98q-9-9-22-9t-23 10q-9 9-9 22t9 22l122 123q9 9 21 9t21-9l239-239q10-10 10-23t-10-23q-10-9-23.5-8.5T635-603L421-389Zm59 309q-82 0-155-31.5t-127.5-86Q143-252 111.5-325T80-480q0-83 31.5-156t86-127Q252-817 325-848.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 82-31.5 155T763-197.5q-54 54.5-127 86T480-80Z"/></svg><b>Valor da causa</b><br>Confere com a inicial.</div>
+      </div></div>
+    </div>
+    <div class="dialogo" id="dialogo">eploc: Marcar a justiça gratuita como “Requerida” para João Exemplo?<div class="ac"><b class="p" id="btOk">OK</b><b>Cancelar</b></div></div>
+
+    <div class="editor" id="editor"><div class="ed-topo">Minuta · Certidão<b id="btSalvar">Salvar</b></div></div>
+    <div class="cert" id="cert"><p>ASSUNTO: Obrigação de fazer<br>VALOR DA CAUSA: R$ 30.000,00</p><p>Certifico que:</p>
+      <div class="it" id="c7"><b>( X )</b><b>7</b><span>Há outro processo envolvendo mesmas partes: <b>5000987-65.2026.8.00.0001</b><span id="edicao" style="color:#1f5fd1;font-weight:700"></span></span></div>
+      <div class="it" id="c9"><b>( X )</b><b>9</b><span>Foram feitas, de ofício, as retificações: <b>justiça gratuita</b>.</span></div>
+      <div class="it" id="c12"><b>( X )</b><b>12</b><span>Não houve juntada de comprovante de endereço.</span></div></div>
+  </div>
+</div>
+<div class="voce" id="voce">você</div>
+
+<script src="../base/reel.js"></script>
+<script>
+// ── Fala: cada linha é uma legenda; palavra@instante (gerado por alinhar.py) ─────────
+const FALA = `
+Chegou@0.09 processo@0.37 novo.@0.83
+Antes@1.24 da@1.56 primeira@1.69 minuta,@2.22 alguém@3.01 precisa@3.13 conferir.@3.65
+Partes,@4.66 valor@5.40 da@5.44 causa,@5.57 gratuidade,@6.43 tutela,@7.08 documentos.@7.68
+E@8.90 se@8.94 já@8.98 não@9.02 existe@9.06 outro@9.42 processo@9.72 igual.@10.43
+Um@10.70 por@11.18 um.@11.76
+Agora@12.58 o@12.62 eploc@12.66 faz@12.90 a@13.12 primeira@13.19 leitura.@13.78
+No@14.96 Relatório@15.04 Geral,@15.33 clique@15.84 em@16.26 Triar@16.51 processos.@16.75
+Em@18.10 segundo@18.17 plano,@18.24 ele@18.74 lê@19.16 a@19.20 petição@19.24 inicial,@19.65
+compara@20.36 com@21.09 o@21.15 cadastro,@21.31
+e@22.09 procura@22.13 outros@22.60 processos@23.08 das@23.80 mesmas@24.04 partes,@24.79 no@25.00 eproc@25.16 e@25.64 no@25.76 PJe.@25.94
+No@26.86 painel,@26.90 você@27.17 vê@27.68 o@27.72 que@27.76 precisa@27.98 de@28.45 atenção,@28.60
+com@29.54 o@29.58 trecho@29.62 da@29.90 inicial.@30.02
+A@30.98 gratuidade@31.06 foi@31.82 pedida,@31.86 mas@32.65 não@32.69 está@32.85 marcada?@32.97
+Um@34.04 botão@34.08 corrige,@34.14 depois@34.73 que@35.24 você@35.55 confirma.@35.61
+E@36.27 a@36.35 certidão@36.42 de@37.01 conferência@37.08 inicial@37.83 já@38.44 vem@38.64 escrita.@38.68
+Você@40.00 confere,@40.09 ajusta,@40.65 e@41.15 cola@41.24 na@41.70 minuta.@41.75
+O@42.98 eploc@43.02 adianta@43.07 a@43.46 conferência.@43.50 Quem@44.71 decide@44.75 é@45.00 você.@45.06
+Triagem@46.15 de@46.28 processos.@46.47 Novo@47.69 no@47.99 eploc,@48.19 para@49.15 o@49.30 eproc@49.40 do@49.94 TJMG.@50.12
+`.trim().split('\n').map((l) => l.split(' ').map((p) => { const [w, t] = p.split('@'); return { w, t: +t }; }));
+const FIM_FALA = 50.94;
+const limpa = (w) => w.toLowerCase().replace(/[^a-zà-ú]/g, '');
+// Instante da palavra na legenda (índice da linha); fim(i) é quando a legenda seguinte começa.
+function em(i, palavra) {
+  const p = FALA[i].find((x) => limpa(x.w) === palavra);
+  if (!p) throw new Error(`"${palavra}" não está na legenda ${i}`);
+  return p.t;
+}
+const ini = (i) => FALA[i][0].t;
+const fim = (i) => (i + 1 < FALA.length ? ini(i + 1) : FIM_FALA);
+$('frases').innerHTML = FALA.map((f) => `<div class="frase">${f.map((p) => `<span>${p.w}</span>`).join(' ')}</div>`).join('');
+const FRASES = [...document.querySelectorAll('.frase')].map((el, i) => ({ el, spans: [...el.children], palavras: FALA[i], t0: i ? ini(i) - 0.08 : -1, t1: fim(i) - 0.08 }));
+const KICKERS = [[-1, 'Processos novos'], [ini(5), 'Triagem']];
+const ICONES = {"check": "m378-332 363-363q9-9 21.5-9t21.5 9q9 9 9 21.5t-9 21.5L399-267q-9 9-21 9t-21-9L175-449q-9-9-8.5-21.5T176-492q9-9 21.5-9t21.5 9l159 160Z", "aviso": "M92-120q-9 0-15.5-4T66-135q-4-7-4.5-14.5T66-165l388-670q5-8 11.5-11.5T480-850q8 0 14.5 3.5T506-835l388 670q5 8 4.5 15.5T894-135q-4 7-10.5 11t-15.5 4H92Zm413.5-125.5Q514-254 514-267t-8.5-21.5Q497-297 484-297t-21.5 8.5Q454-280 454-267t8.5 21.5Q471-237 484-237t21.5-8.5Zm0-111Q514-365 514-378v-164q0-13-8.5-21.5T484-572q-13 0-21.5 8.5T454-542v164q0 13 8.5 21.5T484-348q13 0 21.5-8.5Z", "ok": "m421-389-98-98q-9-9-22-9t-23 10q-9 9-9 22t9 22l122 123q9 9 21 9t21-9l239-239q10-10 10-23t-10-23q-10-9-23.5-8.5T635-603L421-389Zm59 309q-82 0-155-31.5t-127.5-86Q143-252 111.5-325T80-480q0-83 31.5-156t86-127Q252-817 325-848.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 82-31.5 155T763-197.5q-54 54.5-127 86T480-80Z", "triar": "M132-120q-24 0-42-18t-18-42v-600q0-24 18-42t42-18h696q24 0 42 18t18 42v600q0 24-18 42t-42 18H132Zm0-60h696v-600H132v600Zm228-100q17 0 28.5-11.5T400-320q0-17-11.5-28.5T360-360H240q-17 0-28.5 11.5T200-320q0 17 11.5 28.5T240-280h120Zm222-193-29-29q-12-12-28-11.5T497-501q-11 12-11.5 28t11.5 28l64 64q9 9 21 9t21-9l149-149q12-12 12-28t-12-28q-12-12-28.5-12T695-586L582-473Zm-222 33q17 0 28.5-11.5T400-480q0-17-11.5-28.5T360-520H240q-17 0-28.5 11.5T200-480q0 17 11.5 28.5T240-440h120Zm0-160q17 0 28.5-11.5T400-640q0-17-11.5-28.5T360-680H240q-17 0-28.5 11.5T200-640q0 17 11.5 28.5T240-600h120ZM132-180v-600 600Z", "copiar": "M300-200q-24 0-42-18t-18-42v-560q0-24 18-42t42-18h440q24 0 42 18t18 42v560q0 24-18 42t-42 18H300Zm0-60h440v-560H300v560ZM180-80q-24 0-42-18t-18-42v-590q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v590h470q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32Q662.75-80 650-80H180Zm120-180v-560 560Z", "doc": "M349-250h262q12.75 0 21.38-8.68 8.62-8.67 8.62-21.5 0-12.82-8.62-21.32-8.63-8.5-21.38-8.5H349q-12.75 0-21.37 8.68-8.63 8.67-8.63 21.5 0 12.82 8.63 21.32 8.62 8.5 21.37 8.5Zm0-170h262q12.75 0 21.38-8.68 8.62-8.67 8.62-21.5 0-12.82-8.62-21.32-8.63-8.5-21.38-8.5H349q-12.75 0-21.37 8.68-8.63 8.67-8.63 21.5 0 12.82 8.63 21.32 8.62 8.5 21.37 8.5ZM220-80q-24 0-42-18t-18-42v-680q0-24 18-42t42-18h336q12.44 0 23.72 5T599-862l183 183q8 8 13 19.28 5 11.28 5 23.72v496q0 24-18 42t-42 18H220Zm331-584v-156H220v680h520v-494H581q-12.75 0-21.37-8.63Q551-651.25 551-664ZM220-820v186-186 680-680Z", "lupa": "M378-329q-108.16 0-183.08-75Q120-479 120-585t75-181q75-75 181.5-75t181 75Q632-691 632-584.85 632-542 618-502q-14 40-42 75l242 240q9 8.56 9 21.78T818-143q-9 9-22.22 9-13.22 0-21.78-9L533-384q-30 26-69.96 40.5Q423.08-329 378-329Zm-1-60q81.25 0 138.13-57.5Q572-504 572-585t-56.87-138.5Q458.25-781 377-781q-82.08 0-139.54 57.5Q180-666 180-585t57.46 138.5Q294.92-389 377-389Z"};
+const svg = (n, cor = '') => `<svg class="ic" viewBox="0 -960 960 960"${cor ? ` style="color:${cor}"` : ''}><path d="${ICONES[n]}"/></svg>`;
+
+// ── Conteúdo ─────
+const NUMS = ['5001234-56', '5001301-12', '5001322-90', '5001347-03'];
+$('relatorio').innerHTML = `<div class="rel-cab"><span>Processos (4)</span><span class="bt-eploc" id="btEploc"><img src="../../icon32.png" alt="">eploc ▾</span></div>
+  <div class="th"><span></span><span>Processo</span><span>Situação</span><span>Localizador</span></div>` +
+  NUMS.map((n, i) => `<div class="tr" id="r${i}" style="top:${72 + i * 48}px"><i></i><b>${n}.2026.8.00.0001</b><span>MOVIMENTO</span><span>PET. INICIAL</span></div>`).join('');
+const CONF = [['Partes', 2, 'partes'], ['Valor da causa', 2, 'valor'], ['Gratuidade', 2, 'gratuidade'], ['Tutela', 2, 'tutela'], ['Documentos', 2, 'documentos'], ['Outro igual?', 3, 'outro']];
+// Três cópias: a da frente se preenche; as outras surgem em "um por um"
+$('confs').innerHTML = [2, 1, 0].map((k) => `<div class="conf" id="conf${k}">${CONF.map(([n]) => `<div>${n}</div>`).join('')}</div>`).join('');
+const CAMPOS = [['Partes', 'João × Empresa', 'ok'], ['Justiça gratuita', 'Não sinalizada', 'aviso'], ['Valor da causa', 'R$ 30.000,00', 'ok']];
+$('cad').innerHTML = CAMPOS.map(([r, v, e], i) => `<div class="campo" id="cp${i}"${i ? ' style="margin-top:18px"' : ''}><small>${r}</small><b>${v}</b>${svg(e, e === 'ok' ? '#18794e' : '#9a5800')}</div>`).join('');
+const GRAT = {
+  antes: `${svg('aviso')}<b>Justiça gratuita</b><br><span id="g1">Pedida na inicial</span>, mas <span id="g2">não sinalizada</span> para: <b>João&nbsp;Exemplo</b>.<span class="trecho">“…requer os benefícios da <mark>gratuidade da justiça</mark>…”</span><span class="bt" id="btReq">Marcar como Requerida</span>`,
+  depois: `${svg('ok')}<b>Justiça gratuita</b><br>Marcada como <b>Requerida</b> para: <b>João&nbsp;Exemplo</b>.`,
+};
+$('itGrat').innerHTML = `<div id="gA">${GRAT.antes}</div><div id="gD" style="display:none">${GRAT.depois}</div>`;
+// O ícone fica em relação ao item, e não ao bloco interno
+[...$('itGrat').querySelectorAll('.ic')].forEach((s) => { s.style.cssText = `position:absolute;left:13px;top:6px;font-size:19px;color:${s.closest('#gD') ? '#18794e' : '#9a5800'}`; });
+
+// ── Linha do tempo, toda derivada das palavras ─────
+const T = {
+  some1: ini(5) - 0.15, faixa: em(5, 'eploc'), menu: em(6, 'geral') + 0.1, triar: em(6, 'triar') + 0.3,
+  leitura: ini(7) - 0.05, le: em(7, 'lê'), compara: ini(8), busca: ini(9), eproc: em(9, 'eproc'), pje: em(9, 'pje'),
+  painel: ini(10) - 0.1, trecho: em(11, 'trecho'), req: em(13, 'corrige'), ok: em(13, 'confirma') + 0.1,
+  sobe: ini(14) - 0.05, abre: em(14, 'já'), ajusta: em(15, 'ajusta'), cola: em(15, 'cola') - 0.1,
+  final: ini(17) - 0.15,
+};
+T.dialogo = Math.min(T.req + 0.15, T.ok - 0.5);
+const CERT_ROLA = 0, ITENS_ROLA = 128;   // rolagem do painel: certidão à vista / itens no topo
+const passo = (t, v0, ps) => ps.reduce((v, [a, d, alvo]) => (t >= a ? lerp(v, alvo, easeInOut(prog(t, a, a + d))) : v), v0);
+const pulso = (t, t0, d = 0.5) => (t < t0 || t > t0 + d ? 0 : Math.sin(Math.pow((t - t0) / d, 0.6) * Math.PI));
+const faixaT = (t, a, b, d = 0.25) => prog(t, a, a + d) * (1 - prog(t, b, b + d));
+const ver = (id, o) => { set($(id), 'opacity', String(o)); set($(id), 'visibility', o > 0.001 ? 'visible' : 'hidden'); };
+const rosa = (z) => (z > 0.02 ? `0 0 0 3px rgba(232,25,95,${z.toFixed(2)})` : 'none');
+
+// Fios entre os trechos da inicial e os campos do cadastro (coordenadas medidas uma vez)
+let fios = null;
+function medir() {
+  const b = $('leitura').getBoundingClientRect();
+  fios = ['k0', 'k1', 'k2'].map((k, i) => {
+    const u = $(k).getBoundingClientRect(), c = $('cp' + i).getBoundingClientRect();
+    const x0 = $('k0').closest('.folha').getBoundingClientRect().right - b.left + 1, y0 = u.top + u.height / 2 - b.top, x1 = c.left - b.left - 2, y1 = c.top + c.height / 2 - b.top;
+    const p = $('f' + i), cor = i === 1 ? '#e8195f' : '#18794e';
+    p.setAttribute('d', `M${x0} ${y0} C${x0 + 16} ${y0}, ${x1 - 16} ${y1}, ${x1} ${y1}`);
+    p.setAttribute('fill', 'none'); p.setAttribute('stroke', cor); p.setAttribute('stroke-width', '2.5'); p.setAttribute('stroke-linecap', 'round');
+    const n = p.getTotalLength(); p.setAttribute('stroke-dasharray', `${n} ${n}`);
+    return { p, n };
+  });
+}
+
+function desenhar(t) {
+  if (!fios) medir();
+  let k = KICKERS[0][1];
+  KICKERS.forEach(([t0, s]) => { if (t >= t0) k = s; });
+  html($('kicker'), k);
+  FRASES.forEach((f) => {
+    const on = t >= f.t0 && t < f.t1;
+    set(f.el, 'opacity', on ? '1' : '0');
+    if (!on) return;
+    set(f.el, 'transform', `translateY(${(1 - easeOut(prog(t, f.t0, f.t0 + 0.18))) * 10}px)`);
+    f.palavras.forEach((p, i) => {
+      const prox = f.palavras[i + 1] ? f.palavras[i + 1].t : p.t + 0.7;
+      cls(f.spans[i], 'dita', t >= prox); cls(f.spans[i], 'agora', t >= p.t && t < prox);
+    });
+  });
+
+  // 1. Relatório: os processos chegam (o primeiro já está na tela no quadro zero)
+  NUMS.forEach((_, i) => {
+    const a = i ? ini(0) + 0.1 + i * 0.22 : -1, x = prog(t, a, a + 0.4);
+    set($('r' + i), 'opacity', String(clamp(x * 2)));
+    set($('r' + i), 'transform', `translateY(${((1 - backOut(x)) * 40).toFixed(2)}px)`);
+    const novo = Math.max(1 - prog(t, a + 0.8, a + 1.4), pulso(t, em(1, 'conferir') + i * 0.08, 0.6));
+    set($('r' + i), 'background', `rgb(${lerp(255, 253, novo)}, ${lerp(255, 226, novo)}, ${lerp(255, 236, novo)})`);
+    $('r' + i).style.setProperty('--f', String(easeOut(prog(t, T.faixa + i * 0.12, T.faixa + i * 0.12 + 0.35))));
+  });
+  // 2. Lista do que conferir; em "um por um", uma para cada processo
+  [0, 1, 2].forEach((c) => {
+    const umas = FALA[4].map((p) => p.t);
+    const a = c === 0 ? ini(2) - 0.15 : umas[Math.min(c, umas.length - 1)];
+    const x = prog(t, a, a + 0.35), s = easeInOut(prog(t, T.some1 + c * 0.05, T.some1 + 0.4 + c * 0.05));
+    ver('conf' + c, clamp(x * 2) * (1 - s));
+    set($('conf' + c), 'transform', `translate(${-c * 92 + s * 60}px, ${(c ? c * 10 : 0) + (1 - backOut(x)) * 24}px) rotate(${(-c * 5 * x).toFixed(2)}deg)`);
+    [...$('conf' + c).children].forEach((d, i) => {
+      const t0 = c === 0 ? em(CONF[i][1], CONF[i][2]) : -1, y = prog(t, t0 - 0.05, t0 + 0.2);
+      set(d, 'opacity', String(y)); set(d, 'transform', `translateX(${(1 - easeOut(y)) * 16}px)`);
+    });
+  });
+  // 3. Menu "eploc"
+  const me = easeOut(prog(t, T.menu, T.menu + 0.2)) * (1 - prog(t, T.triar + 0.15, T.triar + 0.35));
+  ver('menu', me); set($('menu'), 'transform', `scale(${0.9 + 0.1 * me})`);
+  set($('mTriar'), 'background', t > T.menu + 0.35 ? '#eaf1fd' : '#fff');
+  set($('btEploc'), 'boxShadow', rosa(pulso(t, em(6, 'relatório'), 0.6)));
+
+  // 4. Leitura da inicial e comparação
+  const le = easeOut(prog(t, T.leitura, T.leitura + 0.35));
+  ver('leitura', t < T.busca + 0.2 ? le : 0); set($('leitura'), 'transform', `translateY(${(1 - le) * 24}px)`);
+  const va = prog(t, T.le, T.compara - 0.1);
+  set($('varre'), 'top', `${lerp(-34, 200, va)}px`); set($('varre'), 'opacity', String(faixaT(t, T.le - 0.05, T.compara - 0.1, 0.2)));
+  [['k0', 0.22], ['k0b', 0.36], ['k1', 0.62], ['k2', 0.9]].forEach(([id, v]) => $(id).style.setProperty('--m', String(prog(va, v, v + 0.06))));
+  const dc = Math.min(0.28, (T.busca - 0.45 - T.compara) / 3.6);
+  fios.forEach(({ p, n }, i) => {
+    const a = T.compara + i * dc, x = easeInOut(prog(t, a, a + 0.3));
+    p.setAttribute('stroke-dashoffset', String(n * (1 - x))); set(p, 'opacity', x > 0.01 ? '1' : '0');
+    const c = $('cp' + i), y = prog(t, a + 0.22, a + 0.4);
+    set(c, 'borderColor', y > 0.5 ? (i === 1 ? '#f0c77a' : '#a8dcbf') : '#dcd8e2'); set(c, 'background', y > 0.5 ? (i === 1 ? '#fff3dc' : '#e6f6ed') : '#fff');
+    set(c.querySelector('.ic'), 'transform', `scale(${y ? backOut(y) : 0})`);
+  });
+
+  // 5. Busca de outros processos
+  const bu = easeOut(prog(t, T.busca - 0.15, T.busca + 0.2));
+  ver('busca', t < T.painel + 0.4 ? bu : 0); set($('busca'), 'transform', `scale(${0.94 + 0.06 * bu})`);
+  [['bEproc', T.eproc, '1 processo das mesmas partes', '#fff3dc'], ['bPje', T.pje, 'Nenhum processo encontrado', '#e6f6ed']].forEach(([id, t0, txt, cor], j) => {
+    const b = $(id), p = b.querySelector('p'), y = prog(t, t0, t0 + 0.25);
+    html(p, txt); set(p, 'opacity', String(y)); set(p, 'transform', `translateY(${(1 - easeOut(y)) * 8}px)`);
+    [...b.querySelectorAll('.res')].forEach((r, i) => {
+      const onda = y < 1 ? 0.5 + 0.5 * Math.sin((t - T.busca) * 9 - i * 1.1 - j) : 0;
+      set(r, 'background', y > 0.5 ? (j === 0 && i === 1 ? '#f0c77a' : '#ece9f1') : `rgba(157,185,236,${(0.25 + onda * 0.6).toFixed(2)})`);
+    });
+    set(b, 'background', y > 0.5 ? cor : '#fff'); set(b, 'transform', `scale(${1 + pulso(t, t0, 0.4) * 0.04})`);
+  });
+
+  // 6. Painel
+  const pa = prog(t, T.painel, T.painel + 0.45), feito = t >= T.ok + 0.2;
+  ver('painel', clamp(pa * 2.5)); set($('painel'), 'transform', `translateY(${((1 - easeOut(pa)) * 250).toFixed(2)}px)`);
+  set($('rola'), 'transform', `translateY(${-passo(t, ITENS_ROLA, [[T.sobe, 0.6, CERT_ROLA]])}px)`);
+  html($('pontos'), feito ? '2 pontos de atenção' : '3 pontos de atenção');
+  set($('gA'), 'display', feito ? 'none' : 'block'); set($('gD'), 'display', feito ? 'block' : 'none');
+  set($('itGrat'), 'background', feito ? `rgba(230,246,237,${1 - prog(t, T.ok + 0.9, T.ok + 1.6)})` : 'transparent');
+  $('itGrat').querySelector('.trecho mark').style.setProperty('--m', String(prog(t, T.trecho, T.trecho + 0.25)));
+  [['g1', em(12, 'pedida')], ['g2', em(12, 'marcada')]].forEach(([id, t0]) => {
+    const x = t < T.ok ? prog(t, t0 - 0.05, t0 + 0.15) : 0;
+    set($(id), 'background', x ? `rgba(251,217,230,${x})` : 'transparent'); set($(id), 'fontWeight', x > 0.5 ? '600' : '400');
+  });
+  set($('btReq'), 'boxShadow', rosa(Math.max(pulso(t, em(13, 'botão'), 0.5), pulso(t, T.req, 0.4))));
+  const di = prog(t, T.dialogo, T.dialogo + 0.2) * (1 - prog(t, T.ok + 0.12, T.ok + 0.3));
+  ver('dialogo', di); set($('dialogo'), 'transform', `scale(${0.92 + 0.08 * easeOut(di)})`);
+  set($('painel'), 'filter', di > 0.01 ? `brightness(${1 - di * 0.18})` : 'none');
+  set($('btOk'), 'boxShadow', rosa(pulso(t, T.ok, 0.4)));
+
+  // 7. Certidão: da miniatura à folha, e da folha à minuta
+  const ab = easeInOut(prog(t, T.abre, T.abre + 0.5)), co = easeInOut(prog(t, T.cola, T.cola + 0.5));
+  const L = [lerp(20, 8, ab), lerp(116, 8, ab), lerp(380, 404, ab), lerp(84, 256, ab)], M = [22, 60, 376, 260];
+  ['left', 'top', 'width', 'height'].forEach((p, i) => set($('cert'), p, `${lerp(L[i], M[i], co).toFixed(2)}px`));
+  ver('cert', prog(t, T.abre, T.abre + 0.15)); ver('editor', prog(t, T.cola, T.cola + 0.2));
+  const rv = (Math.max(0.5, T.ajusta - ini(15)) - 0.1) / 3;
+  ['c7', 'c9', 'c12'].forEach((id, i) => {
+    const x = faixaT(t, ini(15) + i * rv, ini(15) + (i + 1) * rv, 0.12);
+    set($(id), 'boxShadow', rosa(x)); set($(id), 'background', x > 0.02 ? `rgba(253,238,244,${x})` : 'transparent');
+  });
+  const txt = ', baixado', n = Math.round(prog(t, T.ajusta, Math.min(T.ajusta + 0.6, T.cola - 0.05)) * txt.length);
+  html($('edicao'), txt.slice(0, n) + (t >= T.ajusta && t < T.cola ? '|' : ''));
+
+  // Entre o menu e o painel nada é clicado: o cursor some (no desenho interno, porque a base controla o svg)
+  set($('cursor').firstElementChild, 'opacity', t > T.triar + 0.45 && t < ini(12) ? '0' : '1');
+
+  // 8. "Quem decide é você": o cursor ganha nome
+  const vo = prog(t, em(16, 'você') - 0.05, em(16, 'você') + 0.25) * (1 - prog(t, T.final, T.final + 0.2));
+  set($('btSalvar'), 'boxShadow', vo > 0 ? `0 0 0 4px rgba(232,25,95,${vo})` : 'none');
+  const r = $('btSalvar').getBoundingClientRect();
+  set($('voce'), 'left', `${r.left - 34}px`); set($('voce'), 'top', `${r.bottom + 16}px`);
+  ver('voce', clamp(vo * 2)); set($('voce'), 'transform', `scale(${lerp(0.5, 1, backOut(vo))})`);
+}
+
+// ── Cursor (a área do eproc começa em 28, 352) ─────
+const tela = (x, y) => [28 + x, 352 + y];
+iniciarReel({
+  duracao: FIM_FALA + 2.6,
+  legendas: [],
+  cursor: {
+    caminho: [
+      { t: ini(6) - 0.3, p: tela(210, 230) }, { t: T.menu - 0.06, el: () => $('btEploc') }, { t: T.menu + 0.12, el: () => $('btEploc') }, { t: T.triar - 0.06, p: tela(250, 66) }, { t: T.triar + 0.3, p: tela(250, 66) },
+      { t: ini(12), p: tela(330, 235) }, { t: T.req - 0.05, el: () => $('btReq') }, { t: T.dialogo + 0.05, el: () => $('btReq') }, { t: T.ok - 0.05, el: () => $('btOk') }, { t: T.ok + 0.12, el: () => $('btOk') },
+      { t: T.abre - 0.06, p: tela(200, 150) }, { t: T.abre + 0.15, p: tela(200, 150) }, { t: ini(15) + 0.1, p: tela(372, 100) }, { t: T.ajusta - 0.05, p: tela(372, 100) }, { t: T.cola, p: tela(372, 200) },
+      { t: em(16, 'quem'), p: tela(372, 200) }, { t: em(16, 'você') + 0.05, el: () => $('btSalvar'), dy: 6 },
+    ],
+    cliques: [T.menu, T.triar, T.req, T.ok, T.abre],
+    visivel: [ini(6) - 0.3, T.final - 0.2],
+  },
+  final: {
+    t: T.final,
+    nome: 'Triagem de processos',
+    itens: ['Compara a inicial com o cadastro', 'Procura processos repetidos', 'Certidão pronta para conferir', 'Experimental, só no eproc do TJMG'],
+  },
+  desenhar,
+});
+$('final').insertAdjacentHTML('beforeend', '<div class="aviso-final">O eploc é independente e<br>não tem vínculo com o TJMG.</div>');
+</script>
+</body>
+</html>
