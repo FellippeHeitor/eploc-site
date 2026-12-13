@@ -25,8 +25,9 @@ vez de um por um.
 2. Marque os lembretes que quer desativar. Cada lembrete marcado ganha um contorno azul em destaque.
    Para marcar vários seguidos, marque o primeiro e use **Shift+clique** no último: todo o intervalo
    fica marcado (ou desmarcado). A barra acima da lista também oferece **Selecionar todos**.
-3. Clique em **Desativar** na barra e confirme. O eploc desativa os lembretes um a um, usando o
-   próprio botão de lixeira do eproc. O **×** ao lado limpa a seleção.
+3. Clique em **Desativar** na barra e confirme. O eploc desativa os lembretes um a um, da mesma
+   forma que a lixeira do eproc, e atualiza a lista de lembretes no fim. O **×** ao lado limpa a
+   seleção.
 
 ## Configurações e opções
 
