@@ -39,9 +39,11 @@ Não há opções além de ligar e desligar.
 
 ## Observações
 
+Este recurso é **experimental**: está em testes e pode mudar. Se notar algo estranho, avise.
+
 - A parte mostrada é aquela em que você está entre os procuradores. Se você não estiver em nenhuma,
   aparecem todas as partes, agrupadas por polo (fora as do quadro "Unidade Externa", como cartórios).
 - Nada é buscado sem clique. O botão de todos busca duas capas por vez.
 - O resultado fica guardado enquanto a aba estiver aberta: ao mudar de página ou recarregar a lista,
-  os procuradores já buscados voltam a aparecer. Para conferir de novo um processo, clique no botão
-  dele outra vez.
+  os procuradores já buscados voltam a aparecer. Para conferir de novo um processo, use o botão de
+  atualizar no canto do quadro.
