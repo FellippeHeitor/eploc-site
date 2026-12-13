@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="eploc-script" content="eproc-layout-cockpit">
+<title>Reel: Modo app (narrado)</title>
+<!--
+  Reel vertical (1080x1920) do "Modo app", narrado (audio.wav, não versionado; render.mjs o usa como trilha).
+  Nenhum instante da cena é escrito à mão: cada ação se prende a uma palavra da fala por em(legenda, 'palavra').
+  Trocou a gravação? Rode alinhar.py (~/.cache/eploc-voz), que regrava os tempos de FALA e FIM_FALA, e a cena
+  inteira acompanha. Só mudança de TEXTO pede mexer na cena.
+  Cores e textos de eproc-layout-cockpit.ts (cartões, capa que encolhe, disposições) e do balão de
+  lib/apresentacao-funcionalidades.ts. Processo, partes e eventos fictícios.
+-->
+<link rel="stylesheet" href="../base/reel.css">
+<style>
+.fala { position: absolute; left: 33px; right: 96px; top: 150px; height: 140px; z-index: 30; }
+.kicker { display: inline-block; padding: 3px 10px; border-radius: 999px; background: var(--pink); color: #fff; font-weight: 600; font-size: 13px; letter-spacing: .3px; }
+.frase { position: absolute; left: 0; right: 0; top: 34px; font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 33px; line-height: 1.04; letter-spacing: -.3px; opacity: 0; }
+.frase span { white-space: nowrap; color: rgba(34, 24, 39, .24); }
+.frase span.dita { color: var(--ink); }
+.frase span.agora { color: var(--pink); }
+
+.janela { position: absolute; left: 28px; width: 420px; top: 296px; height: 328px; border-radius: 14px; overflow: hidden;
+  background: #fff; box-shadow: 0 2px 4px rgba(34,24,39,.06), 0 24px 60px -20px rgba(34,24,39,.45); }
+.conteudo { position: absolute; top: 56px; left: 0; right: 0; bottom: 0; overflow: hidden; background: #fff; }
+.palco { position: absolute; left: 0; top: 0; width: 420px; height: 272px; transform-origin: 0 0; }
+
+/* Seção: o mesmo elemento vai da página comprida (.cheia) ao cartão do modo app (.cartao) */
+.sec { position: absolute; overflow: hidden; background: #fff; border: 1px solid #e2e5e9; border-radius: 8px; color: #1f2328; }
+.sec > div { position: absolute; left: 0; right: 0; top: 0; }
+.cheia { padding: 7px 10px; font-size: 13px; line-height: 1.5; width: 398px; }
+.cheia h2, .ev-cab { font-size: 15px; font-weight: 700; color: #0d5a96; }
+.cheia h2 { border-bottom: 1px solid #d7dce3; padding-bottom: 2px; margin-bottom: 5px; }
+.num { font-family: var(--mono); font-size: 15px; font-weight: 600; white-space: nowrap; letter-spacing: -.5px; }
+.duas { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+.botoes { display: flex; flex-wrap: wrap; gap: 6px; }
+.botoes b { padding: 3px 10px; border: 1px solid #9db9ec; border-radius: 5px; color: #0d5a96; font-size: 13px; font-weight: 600; }
+.cab { height: 31px; display: flex; align-items: center; gap: 6px; padding: 0 8px 0 5px; font-size: 13px; font-weight: 600; white-space: nowrap; letter-spacing: -.1px; }
+.cab span { overflow: hidden; text-overflow: ellipsis; }
+.cab i { flex: none; width: 7px; height: 7px; margin: 0 3px 0 4px; border-right: 1.5px solid #6b7280; border-bottom: 1.5px solid #6b7280; transform: rotate(-45deg); }
+.na-faixa .cab { padding-left: 3px; } .na-faixa .cab i { margin: 0 0 0 4px; } .na-faixa .cab em { display: none; }
+.cab em { flex: none; font-style: normal; font-size: 12px; line-height: 16px; padding: 0 6px; border-radius: 999px; background: #f3f5f7; color: #6b7280; }
+.miolo { padding: 7px 10px; border-top: 1px solid #e2e5e9; font-size: 13px; line-height: 1.35; white-space: nowrap; }
+.miolo small { font-size: 11.5px; font-weight: 700; color: #6b7280; }
+.capa-b .num, .capa-c .num { font-size: 14px; line-height: 20px; }
+.capa-b { padding: 7px 10px; font-size: 13px; line-height: 1.5; white-space: nowrap; }
+.capa-c { padding: 5px 10px; font-size: 13px; line-height: 1.4; white-space: nowrap; background: #f3f8ff; height: 100%; }
+.ev-cab { height: 30px; padding: 5px 10px 0; border-bottom: 1px solid #d7dce3; background: #fff; z-index: 2; }
+.linha { position: absolute; left: 0; right: 0; height: 38px; display: grid; grid-template-columns: 38px 1fr; align-items: center; border-bottom: 1px solid #e6e9ee; font-size: 13px; line-height: 1.2; white-space: nowrap; }
+.linha b { text-align: center; }
+
+/* Nomes ao lado da página vista de longe */
+.rotulo { position: absolute; left: 268px; font-size: 14px; font-weight: 600; line-height: 18px; white-space: nowrap; color: var(--ink); }
+.rotulo::before { content: ""; position: absolute; right: calc(100% + 5px); top: 9px; width: 14px; border-top: 1.5px solid #bdb7c6; }
+/* Aviso do que saiu da tela */
+.fora { position: absolute; left: 50%; padding: 5px 14px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 14.5px; font-weight: 600; white-space: nowrap; opacity: 0; z-index: 8; }
+.alca { position: absolute; width: 6px; height: 46px; border-radius: 3px; background: var(--pink); opacity: 0; z-index: 8; }
+
+/* Balão "Experimentar" (lib/apresentacao-funcionalidades.ts) */
+.balao { position: absolute; left: 70px; top: 48px; width: 336px; padding: 12px 14px; border-radius: 10px; border: 1px solid #9db9ec; background: #fff; box-shadow: 0 16px 40px rgba(29,36,51,.28); font-size: 14px; line-height: 1.42; color: #1d2433; z-index: 9; opacity: 0; transform-origin: 40px 0; }
+.balao::before { content: ""; position: absolute; top: -7px; left: 34px; width: 12px; height: 12px; transform: rotate(45deg); border-left: 1px solid #9db9ec; border-top: 1px solid #9db9ec; background: #fff; }
+.balao .tit { display: flex; align-items: center; gap: 8px; font-weight: 600; margin-bottom: 5px; }
+.balao .tit img { width: 18px; height: 18px; }
+.balao .ac { display: flex; justify-content: flex-end; gap: 6px; margin-top: 9px; }
+.balao .ac b { padding: 5px 11px; border-radius: 7px; border: 1px solid #dcd8e2; font-weight: 500; white-space: nowrap; }
+.balao .ac b.p { background: #1f5fd1; border-color: #1f5fd1; color: #fff; }
+</style>
+</head>
+<body>
+<div class="blob blob--a"></div>
+<div class="blob blob--b"></div>
+<div class="legenda" id="legenda"></div>
+<div class="fala"><span class="kicker" id="kicker"></span><div id="frases"></div></div>
+
+<div class="janela" id="janela">
+  <div class="nav-browser"><i></i><i></i><i></i><span>eproc · Processo 5001234-56.2026.8.00.0001</span></div>
+  <div class="navbar"><div class="burger"></div><div class="dot"></div><div class="perfil">SECRETARIA · DIRETOR(A)</div><div class="sp"></div><div class="dot"></div><div class="dot"></div></div>
+  <div class="conteudo">
+    <div class="palco" id="palco"></div>
+    <div id="rotulos"></div>
+    <div class="alca" id="alca"></div>
+    <div class="fora" id="fora1" style="top:10px">↑ a capa ficou lá em cima</div>
+    <div class="fora" id="fora2" style="bottom:10px">↓ os eventos ficaram lá embaixo</div>
+    <div class="balao" id="balao">
+      <div class="tit"><img src="../../icon32.png" alt="">Modo app</div>
+      <div id="b1">Experimente o <b>modo app</b>: um layout novo para a página do processo.<div class="ac"><b>Agora não</b><b id="btExp">Experimentar</b><b class="p">Ativar</b></div></div>
+      <div id="b2">Ativada só nesta aba, até recarregar a página. Gostou? Mantenha ativada.<div class="ac"><b id="btDes">Desfazer</b><b class="p" id="btMan">Manter ativada</b></div></div>
+    </div>
+  </div>
+</div>
+
+<script src="../base/reel.js"></script>
+<script>
+// ── Fala: cada linha é uma legenda; palavra@instante (gerado por alinhar.py) ─────────
+const FALA = `
+A@0.05 página@0.09 do@0.46 processo@0.59 no@1.15 eproc@1.26 tem@1.58 tudo.@1.78
+Só@2.45 que@2.49 tudo@2.56 numa@2.82 coluna@3.19 só.@3.46
+Você@4.32 desce@4.37 até@4.54 os@4.79 eventos,@4.95 e@5.53 a@5.61 capa@5.84 some.@6.09
+Sobe@7.12 para@7.16 ver@7.22 as@7.51 partes,@7.62 e@8.10 perde@8.59 o@8.63 evento.@8.67
+E@9.90 se@9.94 tudo@9.98 coubesse@10.02 na@10.60 mesma@10.76 tela?@11.17
+Esse@11.70 é@12.26 o@12.30 modo@12.35 app,@12.63 do@12.90 eploc.@13.08
+De@13.88 um@14.25 lado,@14.29 a@14.93 capa@14.97 e@15.16 os@15.30 eventos.@15.41
+Do@16.78 outro,@16.83 lembretes,@17.03 minutas,@17.82 partes@18.55 e@18.91 ações,@18.96
+em@19.53 cartões@19.62 que@20.27 abrem@20.35 com@20.93 um@21.07 clique.@21.13
+Cada@22.43 coluna@22.47 rola@22.72 sozinha.@23.06
+E,@24.46 quando@24.51 você@25.03 rola@25.07 os@25.21 eventos,@25.37 a@26.03 capa@26.11 encolhe,@26.45
+mas@27.47 os@27.51 dados@27.55 essenciais@27.78 continuam@28.77 no@29.05 topo.@29.18
+Quer@30.05 mais@30.23 espaço?@30.46 Arraste@30.98 a@31.47 borda.@31.54
+Prefere@32.44 os@32.66 cartões@32.70 do@33.13 outro@33.23 lado,@33.54 ou@34.10 numa@34.14 faixa@34.20 em@34.50 cima?@34.60
+Você@35.08 escolhe.@35.36
+Para@36.38 testar,@36.42 abra@36.86 um@37.30 processo@37.34 e@37.84 clique@37.91 em@38.37 Experimentar.@38.47
+Vale@39.91 só@39.95 para@39.99 aquela@40.15 aba.@40.67
+Gostou?@41.44 Mantenha@41.63 ativado.@42.27
+Não@43.44 gostou?@43.48 Desfaça,@44.26 e@44.46 tudo@44.63 volta@45.02 como@45.21 era.@45.74
+Modo@46.56 app.@46.61 Novo@46.88 no@47.59 eploc,@47.63 grátis@48.07 para@48.58 Chrome@49.03 e@49.44 Edge.@49.52
+`.trim().split('\n').map((l) => l.split(' ').map((p) => { const [w, t] = p.split('@'); return { w, t: +t }; }));
+const FIM_FALA = 50.30;
+const limpa = (w) => w.toLowerCase().replace(/[^a-zà-ú]/g, '');
+// Instante da palavra na legenda (índice da linha); fim(i) é quando a legenda seguinte começa.
+function em(i, palavra) {
+  const p = FALA[i].find((x) => limpa(x.w) === palavra);
+  if (!p) throw new Error(`"${palavra}" não está na legenda ${i}`);
+  return p.t;
+}
+const ini = (i) => FALA[i][0].t;
+const fim = (i) => (i + 1 < FALA.length ? ini(i + 1) : FIM_FALA);
+$('frases').innerHTML = FALA.map((f) => `<div class="frase">${f.map((p) => `<span>${p.w}</span>`).join(' ')}</div>`).join('');
+const FRASES = [...document.querySelectorAll('.frase')].map((el, i) => ({ el, spans: [...el.children], palavras: FALA[i], t0: i ? ini(i) - 0.08 : -1, t1: fim(i) - 0.08 }));
+const KICKERS = [[-1, 'Página do processo'], [ini(5), 'Modo app'], [ini(15), 'Para testar']];
+
+// ── Conteúdo fictício ─────
+const SEC = [   // id, título, altura na página comprida, contador do cartão
+  ['lemb', 'Lembretes', 84, 2], ['assu', 'Assuntos', 62, 1], ['part', 'Partes', 120, 2], ['minu', 'Minutas', 62, 1],
+  ['info', 'Informações adicionais', 102, ''], ['acoe', 'Ações', 102, ''], ['pref', 'Preferências', 72, ''],
+];
+const CHEIA = {
+  lemb: 'Conferir o prazo do réu até 18/12.<br>Ligar para o perito.', assu: 'Obrigação de fazer · Contratos',
+  part: '<div class="duas"><span><b>AUTOR</b><br>João Exemplo<br>Adv. Ana Modelo</span><span><b>RÉU</b><br>Empresa Teste<br>Adv. Rui Padrão</span></div>',
+  minu: 'Despacho · aguardando assinatura', info: '<div class="duas"><span>Sigilo: nível 0</span><span>Réu preso: não</span><span>Idoso: não</span><span>Tutela: deferida</span></div>',
+  acoe: '<div class="botoes">' + ['Árvore', 'Movimentar', 'Intimar', 'Minutar', 'Citar', 'Enviar e-mail'].map((x) => `<b>${x}</b>`).join('') + '</div>',
+  pref: '<div class="botoes"><b>Concluso</b><b>Intimar autor</b></div>',
+};
+const EVS = ['Conclusos para decisão', 'Petição', 'Confirmada a intimação', 'Expedida a intimação', 'Remessa à contadoria', 'Ato ordinatório', 'Decorrido o prazo', 'Juntada de documento', 'Decisão', 'Contestação', 'Mandado devolvido', 'Expedição de mandado', 'Despacho', 'Audiência realizada', 'Citação', 'Distribuição'];
+const HL = 38, VISTA = 272, N0 = 47, CAPA_H = 136;
+let h = `<div class="sec" id="s-capa"><div class="cheia"><div class="num">5001234-56.2026.8.00.0001</div>Procedimento comum cível<br>Vara Única da Comarca Exemplo<br>Situação: em andamento<br>Autuação: 12/03/2026</div>
+  <div class="capa-b"><div class="num">5001234-56.2026.8.00.0001</div>Procedimento comum cível<br>Vara Única · Juíza Exemplo<br>Em andamento · 12/03/2026</div>
+  <div class="capa-c"><div class="num">5001234-56.2026.8.00.0001</div>Comum cível · Vara Única</div>
+  <div class="cab"><i></i><span>Capa</span></div></div>`;
+SEC.forEach(([id, nome, , n]) => {
+  h += `<div class="sec" id="s-${id}"><div class="cheia"><h2>${nome}</h2>${CHEIA[id]}</div><div class="cartao"><div class="cab"><i></i><span>${nome}</span>${n ? `<em>${n}</em>` : ''}</div>${id === 'part' ? '<div class="miolo"><small>AUTOR</small><br>João Exemplo<br><small>RÉU</small><br>Empresa Teste</div>' : ''}</div></div>`;
+});
+h += `<div class="sec" id="s-even"><div id="evs">${EVS.map((e, i) => `<div class="linha" style="top:${30 + i * HL}px"><b>${N0 - i}</b><span>${e}</span></div>`).join('')}</div><div class="ev-cab">Eventos</div></div>`;
+$('palco').innerHTML = h;
+const ORDEM = ['capa', ...SEC.map((s) => s[0]), 'even'];
+const CARTOES = ['lemb', 'minu', 'part', 'assu', 'info', 'acoe', 'pref'];   // ordem na lateral
+const el = Object.fromEntries(ORDEM.map((id) => [id, $('s-' + id)]));
+const parte = (id, c) => el[id].querySelector(':scope > .' + c);
+
+// ── Disposições: cada uma devolve { x, y, w, h } por seção ─────
+const PAG = {}; let acc = 6;
+[['capa', CAPA_H], ...SEC.map(([id, , a]) => [id, a]), ['even', 32 + EVS.length * HL]].forEach(([id, a]) => { PAG[id] = { x: 10, y: acc, w: 400, h: a }; acc += a + 8; });
+const TOTAL = acc;
+const SOLTO = { capa: [196, 18, 4], lemb: [18, 30, -7], assu: [226, 104, 6], part: [36, 92, 5], minu: [150, 150, -4], info: [232, 196, 5], acoe: [22, 176, 7], pref: [130, 226, -6], even: [196, 60, -3] };
+const LAT = 172, VAO = 8, M = 6, CH = 33, CV = 4;
+const ABERTO = 92;                     // miolo do cartão Partes
+// e: estado contínuo (larg. da lateral, Partes aberto, rolagens, capa encolhida)
+function lateral(e, direita) {
+  const r = {}, xl = direita ? 420 - M - e.larg : M, xp = direita ? M : M + e.larg + VAO, wp = 420 - 2 * M - VAO - e.larg;
+  let y = M - e.rolaLat;
+  CARTOES.forEach((id) => { const a = CH + (id === 'part' ? e.partes * ABERTO : 0); r[id] = { x: xl, y, w: e.larg, h: a }; y += a + CV; });
+  const hc = lerp(96, 52, e.encolhe);
+  r.capa = { x: xp, y: M, w: wp, h: hc };
+  r.even = { x: xp, y: M + hc + 6, w: wp, h: 272 - 2 * M - hc - 6 };
+  return r;
+}
+function faixa() {
+  const r = {}, larg = { capa: 62, lemb: 94, minu: 80, part: 72, acoe: 70, assu: 88, pref: 110, info: 170 };
+  let x = M, y = M;
+  ['capa', 'lemb', 'minu', 'part', 'acoe', 'assu', 'pref', 'info'].forEach((id) => {   // duas linhas, para caber na tela do celular
+    if (x + larg[id] > 416) { x = M; y += CH + 5; }
+    r[id] = { x, y, w: larg[id], h: CH }; x += larg[id] + 5;
+  });
+  y += CH + 6;
+  r.even = { x: M, y, w: 408, h: 272 - M - y };
+  return r;
+}
+
+// ── Linha do tempo, toda derivada das palavras ─────
+const D = 0.75;
+const T = {
+  zoom: em(2, 'desce') - 0.25, desce: em(2, 'até') - 0.1, some: em(2, 'capa'), sobe: ini(3), perde: em(3, 'perde'),
+  solta: em(4, 'coubesse') - 0.15, pousa: ini(5) + 0.1,
+  clique1: em(8, 'abrem'), rolaLat: em(9, 'coluna'), rolaEv: em(10, 'rola'), encolhe: em(10, 'encolhe') - 0.15,
+  arrasta: em(12, 'arraste'), outro: em(13, 'cartões') - 0.05, faixa: em(13, 'faixa') - 0.1,
+  pagina: ini(15) - 0.15, balao: em(15, 'abra'), clique2: em(15, 'experimentar') + 0.25, mantem: em(17, 'mantenha'), desfaz: em(18, 'desfaça') + 0.1,
+  final: ini(19) - 0.15,
+};
+// Disposições em sequência: [instante, duração, nome]
+const DISP = [[-1, 0, 'pag'], [T.solta, 0.9, 'solto'], [T.pousa, 0.95, 'esq'], [T.outro, D, 'dir'], [T.faixa, D, 'faixa'], [T.pagina, 0.6, 'pag'], [T.clique2 + 0.1, 0.9, 'esq'], [T.desfaz + 0.1, 0.8, 'pag']];
+// Valor que muda em passos: [instante, duração, alvo]
+const passo = (t, v0, ps) => ps.reduce((v, [a, d, alvo]) => (t >= a ? lerp(v, alvo, easeInOut(prog(t, a, a + d))) : v), v0);
+const Z0 = 0.31, YP = (id, folga = 30) => PAG[id].y - folga;
+const pulso = (t, t0, d = 0.5) => (t < t0 || t > t0 + d ? 0 : Math.sin(Math.pow((t - t0) / d, 0.6) * Math.PI));
+const rolaLatFim = Math.min(T.rolaEv - T.rolaLat - 0.3, 1.5);
+function estado(t) {
+  return {
+    larg: passo(t, LAT, [[T.arrasta + 0.1, Math.max(0.5, em(12, 'borda') + 0.3 - T.arrasta), 128], [T.outro, D, LAT]]),
+    partes: passo(t, 0, [[T.clique1, 0.35, 1], [T.faixa, 0.4, 0]]),
+    rolaLat: passo(t, 0, [[T.rolaLat, rolaLatFim / 2, 76], [T.rolaLat + rolaLatFim / 2 + 0.1, rolaLatFim / 2, 0]]),
+    rolaEv: passo(t, 0, [[T.rolaEv, Math.max(1.2, fim(10) - T.rolaEv), 5 * HL], [T.pagina, 0.3, 0]]),
+    encolhe: passo(t, 0, [[T.encolhe, 0.45, 1], [T.pagina, 0.3, 0]]),
+  };
+}
+function lugar(nome, id, e) {
+  if (nome === 'pag') return { ...PAG[id], r: 0, cheia: 1, capaCartao: 0, solto: 0 };
+  if (nome === 'solto') { const [x, y, r] = SOLTO[id]; return { x, y, r, w: id === 'capa' || id === 'even' ? 200 : 160, h: id === 'capa' ? 52 : id === 'even' ? 110 : CH, cheia: 0, capaCartao: 0, solto: 1 }; }
+  const g = nome === 'faixa' ? faixa() : lateral(e, nome === 'dir');
+  return { ...g[id], r: 0, cheia: 0, capaCartao: nome === 'faixa' ? 1 : 0, solto: 0 };
+}
+const CAMPOS = ['x', 'y', 'w', 'h', 'r', 'cheia', 'capaCartao', 'solto'];
+function posicao(t, id, e) {
+  const i = ORDEM.indexOf(id);
+  let v = lugar('pag', id, e);
+  for (const [a, d, nome] of DISP.slice(1)) {
+    const a1 = a + i * 0.035;                       // saem em cascata
+    if (t < a1) break;
+    const k = prog(t, a1, a1 + d), x = nome === 'solto' ? easeOut(k) : easeInOut(k), b = lugar(nome, id, e), n = {};
+    CAMPOS.forEach((c) => { n[c] = lerp(v[c], b[c], x); });
+    v = n;
+  }
+  return v;
+}
+// Câmera sobre a página comprida: zoom e rolagem
+function camera(t) {
+  const z = passo(t, Z0, [[T.zoom, 0.55, 1]]);
+  const y = passo(t, 0, [[em(1, 'tudo') - 0.1, 1.3, 190 / Z0], [T.zoom, 0.55, 0], [T.desce, Math.max(0.6, T.some - T.desce), YP('even') + 90], [T.sobe, Math.max(0.5, em(3, 'partes') - T.sobe), YP('part', 70)], [T.solta, 0.8, 0]]);
+  return { z, y, x: lerp(0, 100, (1 - z) / (1 - Z0)) };
+}
+$('rotulos').innerHTML = ORDEM.map((id) => `<div class="rotulo">${id === 'capa' ? 'Capa' : id === 'even' ? 'Eventos' : id === 'info' ? 'Informações' : SEC.find((s) => s[0] === id)[1]}</div>`).join('');
+const rotulos = [...$('rotulos').children];
+// Contornos cor-de-rosa quando a fala cita a seção: [seção, instante, duração]
+const CITA = [['capa', em(6, 'capa')], ['even', em(6, 'eventos')], ['lemb', em(7, 'lembretes')], ['minu', em(7, 'minutas')], ['part', em(7, 'partes')], ['acoe', em(7, 'ações')], ['capa', em(11, 'essenciais')]];
+
+function desenhar(t) {
+  let k = KICKERS[0][1];
+  KICKERS.forEach(([t0, s]) => { if (t >= t0) k = s; });
+  html($('kicker'), k);
+  FRASES.forEach((f) => {
+    const on = t >= f.t0 && t < f.t1;
+    set(f.el, 'opacity', on ? '1' : '0');
+    if (!on) return;
+    set(f.el, 'transform', `translateY(${(1 - easeOut(prog(t, f.t0, f.t0 + 0.18))) * 10}px)`);
+    f.palavras.forEach((p, i) => {
+      const prox = f.palavras[i + 1] ? f.palavras[i + 1].t : p.t + 0.7;
+      cls(f.spans[i], 'dita', t >= prox); cls(f.spans[i], 'agora', t >= p.t && t < prox);
+    });
+  });
+
+  const c = camera(t), e = estado(t);
+  set($('palco'), 'transform', `translate(${c.x}px, ${-c.y * c.z}px) scale(${c.z})`);
+  const longe = 1 - prog(t, T.zoom - 0.1, T.zoom + 0.15);
+  rotulos.forEach((r, i) => {
+    const p = PAG[ORDEM[i]], y = (p.y + (ORDEM[i] === 'even' ? 60 : p.h / 2) - c.y) * c.z - 9;
+    set(r, 'top', `${y}px`);
+    set(r, 'opacity', String(longe * easeOut(prog(t, -0.4 + i * 0.16, -0.05 + i * 0.16))));
+  });
+  ORDEM.forEach((id) => {
+    const p = posicao(t, id, e), s = el[id];
+    set(s, 'left', `${p.x.toFixed(2)}px`); set(s, 'top', `${p.y.toFixed(2)}px`); set(s, 'width', `${p.w.toFixed(2)}px`); set(s, 'height', `${p.h.toFixed(2)}px`);
+    const bal = p.solto * Math.sin(t * 4 + ORDEM.indexOf(id)) * 2.5;
+    set(s, 'transform', p.solto > 0.001 || p.r ? `translateY(${bal.toFixed(2)}px) rotate(${p.r.toFixed(2)}deg)` : 'none');
+    set(s, 'boxShadow', p.solto > 0.01 ? `0 10px 24px -8px rgba(34,24,39,${(0.5 * p.solto).toFixed(2)})` : 'none');
+    const cita = Math.max(0, ...CITA.filter((x) => x[0] === id).map(([, t0]) => prog(t, t0 - 0.05, t0 + 0.1) * (1 - prog(t, t0 + 0.7, t0 + 1))));
+    set(s, 'outline', cita > 0.02 ? `3px solid rgba(232,25,95,${cita.toFixed(2)})` : 'none'); set(s, 'outlineOffset', '-2px');
+    set(s, 'zIndex', cita > 0.02 ? '3' : id === 'even' ? '0' : '1');
+    const a = clamp(p.cheia * 2 - 1), b = clamp(1 - p.cheia * 2);
+    cls(s, 'na-faixa', p.capaCartao > 0.5);
+    if (id === 'even') return;
+    set(parte(id, 'cheia'), 'opacity', String(a));
+    if (id === 'capa') {
+      // Espalhada, a capa já aparece como faixa; pousada, mostra todos os campos até encolher
+      const enc = clamp(Math.max(e.encolhe, p.solto) * 2 - 0.5), cart = clamp(p.capaCartao * 2 - 0.6);
+      set(parte(id, 'capa-b'), 'opacity', String(b * (1 - enc) * (1 - cart))); set(parte(id, 'capa-c'), 'opacity', String(b * enc * (1 - cart))); set(parte(id, 'cab'), 'opacity', String(b * cart));
+    } else {
+      set(parte(id, 'cartao'), 'opacity', String(b));
+      if (id === 'part') set(s.querySelector('.cab i'), 'transform', `rotate(${lerp(-45, 45, e.partes)}deg)`);
+    }
+  });
+  const noApp = posicao(t, 'even', e).cheia < 0.5;
+  set($('evs'), 'transform', `translateY(${noApp ? -e.rolaEv : 0}px)`);
+
+  // "Ficou lá em cima" / "ficou lá embaixo"
+  [['fora1', T.some, T.sobe, -1], ['fora2', T.perde, T.solta, 1]].forEach(([id, a, b, s]) => {
+    const x = prog(t, a, a + 0.3), f = prog(t, b, b + 0.2);
+    set($(id), 'opacity', String(x * (1 - f))); set($(id), 'transform', `translate(-50%, ${(1 - backOut(x)) * 26 * s}px)`);
+  });
+  // Alça da borda entre as colunas
+  const al = prog(t, em(12, 'espaço'), em(12, 'espaço') + 0.2) * (1 - prog(t, T.outro - 0.3, T.outro - 0.1));
+  set($('alca'), 'opacity', String(al)); set($('alca'), 'left', `${M + e.larg + 1}px`); set($('alca'), 'top', '113px');
+
+  // Balão
+  const ba = prog(t, T.balao, T.balao + 0.3) * (1 - prog(t, T.desfaz + 0.15, T.desfaz + 0.4));
+  set($('balao'), 'opacity', String(ba)); set($('balao'), 'visibility', ba > 0 ? 'visible' : 'hidden'); set($('balao'), 'transform', `scale(${lerp(0.85, 1, backOut(prog(t, T.balao, T.balao + 0.35)))})`);
+  const dois = t >= T.clique2 + 0.15;
+  set($('b1'), 'display', dois ? 'none' : 'block'); set($('b2'), 'display', dois ? 'block' : 'none');
+  set($('balao'), 'top', `${passo(t, 42, [[T.clique2 + 0.1, 0.8, 116]])}px`);
+  [['btExp', T.clique2], ['btMan', T.mantem], ['btDes', T.desfaz]].forEach(([id, t0]) => {
+    const z = pulso(t, t0 - 0.05);
+    set($(id), 'transform', `scale(${1 + z * 0.1})`); set($(id), 'boxShadow', z > 0.02 ? `0 0 0 3px rgba(232,25,95,${z.toFixed(2)})` : 'none');
+  });
+}
+
+// ── Cursor (coordenadas da tela: a área do eproc começa em 28, 352) ─────
+let agora = 0;
+const tela = (x, y) => [28 + x, 352 + y];
+const naAlca = { get p() { return tela(M + estado(agora).larg + 6, 138); } };
+iniciarReel({
+  duracao: FIM_FALA + 2.6,
+  legendas: [],
+  cursor: {
+    caminho: [
+      { t: ini(8) - 0.3, p: tela(330, 235) }, { t: T.clique1 - 0.08, p: tela(96, 96) }, { t: T.rolaLat - 0.2, p: tela(96, 130) }, { t: T.rolaLat + rolaLatFim, p: tela(96, 130) },
+      { t: T.rolaEv - 0.05, p: tela(320, 190) }, { t: em(12, 'mais'), p: tela(320, 190) },
+      { t: T.arrasta, get p() { return naAlca.p; } }, { t: T.outro - 0.1, get p() { return naAlca.p; } }, { t: T.faixa, p: tela(330, 215) }, { t: T.balao, p: tela(330, 235) },
+      { t: T.clique2 - 0.06, el: () => $('btExp') }, { t: T.clique2 + 0.1, p: tela(238, 135) }, { t: T.mantem - 0.05, el: () => $('btMan') }, { t: ini(18), el: () => $('btMan') },
+      { t: T.desfaz - 0.04, el: () => $('btDes') }, { t: T.desfaz + 0.14, el: () => $('btDes') }, { t: T.desfaz + 0.5, p: tela(205, 205) },
+    ],
+    cliques: [T.clique1, T.arrasta, T.clique2, T.desfaz],
+    visivel: [ini(8) - 0.3, T.final - 0.5],
+  },
+  final: {
+    t: T.final,
+    nome: 'Modo app',
+    itens: ['O processo inteiro numa tela só', 'Cada coluna rola sozinha', 'Dados essenciais sempre no topo', 'Recurso experimental: você ativa'],
+  },
+  desenhar: (t) => { agora = t; desenhar(t); },
+});
+</script>
+</body>
+</html>

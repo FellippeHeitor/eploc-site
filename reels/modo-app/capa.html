@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Capa: Modo app (narrado)</title>
+<!--
+  Capa do reel (1080x1920), com o conteúdo centrado no recorte 4:5 do perfil do Instagram.
+  Gerada por: node reels/render.mjs modo-app capa.png --capa
+-->
+<link rel="stylesheet" href="../base/reel.css">
+<style>
+.blob--a { width: 420px; height: 420px; left: -160px; top: 60px; opacity: .6; }
+.blob--b { width: 380px; height: 380px; right: -160px; top: 520px; bottom: auto; opacity: .6; }
+.conteudo { position: absolute; left: 40px; right: 40px; top: 236px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.kicker { padding: 4px 12px; border-radius: 999px; background: var(--pink); color: #fff; font-weight: 600; font-size: 14px; }
+h1 { margin-top: 14px; font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 48px; line-height: .98; letter-spacing: -.5px; }
+h1 em { font-style: normal; color: var(--pink); }
+.sub { margin-top: 12px; font-size: 17px; color: var(--ink-muted); }
+.tela { position: relative; width: 400px; height: 226px; margin-top: 24px; border-radius: 14px; overflow: hidden; background: #fff; text-align: left; box-shadow: 0 1px 2px rgba(34,24,39,.05), 0 18px 40px -18px rgba(34,24,39,.4); }
+.col { position: absolute; top: 12px; bottom: 0; display: flex; flex-direction: column; gap: 6px; }
+.col--a { left: 12px; width: 142px; } .col--b { left: 162px; right: 12px; }
+.cd { height: 35px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 10px; border: 1px solid #e2e5e9; border-radius: 8px; font-size: 16px; font-weight: 600; color: #1f2328; }
+.cd::before { content: ""; width: 7px; height: 7px; border-right: 2px solid #6b7280; border-bottom: 2px solid #6b7280; transform: rotate(-45deg); }
+.cp { flex: none; padding: 7px 12px; border: 1px solid #9db9ec; border-radius: 8px; background: #f3f8ff; font-size: 14.5px; line-height: 1.35; color: #1f2328; }
+.cp b { display: block; font-size: 16px; }
+.ev { flex: 1; border: 1px solid #e2e5e9; border-bottom: 0; border-radius: 8px 8px 0 0; overflow: hidden; font-size: 15px; }
+.ev h2 { padding: 5px 12px; font-size: 16px; color: #0d5a96; border-bottom: 1px solid #d7dce3; }
+.ev p { padding: 6px 12px; border-bottom: 1px solid #e6e9ee; }
+.marca { margin-top: 28px; display: flex; align-items: center; gap: 12px; }
+.marca img { width: 64px; height: 64px; }
+.marca div { text-align: left; font-weight: 600; font-size: 16px; line-height: 1.3; }
+.marca span { display: block; font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: 20px; color: var(--pink); }
+h1 { font-size: 44px; }
+</style>
+</head>
+<body>
+<div class="blob blob--a"></div>
+<div class="blob blob--b"></div>
+<div class="conteudo">
+  <span class="kicker">Página do processo no eproc</span>
+  <h1>O processo inteiro,<br><em>numa tela só</em></h1>
+  <p class="sub">Conheça o modo app do eploc.</p>
+  <div class="tela"><div class="col col--a"><div class="cd">Lembretes</div><div class="cd">Minutas</div><div class="cd">Partes</div><div class="cd">Assuntos</div><div class="cd">Ações</div></div>
+    <div class="col col--b"><div class="cp"><b>Capa</b>Comum cível · Vara Única</div><div class="ev"><h2>Eventos</h2><p><b>47</b> Conclusos para decisão</p><p><b>46</b> Petição</p><p><b>45</b> Intimação</p></div></div></div>
+  <div class="marca">
+    <img src="../../assets/eploc-logo-sem-texto-1000.png" alt="">
+    <div>eploc · grátis para Chrome e Edge<span>eploc.com.br</span></div>
+  </div>
+</div>
+<script>window.pronto = document.fonts.ready.then(() => Promise.all([...document.images].map((i) => i.decode().catch(() => {}))));</script>
+</body>
+</html>
