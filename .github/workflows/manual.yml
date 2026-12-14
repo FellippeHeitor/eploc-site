@@ -20,7 +20,12 @@ jobs:
   manual:
     runs-on: ubuntu-latest
     steps:
+      # Parte do main atual, não do commit que disparou: com dois pushes seguidos, a
+      # segunda execução precisa do manual/ que a primeira acabou de commitar, senão
+      # o rebase abaixo dá conflito.
       - uses: actions/checkout@v4
+        with:
+          ref: main
 
       - uses: actions/setup-node@v4
         with:
