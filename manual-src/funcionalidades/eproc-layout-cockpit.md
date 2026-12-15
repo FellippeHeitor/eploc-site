@@ -33,6 +33,11 @@ janela.
 4. Ao rolar os eventos, a capa encolhe para uma faixa com os dados essenciais: classe, competência,
    autuação, situação, órgão julgador, juiz, localizadores e audiências futuras. Clique na faixa
    para voltar ao início.
+5. Para conferir algo no layout original do eproc, clique no botão do eploc ao lado do título
+   **Eventos** (ícone de painéis). A página volta ao layout de sempre na hora, sem recarregar. O
+   mesmo botão, no mesmo lugar, reativa o modo app. A escolha vale para os próximos processos e
+   não mexe no ajuste das configurações; ligar o modo app pelo card ou pelas configurações sempre o
+   mostra.
 
 **Disposição horizontal.** As seções e a capa vão para uma faixa acima dos eventos, que ocupam toda
 a largura. As seções fechadas ficam como botões numa linha, e as abertas lado a lado, logo abaixo.
