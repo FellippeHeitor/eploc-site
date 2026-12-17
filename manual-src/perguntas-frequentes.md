@@ -80,6 +80,20 @@ permite que o gerenciador de senhas do próprio navegador funcione na tela de lo
 Não. O eploc é uma ferramenta independente, sem vínculo, endosso ou homologação de tribunais, do CNJ
 ou de qualquer órgão. Os atos praticados continuam sendo seus e devem ser conferidos como sempre.
 
+### O tribunal orientou a não usar extensões. E agora?
+
+A recomendação faz sentido como regra geral: uma extensão roda dentro do navegador e, em tese, pode
+ver o que aparece na tela. Como o tribunal não tem como auditar cada extensão que existe por aí, o mais
+seguro para ele é orientar a não usar nenhuma.
+
+Ela é válida para extensões de origem desconhecida. Vale instalar só o que vier da loja oficial do
+navegador, de quem você conhece e confia. E quem preferir seguir à risca a orientação do seu tribunal
+também está certo.
+
+O que o eploc faz com os seus dados está em [Privacidade e dados](./privacidade). Algo não funcionou
+com o eploc instalado? Antes de abrir chamado na TI do tribunal, veja
+[O sistema do tribunal apresentou um erro. Devo abrir um chamado?](#o-sistema-do-tribunal-apresentou-um-erro-devo-abrir-um-chamado).
+
 ## Backup
 
 ### Como levo minhas configurações para outro computador?
