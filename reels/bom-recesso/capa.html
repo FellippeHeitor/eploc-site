@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Story: bom recesso</title>
+<!--
+  Story estático do Instagram (1080x1920) de recesso de fim de ano.
+  Gerado por: node reels/render.mjs bom-recesso story-bom-recesso.mp4 --capa  (grava o PNG)
+  A logo é a oficial (assets/eploc-logo-sem-texto-1000.png); o nome "eploc" é o da logo master,
+  recortado em canvas e pintado em creme para ler sobre o fundo escuro.
+  Todo texto fica na zona segura do story: x 32–508, y 128–784 (?zonas mostra o retângulo).
+-->
+<style>
+@font-face { font-family: 'Baloo 2'; font-weight: 600 800; src: url('../../assets/fonts/baloo2-var.woff2') format('woff2'); }
+@font-face { font-family: 'IBM Plex Sans'; font-weight: 400 700; src: url('../../assets/fonts/plexsans-var.woff2') format('woff2'); }
+:root {
+  --fundo: #140a1d; --rosa: #ff5c9e; --rosa-claro: #ffc2da; --azul: #8cc6f2;
+  --creme: #fff5ec; --suave: #c8b2dc; --lilas: #a98fc4;
+}
+* { box-sizing: border-box; margin: 0; }
+html, body { width: 540px; height: 960px; overflow: hidden; }
+body {
+  position: relative; color: var(--creme); font-family: 'IBM Plex Sans', sans-serif; -webkit-font-smoothing: antialiased;
+  background:
+    radial-gradient(55% 28% at 50% 22%, rgba(232, 25, 95, .26), transparent 70%),
+    radial-gradient(60% 30% at 15% 78%, rgba(232, 25, 95, .18), transparent 70%),
+    radial-gradient(60% 30% at 90% 82%, rgba(47, 180, 217, .16), transparent 70%),
+    var(--fundo);
+}
+.fios { position: absolute; inset: 0; width: 540px; height: 960px; pointer-events: none; }
+.pontos { position: absolute; width: 120px; height: 90px; opacity: .35;
+  background-image: radial-gradient(rgba(255, 92, 158, .8) 1px, transparent 1.4px); background-size: 12px 12px; }
+
+.zona { position: absolute; left: 32px; top: 128px; width: 476px; height: 656px; outline: 2px dashed #00b050; z-index: 99; }
+
+.conteudo { position: absolute; left: 32px; right: 32px; top: 0; display: flex; flex-direction: column; align-items: center; text-align: center; }
+
+.logo { margin-top: 132px; width: 140px; height: 140px; filter: drop-shadow(0 10px 28px rgba(255, 92, 158, .35)); }
+/* Nome da logo master (x 290–770, y 742–934 no PNG de 1000px), recortado e pintado em canvas
+   (máscara CSS com file:// é bloqueada como origem cruzada). */
+.nome { margin-top: 12px; width: 140px; height: 56px; }
+
+h1 { margin-top: 16px; font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 66px; line-height: 1; letter-spacing: -.01em; }
+h1 em { font-style: normal; color: var(--rosa); text-shadow: 0 0 24px rgba(255, 92, 158, .45); }
+.divisor { margin-top: 16px; width: 190px; height: 2px; position: relative;
+  background: linear-gradient(90deg, transparent, var(--rosa) 30%, var(--azul) 70%, transparent); opacity: .75; }
+.divisor::after { content: ""; position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px; border-radius: 50%; background: var(--azul); }
+.sub { margin-top: 16px; font-size: 21px; line-height: 1.3; color: var(--suave); }
+
+.chip { margin-top: 20px; display: inline-flex; align-items: center; gap: 12px; padding: 8px 24px 8px 8px; border-radius: 16px;
+  background: linear-gradient(180deg, #ff6fa8, #e8195f); box-shadow: 0 0 0 1px rgba(255, 255, 255, .18) inset, 0 8px 30px rgba(232, 25, 95, .45); }
+.chip i { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: rgba(20, 10, 29, .55); }
+.chip i svg { width: 22px; height: 22px; fill: var(--rosa-claro); }
+.chip b { font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: 25px; line-height: 1; padding-top: 3px; color: #fff; }
+
+/* Janelas do eproc estilizadas (decoração). */
+.janelas { margin-top: 18px; position: relative; width: 420px; height: 90px; }
+.jan { position: absolute; top: 8px; width: 132px; height: 78px; border-radius: 9px; padding: 9px 10px;
+  background: rgba(255, 255, 255, .045); border: 1px solid rgba(255, 255, 255, .12); }
+.jan.e { left: 4px; transform: perspective(500px) rotateY(16deg); }
+.jan.d { right: 4px; transform: perspective(500px) rotateY(-16deg); }
+.jan.c { left: 50%; top: 0; width: 150px; height: 90px; margin-left: -75px; background: rgba(255, 255, 255, .07);
+  border-color: rgba(140, 198, 242, .45); box-shadow: 0 0 24px rgba(140, 198, 242, .15); }
+.jan .bol { display: flex; gap: 4px; margin-bottom: 8px; }
+.jan .bol span { width: 5px; height: 5px; border-radius: 50%; background: var(--lilas); opacity: .7; }
+.jan .bol span:first-child { background: var(--rosa); }
+.jan .lin { height: 4px; border-radius: 2px; background: rgba(255, 255, 255, .16); margin-top: 7px; }
+.jan .lin.r { background: linear-gradient(90deg, var(--rosa), rgba(255, 92, 158, .2)); }
+.jan .lin.a { background: linear-gradient(90deg, var(--azul), rgba(140, 198, 242, .2)); }
+.jan .ok { margin-top: 7px; height: 20px; border-radius: 6px; border: 1px solid rgba(255, 92, 158, .7); display: flex; align-items: center; justify-content: space-between; padding: 0 5px 0 7px; background: rgba(255, 92, 158, .12); }
+.jan .ok span { width: 60px; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, .3); }
+.jan .ok svg { width: 13px; height: 13px; fill: var(--rosa); }
+
+.volta { margin-top: 14px; display: flex; align-items: center; gap: 14px; font-size: 27px; font-weight: 600; }
+.volta i { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; border: 1px solid rgba(255, 92, 158, .45); background: rgba(255, 92, 158, .08); }
+.volta i svg { width: 26px; height: 26px; fill: var(--rosa-claro); }
+.volta strong { color: var(--rosa); font-weight: 700; }
+.arroba { margin-top: 8px; font-size: 15px; letter-spacing: .02em; color: var(--lilas); }
+</style>
+</head>
+<body>
+<svg class="fios" viewBox="0 0 540 960" aria-hidden="true">
+  <defs>
+    <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5c9e" stop-opacity="0"/><stop offset=".5" stop-color="#ff5c9e" stop-opacity=".55"/><stop offset="1" stop-color="#8cc6f2" stop-opacity=".1"/></linearGradient>
+    <linearGradient id="g2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8cc6f2" stop-opacity=".05"/><stop offset=".5" stop-color="#ff5c9e" stop-opacity=".5"/><stop offset="1" stop-color="#8cc6f2" stop-opacity=".35"/></linearGradient>
+  </defs>
+  <path d="M380 -10 C 430 140, 600 200, 560 420" fill="none" stroke="url(#g1)" stroke-width="1.2"/>
+  <path d="M360 -10 C 420 160, 590 240, 550 460" fill="none" stroke="url(#g1)" stroke-width=".6"/>
+  <path d="M-20 640 C 120 860, 380 860, 560 600" fill="none" stroke="url(#g2)" stroke-width="1.4"/>
+  <path d="M-20 680 C 140 900, 400 880, 560 650" fill="none" stroke="url(#g2)" stroke-width=".6"/>
+  <path d="M-20 720 C 160 940, 420 910, 560 700" fill="none" stroke="url(#g2)" stroke-width=".4"/>
+</svg>
+<div class="pontos" style="left: 400px; top: 70px"></div>
+<div class="pontos" style="left: 6px; top: 700px"></div>
+
+<div class="conteudo">
+  <img class="logo" src="../../assets/eploc-logo-sem-texto-1000.png" alt="">
+  <canvas class="nome" id="nome" role="img" aria-label="eploc"></canvas>
+  <h1>Bom <em>recesso!</em></h1>
+  <div class="divisor"></div>
+  <p class="sub">Obrigado a quem usa<br>e indica</p>
+  <div class="chip">
+    <i><svg viewBox="0 -960 960 960"><path d="M120-120v-80l80-80v160h-80Zm160 0v-240l80-80v320h-80Zm160 0v-320l80 81v239h-80Zm160 0v-239l80-80v319h-80Zm160 0v-400l80-80v480h-80ZM120-327v-113l280-280 160 160 280-280v113L560-447 400-607 120-327Z"/></svg></i>
+    <b>+2 mil usuários</b>
+  </div>
+  <div class="janelas" aria-hidden="true">
+    <div class="jan e"><div class="bol"><span></span><span></span><span></span></div><div class="lin" style="width:60%"></div><div class="lin r" style="width:85%"></div><div class="lin" style="width:70%"></div><div class="lin" style="width:50%"></div></div>
+    <div class="jan d"><div class="bol"><span></span><span></span><span></span></div><div class="lin a" style="width:45%"></div><div class="lin" style="width:80%"></div><div class="lin" style="width:65%"></div><div class="lin" style="width:75%"></div></div>
+    <div class="jan c"><div class="bol"><span></span><span></span><span></span></div><div class="lin a" style="width:90%"></div><div class="lin" style="width:65%"></div>
+      <div class="ok"><span></span><svg viewBox="0 -960 960 960"><path d="m424-296 282-282-56-56-226 226-114-114-56 56 170 170Zm56 216q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Z"/></svg></div>
+      <div class="lin" style="width:55%"></div></div>
+  </div>
+  <p class="volta"><i><svg viewBox="0 -960 960 960"><path d="M480-400q-17 0-28.5-11.5T440-440q0-17 11.5-28.5T480-480q17 0 28.5 11.5T520-440q0 17-11.5 28.5T480-400Zm-160 0q-17 0-28.5-11.5T280-440q0-17 11.5-28.5T320-480q17 0 28.5 11.5T360-440q0 17-11.5 28.5T320-400Zm320 0q-17 0-28.5-11.5T600-440q0-17 11.5-28.5T640-480q17 0 28.5 11.5T680-440q0 17-11.5 28.5T640-400ZM480-240q-17 0-28.5-11.5T440-280q0-17 11.5-28.5T480-320q17 0 28.5 11.5T520-280q0 17-11.5 28.5T480-240Zm-160 0q-17 0-28.5-11.5T280-280q0-17 11.5-28.5T320-320q17 0 28.5 11.5T360-280q0 17-11.5 28.5T320-240Zm320 0q-17 0-28.5-11.5T600-280q0-17 11.5-28.5T640-320q17 0 28.5 11.5T680-280q0 17-11.5 28.5T640-240ZM200-80q-33 0-56.5-23.5T120-160v-560q0-33 23.5-56.5T200-800h40v-80h80v80h320v-80h80v80h40q33 0 56.5 23.5T840-720v560q0 33-23.5 56.5T760-80H200Zm0-80h560v-400H200v400Z"/></svg></i><span>Voltamos em <strong>07/01</strong></span></p>
+  <p class="arroba">@eploc.extensao</p>
+</div>
+
+<script>
+  window.ZONA = { l: 32, t: 128, r: 508, b: 784 };
+  if (location.search.includes("zonas")) document.body.insertAdjacentHTML("beforeend", '<div class="zona"></div>');
+  function desenharNome() {
+    const img = new Image();
+    img.src = "../../assets/eploc-logo-master-1000.png";
+    return img.decode().then(() => {
+      const c = document.getElementById("nome"), k = 4;
+      c.width = 480 * k / 2; c.height = 192 * k / 2;
+      const ctx = c.getContext("2d");
+      ctx.drawImage(img, 290, 742, 480, 192, 0, 0, c.width, c.height);
+      ctx.globalCompositeOperation = "source-in";
+      ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--creme");
+      ctx.fillRect(0, 0, c.width, c.height);
+    });
+  }
+  window.pronto = Promise.all([document.fonts.ready, desenharNome(), ...[...document.images].map((i) => i.decode().catch(() => {}))]);
+</script>
+</body>
+</html>
