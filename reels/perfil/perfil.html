@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Foto de perfil</title>
+<!--
+  Foto de perfil da eploc sobre fundo escuro (800x800 CSS, gerada a 2000x2000).
+  ?m=530: só a bola. ?nome&m=400: bola + nome "eploc" (recortado da logo master e pintado em creme).
+  ?circ mostra o recorte circular das redes. Saídas em assets/eploc-perfil-escuro*.png.
+-->
+<style>
+*{margin:0;box-sizing:border-box}
+html,body{width:800px;height:800px;overflow:hidden}
+body{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;
+background:radial-gradient(50% 50% at 52% 44%,rgba(232,25,95,.34),transparent 72%),radial-gradient(60% 40% at 80% 100%,rgba(47,180,217,.14),transparent 70%),#140a1d}
+.logo{width:var(--m);height:var(--m);transform:translate(var(--dx,0),var(--dy,0));filter:drop-shadow(0 16px 44px rgba(255,92,158,.4))}
+canvas{margin-top:calc(var(--m)*.06);width:calc(var(--m)*.6);height:calc(var(--m)*.24)}
+.circ{position:absolute;inset:0;border-radius:50%;outline:2px dashed #00b050}
+</style></head><body>
+<img class="logo" src="../../assets/eploc-logo-sem-texto-1000.png"><canvas id="n"></canvas>
+<script>
+const p=new URLSearchParams(location.search);
+document.body.style.setProperty("--m",(p.get("m")||470)+"px");if(!p.has("nome")){document.body.style.setProperty("--dx","-18px");document.body.style.setProperty("--dy","6px");}
+if(!p.has("nome"))document.getElementById("n").remove();
+if(p.has("circ"))document.body.insertAdjacentHTML("beforeend",'<div class="circ"></div>');
+const img=new Image();img.src="../../assets/eploc-logo-master-1000.png";
+window.pronto=Promise.all([img.decode().then(()=>{const c=document.getElementById("n");if(!c)return;c.width=960;c.height=384;
+const x=c.getContext("2d");x.drawImage(img,290,742,480,192,0,0,960,384);x.globalCompositeOperation="source-in";x.fillStyle="#fff5ec";x.fillRect(0,0,960,384);}),
+...[...document.images].map(i=>i.decode())]);
+
+</script></body></html>
