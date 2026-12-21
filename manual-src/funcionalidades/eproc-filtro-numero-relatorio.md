@@ -12,20 +12,24 @@ padrao: ligado
 
 ## O que faz
 
-Mostra no Relatório Geral e na lista de processos por localizador só os processos com certos dígitos
-no número, por exemplo os que começam com 5 e terminam em 0, 1 ou 2. É útil para quem divide o
-acervo pelos dígitos do número, inclusive dentro de cada localizador.
+Mostra no Relatório Geral, na lista de processos por localizador e na lista da consulta processual
+só os processos com certos dígitos no número, por exemplo os que começam com 5 e terminam em 0, 1
+ou 2. É útil para quem divide o acervo pelos dígitos do número, inclusive dentro de cada
+localizador.
 
 ## Onde aparece
 
-**eproc**, em duas telas:
+**eproc**, em três telas:
 
 - **Relatório Geral de Processos**: o selo **Filtrar nº** fica na barra acima da tabela de
   resultados, logo depois do título "Processos".
-- **Lista de Processos por Localizador**: o selo fica logo acima da tabela de processos.
+- **Lista de Processos por Localizador** e **lista da consulta processual**: o selo fica logo acima
+  da tabela de processos.
 
 Com o filtro ativo, o selo fica azul e mostra o filtro e quantos processos da página aparecem, por
-exemplo "5NNNNN[012] · 27 de 100". A tabela ganha uma borda azul e, quando há processos ocultos, uma
+exemplo "Final 0, 1 ou 2 · começa com 5 · 27 de 100" ou "Origem 0242 · 4 de 10". Com mais de uma
+regra, mostra "2 regras". Passe o mouse sobre o selo para ver a máscara completa, com as posições
+livres (qualquer dígito) como ˍ. A tabela ganha uma borda azul e, quando há processos ocultos, uma
 faixa logo abaixo dela repete a contagem e traz o botão **Limpar**.
 
 Em **Meus Localizadores**, com o filtro ativo, a coluna "Quantidade de Processos" mostra quantos

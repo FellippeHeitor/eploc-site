@@ -24,6 +24,8 @@ num painel, com a certidão de conferência inicial pronta para copiar.
 
 - **Relatório Geral de Processos**: faixa à esquerda das linhas a triar, item **Triar processos** no
   menu do botão **eploc** (no fim da barra acima da tabela) e painel de resultados;
+- **lista de processos da consulta processual**: item **Triar processos** no menu do botão
+  **eploc**, logo acima da tabela, para os processos marcados;
 - **página do processo**: botão **Triar**, ao lado do número.
 
 ## Passo a passo
@@ -36,6 +38,12 @@ num painel, com a certidão de conferência inicial pronta para copiar.
    confere em segundo plano os que ainda não foram triados. Para triar só alguns, ou triar de novo,
    marque-os antes.
 3. Confira o resultado de cada processo no painel e copie a certidão (veja abaixo).
+
+### Triar pela consulta processual
+
+A lista da consulta não traz as colunas **Situação** e **Localizador**, então não há faixa: marque
+os processos que deseja triar, clique no botão **eploc**, logo acima da tabela, e em **Triar
+processos**.
 
 ### Triar pela página do processo
 

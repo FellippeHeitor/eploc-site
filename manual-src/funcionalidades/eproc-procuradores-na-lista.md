@@ -29,9 +29,9 @@ Procurador (como "Processos com prazo em aberto") e outras telas com uma tabela 
    processo, com nome e OAB, e o botão some. Para buscar de novo (por exemplo, depois de uma
    habilitação), use o botão de atualizar no canto do quadro; o "x" ao lado fecha o quadro.
 4. Para ver os de todos os processos da página, use "Ver procuradores de todos os processos da
-   página": acima da tabela, ou no menu "eploc" da barra de ações do Relatório Geral. Enquanto a
-   busca anda, o mesmo botão vira "Parar a busca de procuradores"; o que já foi lido continua na
-   lista.
+   página": acima da tabela, ou no menu "eploc" do Relatório Geral e da lista da consulta
+   processual. Enquanto a busca anda, o mesmo botão vira "Parar a busca de procuradores"; o que já
+   foi lido continua na lista.
 
 ## Configurações e opções
 

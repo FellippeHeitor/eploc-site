@@ -18,16 +18,18 @@ esmaecida, para você focar no que andou.
 
 ## Onde aparece
 
-**eproc**, Relatório Geral de Processos. O gerenciamento fica nas configurações do eploc, no card do
-recurso ("Gerenciar colunas excluídas e processos monitorados").
+**eproc**, Relatório Geral de Processos e lista de processos da consulta processual. O
+gerenciamento fica nas configurações do eploc, no card do recurso ("Gerenciar colunas excluídas e
+processos monitorados").
 
 ## Passo a passo
 
 1. Gere o Relatório Geral.
 2. Passe o mouse sobre a linha de um processo e clique no ícone de olho ("Monitorar este processo").
    Para marcar todos os processos da página, clique no botão **eploc**, no fim da barra acima da
-   tabela, e escolha "Monitorar todos os processos desta página". No mesmo menu, "Parar de monitorar
-   os processos desta página" desfaz isso.
+   tabela (na consulta processual, logo acima da tabela, à direita), e escolha "Monitorar todos os
+   processos desta página". No mesmo menu, "Parar de monitorar os processos desta página" desfaz
+   isso.
 3. Nas próximas vezes em que gerar o relatório:
    - as células que mudaram ficam destacadas, com a marca "NOVO";
    - as linhas sem mudança ficam esmaecidas.
@@ -50,5 +52,8 @@ recurso ("Gerenciar colunas excluídas e processos monitorados").
 - O valor anterior fica cifrado e só neste computador. Ele não entra no backup, então não aparece em
   outro computador.
 - Na coluna de localizadores, mudar só a ordem dos localizadores não conta como alteração.
+- O Relatório Geral e a consulta processual mostram as colunas em formatos diferentes, então cada
+  tela compara só com o que ela mesma registrou. Um processo marcado numa tela passa a ser comparado
+  na outra a partir da primeira vez que aparece nela.
 
 <!-- DEMO: eproc-monitor-relatorio -->
