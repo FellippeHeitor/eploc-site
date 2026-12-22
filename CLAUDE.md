@@ -12,6 +12,9 @@ nas demais páginas. Links internos e URLs canônicas não usam `.html` (`termos
 o Pages serve o arquivo do mesmo jeito) — assim o Google não indexa a mesma página em dois
 endereços. Diretórios levam barra final (`manual/`). Abrir o `.html` direto no navegador mostra o `{% include %}` cru; para ver o
 resultado local, use `bundle install` (uma vez) e `bundle exec jekyll serve` — o `Gemfile` fixa as versões do GitHub Pages. Páginas novas devem ter o front matter e os dois includes.
+O menu e o rodapé usam `assets/eploc-logo-128.png`, e as animações do manual, `assets/eploc-logo-master-450.png`
+(copiada por `manual-src/scripts/copiar-reels.mjs`): versões reduzidas dos arquivos `-1000.png`, que ficam só
+como originais e para os reels. Se a logo mudar, gere as duas de novo.
 A política de privacidade fica em `privacidade.html`, publicada em https://eploc.com.br/privacidade
 (o Pages serve `.html` sem extensão; é a URL informada na Chrome Web Store e na tela de
 consentimento OAuth do Google, por isso não mude o nome do arquivo nem tire o trecho "Uso

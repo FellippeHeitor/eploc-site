@@ -21,7 +21,8 @@ for (const pasta of Object.values(reels)) {
 }
 
 cpSync(site + "assets/fonts", pub + "assets/fonts", { recursive: true });
-cpSync(site + "assets/eploc-logo-master-1000.png", pub + "assets/eploc-logo-master-1000.png");
+// Versão menor da logo (as cenas a mostram com até 190px), com o nome que os reels pedem.
+cpSync(site + "assets/eploc-logo-master-450.png", pub + "assets/eploc-logo-master-1000.png");
 cpSync(site + "icon32.png", pub + "icon32.png");
 
 console.log(`Reels copiados para o manual: ${Object.keys(reels).join(", ") || "nenhum"}`);
