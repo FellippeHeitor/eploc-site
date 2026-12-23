@@ -50,6 +50,8 @@ Não há opções neste card. As opções de mesclagem de eventos migrados do PJ
 
 - Nenhum evento é apagado: as linhas originais só ficam ocultas e reaparecem ao expandir o grupo ou
   ao desligar o recurso.
+- Quando todos os eventos reunidos são da segunda instância, a linha-resumo mantém o fundo amarelo
+  que o eproc usa para eles, um pouco mais escuro.
 - Os pares de eventos reconhecidos são uma lista fixa. Pares que não estão nela continuam
   separados.
 - Eventos de "mesmo documento à distância" não são movidos, só sinalizados.
