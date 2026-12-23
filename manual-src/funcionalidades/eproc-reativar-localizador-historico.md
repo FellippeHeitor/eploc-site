@@ -1,5 +1,5 @@
 ---
-title: "Reativar localizadores pelo histórico"
+title: "Histórico de localizadores aprimorado"
 id: eproc-reativar-localizador-historico
 plataforma: eproc
 grupo: "Painel do processo"
@@ -8,19 +8,29 @@ desde: "1.8.0"
 padrao: ligado
 ---
 
-# Reativar localizadores pelo histórico
+# Histórico de localizadores aprimorado
 
 ## O que faz
 
-No histórico de localizadores do processo, os localizadores já excluídos aparecem riscados, sem
-forma de devolvê-los ao processo. Este recurso permite selecionar esses localizadores e reativá-los:
-o editor de localizadores da capa abre com eles já incluídos, para você conferir e salvar.
+Acrescenta duas coisas ao histórico de localizadores do processo:
+
+- **Trajetória do localizador:** ao passar o mouse sobre um localizador, uma dica mostra quando ele
+  entrou, saiu e voltou, quem fez cada mudança e há quanto tempo está no processo (ou fora dele).
+- **Reativação:** os localizadores já excluídos, que aparecem riscados, podem ser selecionados e
+  devolvidos ao processo. O editor de localizadores da capa abre com eles já incluídos, para você
+  conferir e salvar.
 
 ## Onde aparece
 
 **eproc**, "Histórico de Localizadores do Processo", aberto a partir da capa do processo.
 
 ## Passo a passo
+
+### Ver a trajetória
+
+Abra o histórico de localizadores e passe o mouse sobre qualquer localizador, ativo ou riscado.
+
+### Reativar localizadores
 
 1. Na capa do processo, abra o histórico de localizadores.
 2. Clique nos localizadores excluídos (riscados) que quer devolver. Eles ficam marcados, e uma barra
@@ -38,9 +48,12 @@ Não há opções além de ligar e desligar.
 
 ## Observações
 
+- Se o localizador já estava no processo na linha mais antiga do histórico, a dica diz "Já estava em"
+  e a data dessa linha, porque a inclusão não aparece na tabela.
+- Quando o localizador entrou e saiu muitas vezes, a dica mostra o primeiro período e os mais recentes.
 - Localizadores excluídos que já estão ativos de novo não são clicáveis. Ao passar o mouse sobre
   eles, o localizador ativo de mesmo nome fica destacado.
-- Com "Mostrar localizadores de todos os órgãos" ligado no histórico, a reativação não é oferecida,
-  porque localizadores de outros órgãos não estão disponíveis no editor.
+- Com "Mostrar localizadores de todos os órgãos" ligado no histórico, a trajetória e a reativação
+  não são oferecidas.
 
 <!-- DEMO: eproc-reativar-localizador-historico -->
