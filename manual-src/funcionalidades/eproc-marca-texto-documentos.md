@@ -50,7 +50,8 @@ O fecho solto no fim da decisão, num parágrafo só dele (como "Intimem-se. Cum
 ### Marcar um trecho
 
 1. Selecione o trecho no documento.
-2. Clique com o botão direito e escolha uma cor: amarelo, verde, rosa ou azul.
+2. Clique com o botão direito e escolha uma cor: amarelo, verde, rosa ou azul. Cada
+   opção do menu mostra uma amostra da cor.
 
 A marcação fica salva e reaparece sempre que o documento for aberto de novo. Para trocar a cor,
 selecione o mesmo trecho e escolha outra.
