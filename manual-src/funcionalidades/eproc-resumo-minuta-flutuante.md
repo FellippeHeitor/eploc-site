@@ -48,6 +48,8 @@ seção **Documentos citados**, com um item por documento:
 
 ## Observações
 
+- Com "Agendar evento/localizador" desmarcado no cadastro, o painel não mostra o evento, os
+  complementares nem as mudanças de localizador, porque o eproc não vai aplicá-los.
 - O painel segue o tema claro ou escuro escolhido nas configurações do eploc.
 - A posição e o tamanho do painel ficam guardados no navegador, para cada endereço do eproc, e não
   entram no backup.
