@@ -51,7 +51,8 @@ Quando não cabem, a linha rola para os lados.
   volta. A escolha vale para os próximos processos.
 - [Painel fixo do processo](./eproc-painel-fixo-processo): partes, assuntos e informações
   adicionais ficam só no painel, que ganha as ações de editar partes, retificar assuntos, editar
-  informações adicionais e escolher os campos exibidos.
+  informações adicionais e escolher os campos exibidos. Se você fechar o painel, ou se ele se
+  ocultar com o menu lateral recolhido, os cartões dessas seções voltam até ele reaparecer.
 
 ## Configurações e opções
 
