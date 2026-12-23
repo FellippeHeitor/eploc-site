@@ -27,7 +27,9 @@ janela.
    processo.
 2. Na disposição lateral (padrão: coluna à esquerda), os cartões ficam numa coluna ao lado dos
    eventos. Clique no título de um cartão para abri-lo ou recolhê-lo. As ações da seção (Novo,
-   Editar, Atualizar...) viram botões de ícone no título do cartão.
+   Editar, Atualizar...) viram botões de ícone no título do cartão. Os cartões vêm todos abertos
+   até você recolher algum; o botão **Recolher todos** / **Expandir todos**, antes deles, muda todos
+   de uma vez.
 3. Para mudar a largura da coluna lateral, arraste a alça que aparece ao passar o mouse na borda
    dela.
 4. Ao rolar os eventos, a capa encolhe para uma faixa com os dados essenciais: classe, competência,
@@ -70,7 +72,7 @@ Este recurso é **experimental**: está em testes e pode mudar. Se notar algo es
 - Em janelas estreitas, tudo volta a uma coluna só, com a rolagem normal da página.
 - Seções que a classe do processo traz além das conhecidas (por exemplo, "Controle de Prescrição")
   também viram cartões, antes de "Ações".
-- Cada disposição lembra quais cartões você deixou abertos.
+- Cada disposição lembra quais cartões você abriu ou recolheu.
 - O "Imprimir" do eproc continua incluindo a página inteira.
 
 <!-- DEMO: eproc-layout-cockpit -->
