@@ -40,6 +40,13 @@ Automatizações, ao lado do título da lista de itens (o campo traz o logo do e
 3. As pastas podem ser reordenadas arrastando e editadas pelo botão direito. Pelo botão direito em
    um item, você também pode movê-lo para outra pasta ou tirá-lo da pasta.
 
+**Quando uma preferência nova entra sozinha numa pasta**
+
+O botão da pasta mostra "1 nova" até você abri-la, e um aviso logo abaixo das pastas explica por que
+a preferência entrou ali. **Mostrar** abre a pasta e destaca a preferência; **Entendi** fecha o
+aviso. Cada preferência nova é avisada uma vez só. Para não receber mais esses avisos, clique em
+**Não mostrar mais este aviso**.
+
 **Ocultar preferências da unidade**
 
 1. Clique com o botão direito numa preferência da unidade e escolha ocultá-la.
@@ -52,12 +59,14 @@ As pastas valem para todos os processos.
 | Opção | Padrão | Efeito |
 |---|---|---|
 | Permitir agrupar itens em pastas ("Criar pasta" a partir do filtro) e ocultar preferências da unidade | ligada | Desligada, fica só o campo de busca. |
+| Avisar quando uma preferência nova entrar sozinha numa pasta, pelo filtro dela | ligada | Desligada, a pasta continua mostrando "1 nova" até ser aberta. |
 
 ## Observações
 
 - Só as preferências da unidade podem ser ocultadas. As individuais você mesmo pode excluir no
   eproc.
 - Cada item fica em no máximo uma pasta.
+- Uma preferência renomeada no eproc conta como nova.
 - Enquanto há um filtro digitado, as pastas com itens encontrados aparecem abertas e as demais
   somem. Os itens da pasta "Ocultadas" não aparecem na busca.
 
